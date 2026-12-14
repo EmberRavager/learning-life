@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#122a24">
+  <meta name="description" content="Physical AI / Robot Agent 个人知识图谱、学习路线与项目进度追踪。">
+  <title>Physical AI · Robot Agent 学习地图</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+    :root{--ink:#15231f;--muted:#6e7973;--paper:#f3f1e9;--paper2:#eae8df;--line:#d9d8cf;--forest:#122a24;--forest2:#1c3a31;--lime:#c8f36a;--orange:#d96a42;--blue:#8aa9c2;--white:#fffef9;--mono:'DM Mono',monospace;--sans:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--display:'Manrope',var(--sans)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.65}a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{cursor:pointer}
+    .shell{min-height:100vh;display:grid;grid-template-columns:252px minmax(0,1fr)}
+    .sidebar{background:var(--forest);color:#f4f4e9;padding:26px 21px 22px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+    .brand{display:flex;gap:11px;align-items:center;padding-bottom:24px;border-bottom:1px solid rgba(255,255,255,.13)}
+    .brand-mark{width:38px;height:38px;border-radius:11px;background:var(--lime);color:var(--forest);display:grid;place-items:center;font:800 18px var(--display)}
+    .brand-copy{display:grid;line-height:1.3}.brand-copy strong{font:11px var(--mono);letter-spacing:1.2px}.brand-copy small{font:9px var(--mono);color:#9eb4a8;margin-top:4px}
+    .side-kicker{font:10px var(--mono);letter-spacing:1.5px;color:#9bb2a6;margin-top:30px}.side-title{font:800 35px/1 var(--display);letter-spacing:-2px;color:var(--lime);margin:10px 0 8px}.side-desc{font-size:12px;color:#c2d0c7;line-height:1.65}
+    .side-nav{display:grid;gap:5px;margin-top:26px}.side-nav a{padding:9px 10px;border-radius:6px;color:#b8c9bf;font-size:12px}.side-nav a:hover{background:rgba(255,255,255,.09);color:#fff}.side-nav span{font:10px var(--mono);color:#7f9b8d;margin-right:9px}
+    .side-bottom{margin-top:auto;padding-top:20px}.side-note{border-left:2px solid var(--lime);padding-left:12px;color:#c3d2c8;font:14px/1.55 Georgia,serif}.side-link{display:block;margin-top:17px;color:var(--lime);font:10px var(--mono)}
+    .main{min-width:0;max-width:1600px;width:100%;margin:0 auto}.topbar{height:66px;padding:0 clamp(20px,4vw,60px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:rgba(243,241,233,.9);position:sticky;top:0;z-index:10;backdrop-filter:blur(14px)}.crumb{font:10px var(--mono);letter-spacing:1px;color:#8b938d}.crumb b{color:var(--ink);font-weight:500}.top-actions{display:flex;align-items:center;gap:14px}.top-actions a{font-size:11px;color:#637268}.top-actions a:hover{color:var(--orange)}
+    .page{padding:0 clamp(20px,4vw,60px) 55px}.hero{display:grid;grid-template-columns:1.08fr .92fr;gap:30px;align-items:center;padding:65px 0 44px;min-height:390px}.eyebrow{font:10px var(--mono);letter-spacing:1.5px;color:#7b867f;text-transform:uppercase}.eyebrow-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--orange);margin-right:8px;box-shadow:0 0 0 4px rgba(217,106,66,.12)}
+    h1,h2,h3,p{margin-top:0}.hero h1{font:800 clamp(48px,6.2vw,84px)/.98 var(--display);letter-spacing:-.085em;color:var(--forest);margin:24px 0 18px}.hero h1 em{font:400 .88em Georgia,serif;color:var(--orange);letter-spacing:-.07em}.hero-lede{max-width:610px;color:#65716a;line-height:1.85;font-size:15px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}.btn{display:inline-flex;align-items:center;gap:16px;padding:11px 15px;border-radius:5px;font-size:11px;font-weight:700;border:1px solid var(--line)}.btn-primary{background:var(--forest);color:var(--lime);border-color:var(--forest)}.btn-primary:hover{background:#23473a}.btn-quiet{background:transparent}.btn-quiet:hover{background:var(--white)}
+    .hero-art{min-height:300px;background:var(--forest);border-radius:4px;position:relative;overflow:hidden;padding:22px;color:#eaf0e7;background-image:radial-gradient(rgba(255,255,255,.1) .7px,transparent .7px);background-size:14px 14px}.art-label,.art-foot{position:absolute;left:22px;font:9px var(--mono);letter-spacing:1px;color:#9db4a6}.art-label{top:20px}.art-foot{bottom:19px}.orbit{position:absolute;width:220px;height:220px;border:1px solid rgba(200,243,106,.25);border-radius:50%;left:50%;top:51%;transform:translate(-50%,-50%);box-shadow:0 0 0 30px rgba(200,243,106,.035),0 0 0 60px rgba(200,243,106,.025)}.core{position:absolute;left:50%;top:51%;transform:translate(-50%,-50%);width:118px;height:118px;background:#1b3b30;border:1px solid rgba(200,243,106,.8);display:grid;place-items:center;text-align:center;box-shadow:0 0 38px rgba(200,243,106,.1)}.core strong{display:block;color:var(--lime);font:800 24px var(--display)}.core small{display:block;color:#c0d0c4;font:8px var(--mono);letter-spacing:1px}.orbit-node{position:absolute;padding:7px 9px;background:rgba(13,33,27,.88);border:1px solid rgba(255,255,255,.16);font:8px var(--mono);color:#c3d2c8}.n1{left:8%;top:28%}.n2{right:8%;top:30%}.n3{left:12%;bottom:25%}.n4{right:10%;bottom:22%}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:17px 0;margin-bottom:64px}.stat{padding:0 17px;border-right:1px solid var(--line)}.stat:first-child{padding-left:0}.stat:last-child{border:0}.stat small{display:block;color:#909890;font:9px var(--mono);letter-spacing:1px}.stat strong{display:block;color:var(--forest);font:700 27px var(--display);letter-spacing:-1px;margin:3px 0}.stat span{font-size:10px;color:#8b938d}
+    .section{padding:48px 0;border-top:1px solid var(--line);scroll-margin-top:82px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:23px}.section-head h2{font:700 clamp(27px,3.4vw,40px)/1.1 var(--display);letter-spacing:-1.8px;color:var(--forest);margin:8px 0 0}.section-head p{max-width:470px;margin:0;color:#77817a;font-size:12px;line-height:1.7}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel{background:rgba(255,255,255,.47);border:1px solid var(--line);padding:19px 20px}.panel h3{font:700 16px var(--display);margin:0 0 10px}.panel ul{margin:0;padding-left:18px;color:#58665d;font-size:12px;line-height:1.9}.panel li{padding-left:3px}.panel-good{border-top:3px solid #78934b}.panel-gap{border-top:3px solid var(--orange)}.note{font-size:10px;color:#879087;margin:12px 0 0}
+    .toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:17px 0 14px}.toolbar input,.toolbar select{border:1px solid var(--line);background:rgba(255,255,255,.65);padding:10px 12px;border-radius:5px;color:var(--ink);font-size:11px;outline:none}.toolbar input{flex:1;min-width:220px}.toolbar input:focus,.toolbar select:focus{border-color:#84976e}.toolbar button{border:1px solid var(--line);background:transparent;border-radius:5px;padding:9px 11px;font-size:10px;color:#637268}.toolbar button:hover{background:var(--white)}
+    .legend{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}.legend span,.pill{display:inline-flex;align-items:center;padding:4px 8px;border-radius:20px;font:9px var(--mono);border:1px solid transparent}.st-experience{background:#e2ecd9;color:#45613d;border-color:#c6d8b9}.st-exposed{background:#f4ead4;color:#8a642d;border-color:#e7d5ad}.st-learning{background:#dfeaf0;color:#42667b;border-color:#c5d8e3}.st-todo{background:#ecebe5;color:#71786f;border-color:#ddddd4}.st-later{background:#e8e2ef;color:#705b85;border-color:#d8cce5}
+    .tree{display:grid;gap:10px}.branch{border:1px solid var(--line);background:rgba(255,255,255,.35)}.branch summary{list-style:none;cursor:pointer;padding:15px 17px;display:flex;align-items:center;justify-content:space-between;gap:12px}.branch summary::-webkit-details-marker{display:none}.branch summary:hover{background:rgba(255,255,255,.5)}.branch-title{display:flex;align-items:center;gap:11px;min-width:0}.branch-num{font:10px var(--mono);color:var(--orange)}.branch-title strong{font:700 15px var(--display);color:var(--forest)}.branch-title small{display:block;color:#7c877f;font-size:10px;margin-top:2px}.branch-side{display:flex;align-items:center;gap:12px;color:#8a938c;font:9px var(--mono);white-space:nowrap}.chev{font-size:16px;transition:transform .2s}.branch[open] .chev{transform:rotate(90deg)}.branch-body{padding:0 15px 16px;border-top:1px solid var(--line)}.group-title{font:10px var(--mono);letter-spacing:1px;color:#8a938c;margin:16px 0 8px}.node-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.node{background:var(--white);border:1px solid #e1e0d7;padding:12px 13px;min-width:0}.node-top{display:flex;justify-content:space-between;align-items:start;gap:10px}.node h4{font:700 12px var(--display);margin:0;color:var(--forest)}.node p{font-size:10px;color:#6e7973;line-height:1.6;margin:5px 0 8px}.node-evidence{font-size:9px;color:#929990;line-height:1.5}.status-select{max-width:132px;min-width:112px;padding:5px 6px;border:1px solid var(--line);border-radius:4px;background:#f8f7f1;color:#5c685f;font-size:9px}.node[data-status="experience"]{border-left:3px solid #78934b}.node[data-status="exposed"]{border-left:3px solid #d3a04b}.node[data-status="learning"]{border-left:3px solid #6d9bb5}.node[data-status="todo"]{border-left:3px solid #c9c9be}.node[data-status="later"]{border-left:3px solid #a28ab6}.empty{padding:22px;color:#818b83;font-size:12px;text-align:center}
+    .roadmap{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.phase{background:rgba(255,255,255,.48);border:1px solid var(--line);padding:17px;min-height:190px}.phase .phase-kicker{font:9px var(--mono);color:var(--orange);letter-spacing:1px}.phase h3{font:700 16px var(--display);margin:8px 0}.phase p{font-size:11px;color:#68756d;line-height:1.7}.phase ul{padding-left:17px;margin:8px 0 0;font-size:10px;color:#6f7b72;line-height:1.8}.phase small{display:block;color:#929990;font:9px var(--mono);margin-top:12px}
+    .project{background:var(--forest);color:#eef2e8;padding:25px;display:grid;grid-template-columns:.8fr 1.2fr;gap:25px}.project h3{font:700 25px var(--display);margin:8px 0}.project p{font-size:12px;line-height:1.8;color:#b7c8bd}.project .eyebrow{color:#9bb2a6}.project-list{display:grid;gap:7px}.milestone{display:flex;gap:10px;align-items:start;padding:10px 11px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.035)}.milestone input{margin-top:3px;accent-color:var(--lime)}.milestone strong{display:block;font-size:11px;color:#f1f3eb}.milestone small{display:block;color:#9eb4a8;font-size:9px;line-height:1.5;margin-top:2px}.milestone.done{border-color:rgba(200,243,106,.5);background:rgba(200,243,106,.07)}.milestone.done strong{text-decoration:line-through;color:#c8f36a}
+    .resources{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.resource{padding:14px 15px;background:rgba(255,255,255,.5);border:1px solid var(--line);transition:.18s}.resource:hover{background:var(--white);transform:translateY(-2px)}.resource small{font:9px var(--mono);color:var(--orange)}.resource strong{display:block;font:700 12px var(--display);margin:5px 0}.resource span{display:block;color:#7b867f;font-size:10px;line-height:1.6}
+    .footer{display:flex;justify-content:space-between;gap:15px;padding:25px 0 5px;color:#9aa199;font:9px var(--mono);border-top:1px solid var(--line);margin-top:35px}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:var(--forest);color:var(--lime);padding:10px 15px;border-radius:4px;font:10px var(--mono);opacity:0;pointer-events:none;transition:.2s;z-index:20}.toast.show{opacity:1;transform:translate(-50%,0)}
+    @media(max-width:1050px){.shell{grid-template-columns:215px minmax(0,1fr)}.sidebar{padding:22px 16px}.hero{grid-template-columns:1fr .8fr}.roadmap{grid-template-columns:repeat(2,1fr)}.resources{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:760px){.shell{display:block}.sidebar{position:relative;height:auto;min-height:0;padding:17px 20px}.brand{padding-bottom:14px}.side-kicker{margin-top:15px}.side-title{font-size:27px}.side-nav{grid-template-columns:repeat(3,1fr);margin-top:12px}.side-nav a{font-size:10px;padding:7px}.side-bottom{display:none}.topbar{height:54px;padding:0 20px}.page{padding:0 20px 35px}.hero{grid-template-columns:1fr;padding:40px 0 28px}.hero-art{min-height:245px}.stats{grid-template-columns:repeat(2,1fr);row-gap:15px;margin-bottom:38px}.stat:nth-child(2){border-right:0}.stat:nth-child(3){padding-left:0}.section{padding:34px 0}.section-head{display:block}.section-head p{margin-top:10px}.two-col,.node-grid,.project{grid-template-columns:1fr}.roadmap{grid-template-columns:1fr}.resources{grid-template-columns:1fr}.branch summary{padding:13px}.branch-body{padding:0 10px 12px}.node-top{display:block}.status-select{margin-top:8px;max-width:none;width:100%}.project{padding:18px}.footer{display:block}.footer span{display:block;margin:5px 0}}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="./index.html"><span class="brand-mark">P·</span><span class="brand-copy"><strong>FIELD NOTES</strong><small>LEARNING LIFE / 02</small></span></a>
+    <div class="side-kicker">LONG-TERM DIRECTION</div>
+    <div class="side-title">PHYSICAL<br>AI</div>
+    <div class="side-desc">从 Agent 工程走向具身智能，让 AI 能够感知、规划并在物理世界行动。</div>
+    <nav class="side-nav">
+      <a href="#overview"><span>01</span>总览</a>
+      <a href="#starting-point"><span>02</span>当前起点</a>
+      <a href="#knowledge-tree"><span>03</span>知识图谱</a>
+      <a href="#roadmap"><span>04</span>学习路线</a>
+      <a href="#project"><span>05</span>项目进度</a>
+      <a href="#resources"><span>06</span>课程资源</a>
+    </nav>
+    <div class="side-bottom">
+      <div class="side-note">先让机器人理解世界，再让它学会行动。</div>
+      <a class="side-link" href="./index.html">← 返回 CS107 学习站</a>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb">LEARNING HUB <b>/</b> <b>PHYSICAL AI</b></div>
+      <div class="top-actions"><a href="./index.html">CS107 学习站 ↗</a></div>
+    </header>
+    <div class="page">
+      <section class="hero" id="overview">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span>PERSONAL KNOWLEDGE MAP / 2026</div>
+          <h1>让智能<br><em>走进物理世界。</em></h1>
+          <p class="hero-lede">长期目标：Physical AI / Embodied AI / Robot Agent。让机器人听懂任务、观察环境、规划动作、真实执行，并根据反馈修正行为。这张图谱记录你已经具备的基础、需要补齐的知识，以及正在推进的项目。</p>
+          <div class="hero-actions"><a class="btn btn-primary" href="#knowledge-tree">查看知识图谱 →</a><a class="btn btn-quiet" href="#project">进入实践项目 ↓</a></div>
+        </div>
+        <div class="hero-art" aria-label="Physical AI 系统概念图">
+          <div class="art-label">ROBOT AGENT / CLOSED LOOP</div>
+          <div class="orbit"></div>
+          <div class="core"><div><strong>PHYSICAL<br>AI</strong><small>PERCEIVE · PLAN · ACT</small></div></div>
+          <div class="orbit-node n1">VISION</div><div class="orbit-node n2">PLANNING</div><div class="orbit-node n3">CONTROL</div><div class="orbit-node n4">LEARNING</div>
+          <div class="art-foot">FROM DIGITAL INTELLIGENCE TO PHYSICAL ACTION</div>
+        </div>
+      </section>
+
+      <div class="stats">
+        <div class="stat"><small>ENGINEERING EXPERIENCE</small><strong id="countExperience">—</strong><span>有工程经验</span></div>
+        <div class="stat"><small>ALREADY EXPLORED</small><strong id="countExposed">—</strong><span>接触过，需要巩固</span></div>
+        <div class="stat"><small>TO BUILD</small><strong id="countTodo">—</strong><span>需要系统学习</span></div>
+        <div class="stat"><small>LEARN LATER</small><strong id="countLater">—</strong><span>后续深入</span></div>
+      </div>
+
+      <section class="section" id="starting-point">
+        <div class="section-head"><div><div class="eyebrow">YOUR STARTING POINT</div><h2>你现在在哪里</h2></div><p>不是从零开始。你的软件工程和 Agent 经验是优势；当前最大的知识缺口在数学、机器学习和机器人本体。</p></div>
+        <div class="two-col">
+          <div class="panel panel-good"><h3>已经具备的基础</h3><ul>
+            <li>Python、全栈与后端工程经验。</li>
+            <li>Agent Runtime、工具调用、异步任务和业务系统集成经验。</li>
+            <li>接触过 RAG、BM25、Embedding、Agent Loop 等概念。</li>
+            <li>做过仓库机器人调度仿真，接触 A*、避碰和状态管理。</li>
+            <li>已明确长期目标：具身智能 / Robot Agent。</li>
+          </ul></div>
+          <div class="panel panel-gap"><h3>当前最需要补齐</h3><ul>
+            <li>线性代数、微积分、概率统计尚未系统学习。</li>
+            <li>机器学习、神经网络、反向传播和 PyTorch 尚未建立基础。</li>
+            <li>机器人坐标系、位姿、运动学、动力学和控制尚未系统学习。</li>
+            <li>ROS 2、MuJoCo 和机械臂仿真尚未完成环境验收。</li>
+            <li>VLM、VLA、模仿学习、强化学习属于后续深入方向。</li>
+          </ul></div>
+        </div>
+        <p class="note">初始状态依据截至 2026-12-14 的对话、已有工程经历和自评整理。它是学习规划基线，不是正式能力考试；可以在下方自行调整每个节点。</p>
+      </section>
+
+      <section class="section" id="knowledge-tree">
+        <div class="section-head"><div><div class="eyebrow">KNOWLEDGE GRAPH</div><h2>你的知识图谱</h2></div><p>按知识依赖关系组织。先看清全貌，再沿着当前主线逐层深入。每个节点的状态都可以修改，并保存在当前浏览器。</p></div>
+        <div class="toolbar">
+          <input id="search" type="search" placeholder="搜索知识点，例如：Pose、PyTorch、SLAM、VLA">
+          <select id="statusFilter" aria-label="按学习状态筛选">
+            <option value="all">全部状态</option><option value="experience">有工程经验</option><option value="exposed">已接触 · 需巩固</option><option value="learning">正在学习</option><option value="todo">未系统学习</option><option value="later">后续深入</option>
+          </select>
+          <button id="expandAll">全部展开</button><button id="collapseAll">全部收起</button>
+        </div>
+        <div class="legend">
+          <span class="st-experience">有工程经验</span><span class="st-exposed">已接触 · 需巩固</span><span class="st-learning">正在学习</span><span class="st-todo">未系统学习</span><span class="st-later">后续深入</span>
+        </div>
+        <div class="tree" id="tree"></div>
+        <p class="note">状态修改只保存在当前浏览器的 localStorage，不会自动同步到其他设备。可使用下方“导出进度”备份。</p>
+      </section>
+
+      <section class="section" id="roadmap">
+        <div class="section-head"><div><div class="eyebrow">LEARNING ROADMAP</div><h2>从现在到 Robot Agent</h2></div><p>按项目驱动推进，不要求先学完所有数学才开始仿真。理论与实践并行，遇到真实问题再补对应原理。</p></div>
+        <div class="roadmap">
+          <article class="phase"><div class="phase-kicker">PHASE 00 · NOW</div><h3>搭建仿真入口</h3><p>先让机器人在虚拟环境里出现，建立对关节、自由度和状态的直觉。</p><ul><li>Python 数值计算基础</li><li>安装 MuJoCo，加载 Franka Panda</li><li>读取关节位置与速度</li></ul><small>建议：第 1 周</small></article>
+          <article class="phase"><div class="phase-kicker">PHASE 01 · FOUNDATION</div><h3>空间与运动</h3><p>解决机器人“在哪里、朝向哪里、怎么移动”的问题。</p><ul><li>向量、矩阵、坐标系、Pose</li><li>正运动学与逆运动学</li><li>关节空间与末端空间</li></ul><small>建议：第 2～6 周</small></article>
+          <article class="phase"><div class="phase-kicker">PHASE 02 · CONTROL</div><h3>规划与控制</h3><p>让机器人不只是能动，还能沿着安全、可行的轨迹移动。</p><ul><li>轨迹与运动规划</li><li>碰撞检测、基础避障</li><li>反馈控制与 PID 入门</li></ul><small>建议：第 2～3 个月</small></article>
+          <article class="phase"><div class="phase-kicker">PHASE 03 · PERCEPTION</div><h3>感知与定位</h3><p>让机器人从传感器数据中理解物体和环境。</p><ul><li>相机模型与标定</li><li>目标检测、分割、3D 定位</li><li>状态估计与 SLAM 概念</li></ul><small>建议：第 3～5 个月</small></article>
+          <article class="phase"><div class="phase-kicker">PHASE 04 · ROBOT AGENT</div><h3>接入智能体</h3><p>把自然语言任务转换成受约束的机器人技能调用。</p><ul><li>LLM / VLM 任务理解</li><li>Task Planning 与 Skill API</li><li>执行反馈、验证与重规划</li></ul><small>建议：第 5～7 个月</small></article>
+          <article class="phase"><div class="phase-kicker">PHASE 05 · ROBOT LEARNING</div><h3>具身学习与迁移</h3><p>进一步研究机器人如何从数据和交互中学习新动作。</p><ul><li>行为克隆、模仿学习</li><li>强化学习、VLA、World Models</li><li>Sim-to-Real 与鲁棒性</li></ul><small>后续长期深入</small></article>
+        </div>
+        <p class="note">时间是按持续投入约 1～2 小时/天的粗略规划，不是课程保证；根据项目进展和数学基础动态调整。</p>
+      </section>
+
+      <section class="section" id="project">
+        <div class="section-head"><div><div class="eyebrow">CAPSTONE PROJECT</div><h2>Project 01 · Physical AI Robot Agent</h2></div><p>目标：让机器人听懂“找到红色杯子并放进托盘”，在仿真环境中完成感知、规划、抓取、放置和结果验证。</p></div>
+        <div class="project">
+          <div><div class="eyebrow">FIRST SIMULATION</div><h3>MuJoCo<br>+ Franka Panda</h3><p>先从机械臂仿真开始。当前尚未确认环境安装完成，所以第一项验收是成功加载场景，并通过 Python 读取机器人状态。</p><p><strong>原则：</strong>先让机器人可靠地执行一个动作，再逐步接入视觉模型和 Agent，不让 LLM 直接控制每个关节。</p></div>
+          <div class="project-list" id="milestones"></div>
+        </div>
+      </section>
+
+      <section class="section" id="resources">
+        <div class="section-head"><div><div class="eyebrow">SELECTED RESOURCES</div><h2>值得使用的课程与文档</h2></div><p>优先使用官方课程、官方文档和高质量直观讲解。先学当前项目需要的部分，不追求一次性刷完。</p></div>
+        <div class="resources">
+          <a class="resource" href="https://www.3blue1brown.com/topics/linear-algebra" target="_blank" rel="noreferrer"><small>MATH / VISUAL</small><strong>3Blue1Brown · 线性代数</strong><span>用图形建立向量、矩阵和线性变换的直觉。</span></a>
+          <a class="resource" href="https://web.stanford.edu/class/cs237a/" target="_blank" rel="noreferrer"><small>STANFORD / ROBOTICS</small><strong>Stanford CS237A</strong><span>机器人自主系统：感知、定位、规划与控制。</span></a>
+          <a class="resource" href="https://mujoco.readthedocs.io/en/stable/" target="_blank" rel="noreferrer"><small>SIMULATION / OFFICIAL</small><strong>MuJoCo Documentation</strong><span>物理仿真引擎与 Python API。</span></a>
+          <a class="resource" href="https://github.com/google-deepmind/mujoco_menagerie" target="_blank" rel="noreferrer"><small>ROBOT MODELS / GITHUB</small><strong>MuJoCo Menagerie</strong><span>Franka、Unitree 等机器人模型集合。</span></a>
+          <a class="resource" href="https://docs.ros.org/en/jazzy/Tutorials.html" target="_blank" rel="noreferrer"><small>ROBOT MIDDLEWARE</small><strong>ROS 2 Tutorials</strong><span>Node、Topic、Service、Action 和机器人通信。</span></a>
+          <a class="resource" href="https://pytorch.org/tutorials/" target="_blank" rel="noreferrer"><small>DEEP LEARNING</small><strong>PyTorch Tutorials</strong><span>Tensor、自动求导、神经网络和训练流程。</span></a>
+          <a class="resource" href="https://cs229.stanford.edu/" target="_blank" rel="noreferrer"><small>MACHINE LEARNING</small><strong>Stanford CS229</strong><span>机器学习理论；先补数学基础，再选择性深入。</span></a>
+          <a class="resource" href="https://stanford-cs336.github.io/" target="_blank" rel="noreferrer"><small>LLM / OPTIONAL</small><strong>Stanford CS336</strong><span>从零构建语言模型，作为后续模型底层进阶。</span></a>
+          <a class="resource" href="https://stanford-cs329z.github.io/" target="_blank" rel="noreferrer"><small>AGENT / SUPPORTING</small><strong>Stanford CS329Z</strong><span>Agent 系统知识，作为 Robot Agent 的上层补充。</span></a>
+        </div>
+      </section>
+
+      <footer class="footer"><span>PHYSICAL AI · PERSONAL LEARNING MAP</span><span>学习状态保存在当前浏览器 · 与 Stanford 无隶属关系</span></footer>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  'use strict';
+  var KEY='physical-ai-knowledge-map-v1';
+  var statusMeta={
+    experience:{label:'有工程经验',cls:'st-experience'},
+    exposed:{label:'已接触 · 需巩固',cls:'st-exposed'},
+    learning:{label:'正在学习',cls:'st-learning'},
+    todo:{label:'未系统学习',cls:'st-todo'},
+    later:{label:'后续深入',cls:'st-later'}
+  };
+  var branches=[
+    {id:'engineering',num:'01',title:'编程与软件工程',sub:'已有软件工程基础，是进入机器人领域的起点。',groups:[
+      {title:'编程与工程',nodes:[
+        {id:'python',title:'Python 工程开发',desc:'语法、模块、异步、调试和项目组织。',status:'experience',evidence:'已有 Python / Agent Runtime 工程经验。'},
+        {id:'backend',title:'后端与系统工程',desc:'API、数据库、任务调度、日志、监控和服务集成。',status:'experience',evidence:'已有全栈与后端项目经验。'},
+        {id:'agent-runtime',title:'Agent Runtime',desc:'模型网关、工具执行、上下文管理、任务状态和恢复。',status:'experience',evidence:'已有实际开发经验；可靠性机制继续深入。'},
+        {id:'git-linux',title:'Git、Linux 与环境管理',desc:'命令行、版本控制、进程、环境与部署。',status:'exposed',evidence:'有使用经验，机器人开发中需要更熟练。'},
+        {id:'cpp',title:'C++',desc:'理解内存、引用、类、编译和性能；后续用于 ROS 2 与机器人算法。',status:'todo',evidence:'尚未建立系统学习记录。'},
+        {id:'numpy',title:'NumPy 与数值计算',desc:'数组、矩阵运算、广播和数值计算。',status:'todo',evidence:'作为数学与机器人算法实践工具。'}
+      ]}
+    ]},
+    {id:'agent',num:'02',title:'LLM 与 Agent',sub:'已有应用工程经验，但模型原理、检索评估和安全还需系统化。',groups:[
+      {title:'LLM 基础',nodes:[
+        {id:'prompt-context',title:'Prompt、Token 与 Context',desc:'理解上下文窗口、输入输出 Token 和提示词对生成的影响。',status:'exposed',evidence:'已接触并能解释基本用途。'},
+        {id:'transformer',title:'Transformer 与 Attention',desc:'理解 Token 表示、Q/K/V、自注意力和 Transformer 层。',status:'exposed',evidence:'已有初步概念，底层机制需补强。'},
+        {id:'training-stages',title:'预训练、后训练与推理',desc:'区分模型能力形成、行为对齐和推理时能力激发。',status:'exposed',evidence:'已讨论，训练机制还需系统学习。'},
+        {id:'icl-cot',title:'In-context Learning 与 CoT',desc:'理解示例如何影响模型当前任务表现，以及推理提示的边界。',status:'exposed',evidence:'已接触，概念边界需巩固。'}
+      ]},
+      {title:'Agent 与检索',nodes:[
+        {id:'tool-calling',title:'Tool Calling / MCP',desc:'工具 Schema、调用请求、结果关联、工具执行和权限边界。',status:'exposed',evidence:'已有 MCP / 工具集成工程经验。'},
+        {id:'agent-loop',title:'Agent Loop 与 Planning',desc:'模型决策、工具反馈、继续执行、终止条件和预算控制。',status:'exposed',evidence:'已学习基本循环，需深入规划机制。'},
+        {id:'rag',title:'RAG 基础流程',desc:'切分、索引、召回、排序、上下文组装和生成。',status:'exposed',evidence:'已学过 RAG 基础。'},
+        {id:'embedding-bm25',title:'Embedding、BM25 与混合检索',desc:'区分切分与向量化，理解稀疏检索、稠密检索和结果融合。',status:'exposed',evidence:'已接触，Embedding 原理和检索算法需巩固。'},
+        {id:'reranker-ann',title:'Reranker、ANN 与 RRF',desc:'理解粗召回、精排序、近似最近邻和排名融合。',status:'todo',evidence:'尚未系统学习。'},
+        {id:'rag-eval',title:'RAG Evaluation',desc:'Recall@K、Precision@K、MRR、NDCG 与检索数据集。',status:'todo',evidence:'尚未系统学习。'},
+        {id:'agent-eval',title:'Agent Evals 与 Observability',desc:'任务成功率、轨迹评估、Trace、失败分类和回归测试。',status:'exposed',evidence:'有工程实践问题，评估体系需补齐。'},
+        {id:'agent-security',title:'Agent Security',desc:'提示注入、不可信输入、权限、工具参数验证和沙箱。',status:'exposed',evidence:'已有安全设计讨论，需系统学习。'}
+      ]}
+    ]},
+    {id:'math',num:'03',title:'数学基础',sub:'当前最重要的基础缺口；通过机器人任务学习，不孤立刷公式。',groups:[
+      {title:'线性代数与空间几何',nodes:[
+        {id:'vectors',title:'向量、点积与范数',desc:'表示位置、方向、速度，计算夹角和距离。',status:'todo',evidence:'自评数学基础尚未建立。'},
+        {id:'matrices',title:'矩阵与线性变换',desc:'理解矩阵乘法、旋转、缩放和坐标变换。',status:'todo',evidence:'机器人位姿和运动学的基础。'},
+        {id:'3d-geometry',title:'三维几何与坐标系',desc:'世界、机器人、相机和末端执行器坐标系。',status:'todo',evidence:'当前第一批需要掌握的内容。'},
+        {id:'pose',title:'位姿 Pose 与旋转表示',desc:'位置 + 朝向；理解欧拉角、旋转矩阵和四元数的用途。',status:'todo',evidence:'当前机器人学入门重点。'}
+      ]},
+      {title:'微积分、概率与优化',nodes:[
+        {id:'calculus',title:'导数、偏导数与梯度',desc:'理解变化率，以及参数如何朝降低误差的方向更新。',status:'todo',evidence:'机器学习和控制的数学基础。'},
+        {id:'chain-rule',title:'链式法则与反向传播数学',desc:'理解多个函数连接时，误差如何向前面的参数传递。',status:'todo',evidence:'学习神经网络训练前需要掌握。'},
+        {id:'probability',title:'概率、条件概率与贝叶斯',desc:'表达不确定性，并根据新观测更新判断。',status:'todo',evidence:'机器人定位和传感器融合的重要基础。'},
+        {id:'statistics',title:'随机变量、期望、方差与高斯分布',desc:'理解噪声、测量误差和数据分布。',status:'todo',evidence:'机器人感知与状态估计需要。'},
+        {id:'optimization',title:'优化基础',desc:'理解目标函数、约束、局部最优和数值优化。',status:'todo',evidence:'用于轨迹优化、模型训练和机器人决策。'}
+      ]}
+    ]},
+    {id:'ml',num:'04',title:'机器学习与深度学习',sub:'需要从概念走向能实现、能训练、能解释。',groups:[
+      {title:'机器学习基础',nodes:[
+        {id:'ml-basics',title:'监督学习与无监督学习',desc:'理解数据、特征、标签、训练集和测试集。',status:'exposed',evidence:'已接触基础概念，需形成完整知识体系。'},
+        {id:'loss-generalization',title:'Loss、泛化与过拟合',desc:'理解模型如何衡量错误，以及为什么训练集表现不等于真实能力。',status:'todo',evidence:'需要结合代码和实验学习。'},
+        {id:'gradient-descent',title:'梯度下降与优化器',desc:'理解 SGD、Momentum、Adam 如何更新模型参数。',status:'todo',evidence:'机器学习核心基础。'}
+      ]},
+      {title:'深度学习与框架',nodes:[
+        {id:'neural-net',title:'神经网络与反向传播',desc:'从单层网络开始，理解前向计算、损失和梯度更新。',status:'todo',evidence:'自评尚未系统学习。'},
+        {id:'pytorch',title:'PyTorch：Tensor、Autograd、训练循环',desc:'能独立写出数据、模型、损失、优化器和训练循环。',status:'todo',evidence:'自评尚未使用 PyTorch。'},
+        {id:'computer-vision',title:'计算机视觉',desc:'图像、目标检测、分割、深度估计和视觉表征。',status:'later',evidence:'机器人感知方向的后续重点。'},
+        {id:'reinforcement-learning',title:'强化学习',desc:'状态、动作、奖励、策略、价值函数和环境交互。',status:'later',evidence:'后续用于 Robot Learning。'},
+        {id:'imitation-learning',title:'模仿学习与行为克隆',desc:'从人类或专家演示数据中学习机器人动作。',status:'later',evidence:'VLA 与机器人操作的重要基础。'}
+      ]}
+    ]},
+    {id:'robotics',num:'05',title:'机器人学基础',sub:'从数字智能走向物理行动的关键桥梁。',groups:[
+      {title:'机器人本体与运动',nodes:[
+        {id:'robot-state',title:'关节、自由度 DOF 与机器人状态',desc:'理解关节位置、速度、力矩，以及机械臂的自由度。',status:'todo',evidence:'第一个仿真实践要读取的状态。'},
+        {id:'forward-kinematics',title:'正运动学',desc:'已知各关节角度，计算机械臂末端在哪里。',status:'todo',evidence:'机械臂运动的基础。'},
+        {id:'inverse-kinematics',title:'逆运动学',desc:'给定末端目标位置，求机械臂应该怎样转动。',status:'todo',evidence:'抓取任务的关键算法。'},
+        {id:'dynamics',title:'机器人动力学',desc:'理解质量、惯性、力、力矩与运动之间的关系。',status:'todo',evidence:'后续控制与物理交互需要。'}
+      ]},
+      {title:'感知、规划与控制',nodes:[
+        {id:'sensors',title:'相机、深度相机、LiDAR 与 IMU',desc:'理解传感器测量什么，以及误差从哪里来。',status:'todo',evidence:'尚未系统学习。'},
+        {id:'state-estimation',title:'定位与状态估计',desc:'融合传感器信息，估计机器人和物体当前状态。',status:'todo',evidence:'SLAM 和导航的前置知识。'},
+        {id:'astar',title:'路径规划：A* 与避障基础',desc:'在地图中寻找路径，考虑障碍和代价。',status:'exposed',evidence:'做过仓库机器人 A* / 避碰仿真，需补算法原理和局限。'},
+        {id:'motion-planning',title:'运动规划与碰撞检测',desc:'为机械臂生成连续、无碰撞、可执行的轨迹。',status:'todo',evidence:'与二维路径规划不同，涉及关节空间和动力学约束。'},
+        {id:'control',title:'反馈控制与 PID',desc:'根据目标与实际状态的误差，持续修正动作。',status:'todo',evidence:'机器人稳定执行动作的基础。'},
+        {id:'slam',title:'SLAM',desc:'机器人一边定位，一边构建周围环境地图。',status:'later',evidence:'移动机器人自主导航的重要方向。'}
+      ]},
+      {title:'机器人软件系统',nodes:[
+        {id:'ros2',title:'ROS 2：Node、Topic、Service、Action',desc:'理解机器人软件模块如何通信和组织。',status:'todo',evidence:'尚未开始正式学习。'},
+        {id:'tf2',title:'TF2 与坐标变换树',desc:'管理机器人、相机、底盘和末端执行器之间的坐标关系。',status:'todo',evidence:'ROS 2 机器人系统的重要工具。'},
+        {id:'mujoco',title:'MuJoCo 物理仿真',desc:'加载机器人模型、运行物理仿真、读取状态并施加控制。',status:'todo',evidence:'已选为第一个仿真平台，尚未确认安装完成。'}
+      ]}
+    ]},
+    {id:'physical',num:'06',title:'Physical AI 与具身智能',sub:'长期研究方向：让机器人从数据和交互中学习，在真实环境中完成任务。',groups:[
+      {title:'基础模型与决策',nodes:[
+        {id:'vlm',title:'VLM：视觉语言模型',desc:'把图像与语言联系起来，理解场景和任务指令。',status:'exposed',evidence:'知道方向，尚未做模型实践。'},
+        {id:'vla',title:'VLA：视觉语言动作模型',desc:'将视觉、语言和动作输出结合，让模型产生机器人行为。',status:'later',evidence:'长期核心方向。'},
+        {id:'world-models',title:'World Models',desc:'学习环境动态，预测动作可能造成的后果。',status:'later',evidence:'长期研究方向。'},
+        {id:'foundation-models',title:'Robot Foundation Models',desc:'理解通用机器人模型如何跨任务、物体和环境迁移。',status:'later',evidence:'需要先具备机器人和深度学习基础。'}
+      ]},
+      {title:'机器人学习与现实迁移',nodes:[
+        {id:'robot-rl',title:'Robot Reinforcement Learning',desc:'通过环境交互和奖励信号学习动作策略。',status:'later',evidence:'先学习机器学习和机器人控制。'},
+        {id:'sim2real',title:'Sim-to-Real',desc:'处理仿真与真实世界在物理、视觉和传感器上的差异。',status:'later',evidence:'后期真实机器人部署重点。'},
+        {id:'safety',title:'机器人安全与约束执行',desc:'限制速度、力、工作空间和危险动作，保证可验证的执行边界。',status:'later',evidence:'从仿真进入真实硬件前必须深入。'}
+      ]}
+    ]}
+  ];
+  var milestones=[
+    {id:'m0',title:'M0 · 环境启动',desc:'安装 MuJoCo，成功打开仿真 Viewer。'},
+    {id:'m1',title:'M1 · 认识机器人',desc:'加载 Franka Panda，查看关节数量、自由度和模型结构。'},
+    {id:'m2',title:'M2 · 读取并控制状态',desc:'用 Python 读取关节位置，并控制一个关节完成简单运动。'},
+    {id:'m3',title:'M3 · 搭建任务场景',desc:'加入桌面、杯子和托盘，理解物体的位置与碰撞。'},
+    {id:'m4',title:'M4 · 视觉定位',desc:'获取相机图像，识别目标并估计其空间位置。'},
+    {id:'m5',title:'M5 · 抓取与放置',desc:'完成一次可重复的抓取、搬运和放置。'},
+    {id:'m6',title:'M6 · 接入 Robot Agent',desc:'把自然语言任务转换成受约束的机器人技能调用。'},
+    {id:'m7',title:'M7 · 闭环自主执行',desc:'验证动作结果，失败时观察、调整并重新规划。'}
+  ];
+  var saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){saved={};}
+  var userStatuses=saved.statuses||{};
+  var userMilestones=saved.milestones||{};
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+  function statusOf(node){return userStatuses[node.id]||node.status;}
+  function persist(){try{localStorage.setItem(KEY,JSON.stringify({statuses:userStatuses,milestones:userMilestones,updatedAt:new Date().toISOString()}));}catch(e){toast('浏览器存储不可用，请导出备份。');}}
+  function options(current){var html='';Object.keys(statusMeta).forEach(function(k){html+='<option value="'+k+'" '+(current===k?'selected':'')+'>'+statusMeta[k].label+'</option>';});return html;}
+  function renderTree(){
+    var q=document.getElementById('search').value.trim().toLowerCase();
+    var filter=document.getElementById('statusFilter').value;
+    var visible=0;
+    var html='';
+    branches.forEach(function(branch){
+      var groupHtml='';
+      var branchVisible=0;
+      branch.groups.forEach(function(group){
+        var nodes=group.nodes.filter(function(node){
+          var status=statusOf(node);
+          var text=(node.title+' '+node.desc+' '+(node.evidence||'')+' '+group.title+' '+branch.title).toLowerCase();
+          return (!q||text.indexOf(q)!==-1)&&(filter==='all'||status===filter);
+        });
+        if(!nodes.length)return;
+        groupHtml+='<div class="group-title">'+esc(group.title)+'</div><div class="node-grid">';
+        nodes.forEach(function(node){
+          var status=statusOf(node);branchVisible++;visible++;
+          groupHtml+='<article class="node" data-status="'+status+'"><div class="node-top"><div><h4>'+esc(node.title)+'</h4><p>'+esc(node.desc)+'</p><div class="node-evidence">'+esc(node.evidence||'')+'</div></div></div><select class="status-select" data-node="'+node.id+'" aria-label="'+esc(node.title)+' 的学习状态">'+options(status)+'</select></article>';
+        });
+        groupHtml+='</div>';
+      });
+      if(!branchVisible)return;
+      html+='<details class="branch" open><summary><div class="branch-title"><span class="branch-num">'+branch.num+'</span><div><strong>'+esc(branch.title)+'</strong><small>'+esc(branch.sub)+'</small></div></div><div class="branch-side"><span>'+branchVisible+' 个节点</span><span class="chev">›</span></div></summary><div class="branch-body">'+groupHtml+'</div></details>';
+    });
+    document.getElementById('tree').innerHTML=html||'<div class="empty">没有找到匹配的知识点，试试其他关键词或状态。</div>';
+    document.querySelectorAll('.status-select').forEach(function(select){
+      select.addEventListener('change',function(){
+        userStatuses[select.dataset.node]=select.value;
+        persist();renderTree();updateStats();toast('学习状态已保存');
+      });
+    });
+    updateStats();
+  }
+  function updateStats(){
+    var counts={experience:0,exposed:0,learning:0,todo:0,later:0};
+    branches.forEach(function(b){b.groups.forEach(function(g){g.nodes.forEach(function(n){counts[statusOf(n)]++;});});});
+    document.getElementById('countExperience').textContent=counts.experience;
+    document.getElementById('countExposed').textContent=counts.exposed;
+    document.getElementById('countTodo').textContent=counts.todo;
+    document.getElementById('countLater').textContent=counts.later;
+  }
+  function renderMilestones(){
+    var html='';
+    milestones.forEach(function(m){
+      var checked=!!userMilestones[m.id];
+      html+='<label class="milestone '+(checked?'done':'')+'"><input type="checkbox" data-milestone="'+m.id+'" '+(checked?'checked':'')+'><span><strong>'+esc(m.title)+'</strong><small>'+esc(m.desc)+'</small></span></label>';
+    });
+    document.getElementById('milestones').innerHTML=html;
+    document.querySelectorAll('[data-milestone]').forEach(function(input){
+      input.addEventListener('change',function(){userMilestones[input.dataset.milestone]=input.checked;persist();renderMilestones();toast('项目进度已保存');});
+    });
+  }
+  var toastTimer=null;
+  function toast(message){var el=document.getElementById('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('show');},1800);}
+  document.getElementById('search').addEventListener('input',renderTree);
+  document.getElementById('statusFilter').addEventListener('change',renderTree);
+  document.getElementById('expandAll').addEventListener('click',function(){document.querySelectorAll('.branch').forEach(function(x){x.open=true;});});
+  document.getElementById('collapseAll').addEventListener('click',function(){document.querySelectorAll('.branch').forEach(function(x){x.open=false;});});
+  document.getElementById('milestones').addEventListener('change',function(){});
+  document.getElementById('export').addEventListener('click',function(){
+    var payload={project:'Physical AI / Robot Agent',exportedAt:new Date().toISOString(),statuses:userStatuses,milestones:userMilestones,initialStatus:branches};
+    var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+    var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='physical-ai-learning-progress.json';a.click();URL.revokeObjectURL(url);toast('进度文件已导出');
+  });
+  document.getElementById('reset').addEventListener('click',function(){
+    if(!confirm('确定恢复知识图谱的初始状态，并清除本浏览器保存的项目勾选吗？'))return;
+    userStatuses={};userMilestones={};persist();renderTree();renderMilestones();toast('已恢复初始状态');
+  });
+  renderTree();renderMilestones();
+})();
+</script>
+</body>
+</html>
