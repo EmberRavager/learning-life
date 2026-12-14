@@ -27,9 +27,9 @@ function lessonShelf(hash){
 function openBook(n){
  if(!$('#bookIndex')){
  main.innerHTML=`<div class="wrap book"><aside id="bookIndex">
- <div class="bookTitle"><small>EMBER　/　FIELD NOTES</small><strong>${tr('学习手记','Study notes')}</strong></div>
+ <div class="bookTitle"><a class="allCourses" href="#courses">${tr('课程索引','Courses')} ↗</a><small>EMBER　/　FIELD NOTES</small><strong>${tr('学习手记','Study notes')}</strong></div>
  <button id="showIndex" aria-controls="contents" aria-expanded="false">${tr('知识目录','Contents')} <span>＋</span></button>
- <div id="contents"><input type="search" id="lookup" placeholder="${tr('搜索知识点或练习','Find a topic or exercise')}" aria-label="Search">
+ <div id="contents"><a class="mobileCourses" href="#courses">${tr('课程索引','Courses')} ↗</a><input type="search" id="lookup" placeholder="${tr('搜索课程号、知识点或练习','Course code, topic or exercise')}" aria-label="Search">
  <div id="topics"></div><a class="courseLink" href="#course-map">CS107　${tr('计算机系统基础','Computer systems')} ↗</a></div></aside>
  <div id="chapter"></div></div>`
  $('#showIndex').onclick=()=>{
@@ -54,15 +54,16 @@ function openBook(n){
  if(row.top<bounds.top+55||row.bottom>bounds.bottom)rail.scrollTop+=row.top-bounds.top-rail.clientHeight*.36
 }
 function directory(n){
- const query=$('#lookup').value.trim().toLowerCase()
+ const query=$('#lookup').value.trim().toLowerCase().replace(/^cs\s+(?=\d)/,'cs')
+ $('.courseLink').hidden=!!query&&!'cs107 计算机系统基础 computer systems'.includes(query)
  const data=read(graphKey)
  $('#topics').innerHTML=branches.map((b,i)=>{
  const group=nodes.filter(x=>x.domain===b.id)
- const items=group.filter(x=>!query||[branchTitle(b),x.title,...Object.values(shortNotes[x.id]),...checks[x.id]].join(' ').toLowerCase().includes(query))
+ const items=group.filter(x=>!query||[branchTitle(b),x.title,guide[x.id].code,...classes[guide[x.id].code].slice(0,2),...Object.values(shortNotes[x.id]),...checks[x.id]].join(' ').toLowerCase().includes(query))
  if(!items.length)return ''
  return `<details data-dir="${b.id}" ${query||b.id===n.domain?'open':''}><summary><small>0${i+1}</small>${branchTitle(b)}</summary>
- ${items.map(x=>`<a href="#note:${x.id}" class="noteRow" ${x.id===n.id?'aria-current="page"':''}><span>${x.title}</span><small data-sub="${x.id}">${data.statuses?.[x.id]==='mastered'?'✓':completedChecks(x.id,data)+'/'+checks[x.id].length}</small></a>`).join('')}</details>`
- }).join('')||`<p>${tr('没有匹配的知识点','No matching topics')}</p>`
+ ${items.map(x=>`<a href="#note:${x.id}" class="noteRow" ${x.id===n.id?'aria-current="page"':''}><span>${x.title}<i>${guide[x.id].code}</i></span><small data-sub="${x.id}">${data.statuses?.[x.id]==='mastered'?'✓':completedChecks(x.id,data)+'/'+checks[x.id].length}</small></a>`).join('')}</details>`
+ }).join('')||(!$('.courseLink').hidden?'':`<p>${tr('没有匹配的知识点','No matching topics')}</p>`)
 }
 function topicPage(n,focus){
  const b=branches.find(d=>d.id===n.domain),note=shortNotes[n.id],data=read(graphKey)
@@ -77,12 +78,14 @@ function topicPage(n,focus){
  document.title=n.title+' · '+tr('学习手记','Study notes')+' · Ember'
  $('#chapter').innerHTML=`<article class="reading notebook"><div class="split"><small>${branchTitle(b)}　/　${index+1} · ${others.length}</small><a href="physical-ai.html#${n.id}">${tr('在图谱中查看','View in atlas')} ↗</a></div>
  <h1>${n.title}</h1>
+ ${courseRef(n.id)}
  <section class="lessonText" lang="zh-CN">
  <p class="idea">${note.intro}</p>
  <h2>${note.section}</h2><p>${note.idea}</p>
  <p>${note.example}</p>
  ${workedExamples[n.id]?`<pre><code>${escapeText(workedExamples[n.id])}</code></pre>`:''}
  <h2>${note.heading}</h2><p>${note.extension}</p>
+ ${note.walk.map(([title,a,b])=>`<h2>${title}</h2><p>${a}</p><p>${b}</p>`).join('')}
  </section>
  ${prev.length?'<div class="prior">'+tr('先修知识','Prerequisites')+'　'+chips(prev)+'</div>':''}
  ${routeLink(n.id)}

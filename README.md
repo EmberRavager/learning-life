@@ -64,3 +64,7 @@ overview.js 展示 8 个领域的主题与先修关系。skills.js 提供 Agent 
 - 节点点亮是个人标记。阶段验收另需每个主题至少一项练习和一次自测确认。可以预览后续阶段。
 - 修改依赖后执行 `node check-path.cjs`，校验中英文数据、目标覆盖、循环、排序及练习和手记关联。
 - blog.html#learning-with-ai 是独立学习方法文章。posts.js 中的 article 字段只用于可信的静态 HTML。
+
+## 课程索引
+
+cs107.html#courses 汇总课程。courses.js 保存各版课程的原始链接与学习建议。按公开课表区分对应讲次和相关课程，CS329Z 有视频时按视频标题标示讲次。notes.js 用独立字段保存讲解、自测与演算，正文可直接使用数学符号。发布前运行 node check-path.cjs。

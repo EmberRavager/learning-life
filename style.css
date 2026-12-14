@@ -440,3 +440,22 @@ form input{min-width:0;flex:1}
 .notebook .recall details:not([open]) summary:after{content:'+'}
 .notebook .recall summary{justify-content:space-between}
 @media(max-width:760px){#chapter .lessonText p,#chapter .lessonText .idea{font-size:16px;line-height:1.85}#chapter .lessonText h2{font-size:20px}.lessonText pre{padding:16px;font-size:13px}}
+
+.courseRef{margin:18px 0 28px;border-left:3px solid var(--mint);padding:13px 19px;background:linear-gradient(104deg,#16313c,#10202c);clip-path:var(--cut)}
+.refLine,.courseBlock>a{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap}
+.refLine b,.courseBlock b{font:bold 17px monospace;letter-spacing:.04em;color:var(--mint)}
+.refLine small,.courseBlock small{margin-left:auto;color:#a6bcca;letter-spacing:0}
+.refLine+.refLine{margin-top:6px;font-size:14px;color:#c5d6df}
+.refLine div{display:flex;gap:14px;margin-left:auto}
+.refLine a,.allCourses,.mobileCourses{color:var(--mint);font-size:14px;white-space:nowrap}
+.refLine a:hover,.courseBlock a:hover,.allCourses:hover,.mobileCourses:hover{text-decoration:underline}
+.bookTitle .allCourses{float:right;margin-top:27px}
+#topics .noteRow i{font:11px monospace;letter-spacing:.02em;margin-left:8px;color:#8daab9;white-space:nowrap}
+.courseBlock{padding:18px 0;border-top:1px solid var(--line)}
+.courseBlock>a{margin-bottom:10px;font-size:19px}
+.courseBlock strong{color:var(--ink)}
+.syllabus p{max-width:780px}
+.courseBlock b{min-width:95px}
+.mobileCourses{display:none}
+@media(max-width:760px){.mobileCourses{display:block;padding:10px 12px}.courseRef{padding:11px 13px}.refLine small,.refLine div{margin-left:0}.refLine strong{font-size:15px}.refLine{gap:5px 10px}.refLine small{width:100%}.refLine+.refLine{display:grid}}
+.courseBlock{scroll-margin-top:18px}.courseFocus{padding-left:15px;border-left:3px solid var(--mint);background:#112634}.courseLink[hidden]{display:none}

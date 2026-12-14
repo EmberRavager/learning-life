@@ -65,7 +65,7 @@ function inspect(n){
  const prev=prerequisites.filter(p=>p[1]===n.id).map(p=>p[0]),next=prerequisites.filter(p=>p[0]===n.id).map(p=>p[1])
  const more=node(firstStep(n.id))||next.map(node).find(x=>available(x.id))
  box.innerHTML=`<div class="split"><small>ATLAS　/　${n.domain.toUpperCase()}</small><a href="${mapUrl(n)}" aria-label="Close">✕</a></div>
- <h2>${n.title}</h2><p>${en?n.desc:shortNotes[n.id].idea}</p>
+ <h2>${n.title}</h2>${courseRef(n.id,true)}<p>${en?n.desc:shortNotes[n.id].intro}</p>
  <a class="noteCTA" href="cs107.html#note:${n.id}"><small>${tr('阅读手记','READ NOTE')}</small><b>${n.title}　↗</b></a>
  ${routeLink(n.id)}
  ${practiceView(n.id)}
