@@ -15,30 +15,54 @@ function bindChecks(id){
  write(graphKey,data)
  const count=completedChecks(id,data)
  $('[data-score]').textContent=count+' / '+checks[id].length
- document.querySelectorAll('[data-sub="'+id+'"]').forEach(t=>t.textContent=count+'/'+checks[id].length)
+ document.querySelectorAll('[data-sub="'+id+'"]').forEach(t=>t.textContent=t.closest('#topics')&&data.statuses?.[id]==='mastered'?'✓':count+'/'+checks[id].length)
  if(count===checks[id].length)$('[data-score]').textContent+=' ✓'
  })
 }
 function lessonShelf(hash){
- const b=branches.find(b=>hash==='field:'+b.id)
- const saved=read(graphKey),last=node(saved.lastNote)
- const cards=branches.map((d,i)=>{
- const group=nodes.filter(v=>v.domain===d.id)
- return `<a href="#field:${d.id}" class="shelfLink ${b===d?'active':''}"><small>0${i+1}</small>${branchTitle(d)}<span>${group.filter(learned).length}/${group.length}</span></a>`
- }).join('')
- const group=b?nodes.filter(n=>n.domain===b.id):nodes
- main.innerHTML=`<div class="wrap shelf"><div class="split"><div><small>EMBER　/　FIELD NOTES</small><h1>${tr('学习手记','Study notes')}</h1></div><div class="actions">${last?`<a class="plain resume" href="#note:${last.id}">${tr('继续','Resume')} · ${last.title} ↗</a>`:''}<a class="ghost" href="#course-map">CS107　↗</a></div></div>
- <div class="libraryGrid"><div class="fields"><a class="shelfLink ${b?'':'active'}" href="#all"><small>✦</small>${tr('全部主题','All topics')}<span>${nodes.length}</span></a>${cards}</div>
- <div class="lessonList"><div class="split"><input type="search" id="lookup" placeholder="${tr('搜索问题、知识点或练习','Find a topic or exercise')}" aria-label="Search"><a href="physical-ai.html${b?'#branch:'+b.id:''}" class="plain">${tr('图谱','Atlas')} ↗</a></div><div id="topics"></div></div></div></div>`
- const render=()=>{
- const term=$('#lookup').value.toLowerCase().trim()
- const matches=group.filter(n=>[n.title,...Object.values(shortNotes[n.id]),...checks[n.id]].join(' ').toLowerCase().includes(term))
- $('#topics').innerHTML=matches.map(n=>{
- const note=shortNotes[n.id]
- return `<a class="noteRow" href="#note:${n.id}"><div><small>${learned(n)?'✓　':''}${n.title}</small><h3>${useEnglish?n.desc:note.question}</h3></div><span>${completedChecks(n.id,saved)}/${checks[n.id].length}　↗</span></a>`
- }).join('')||tr('暂无匹配，试试「任务」或「模型」。','No matching notes.')
+ const group=branches.find(b=>hash==='field:'+b.id)
+ const target=group?nodes.find(n=>n.domain===group.id):node(read(graphKey).lastNote)
+ topicPage(target||nodes[0],-1)
+}
+function openBook(n){
+ if(!$('#bookIndex')){
+ main.innerHTML=`<div class="wrap book"><aside id="bookIndex">
+ <div class="bookTitle"><small>EMBER　/　FIELD NOTES</small><strong>${tr('学习手记','Study notes')}</strong></div>
+ <button id="showIndex" aria-controls="contents" aria-expanded="false">${tr('知识目录','Contents')} <span>＋</span></button>
+ <div id="contents"><input type="search" id="lookup" placeholder="${tr('搜索知识点或练习','Find a topic or exercise')}" aria-label="Search">
+ <div id="topics"></div><a class="courseLink" href="#course-map">CS107　${tr('计算机系统基础','Computer systems')} ↗</a></div></aside>
+ <div id="chapter"></div></div>`
+ $('#showIndex').onclick=()=>{
+ const btn=$('#showIndex'),show=btn.getAttribute('aria-expanded')!=='true'
+ btn.setAttribute('aria-expanded',show);btn.querySelector('span').textContent=show?'−':'＋'
  }
- $('#lookup').oninput=render;render()
+ $('#lookup').oninput=()=>directory(node($('#chapter').dataset.id))
+ $('#topics').onclick=e=>{
+ const a=e.target.closest('a')
+ if(a&&a.hash===location.hash){$('#showIndex').setAttribute('aria-expanded',false);$('#showIndex span').textContent='＋';scrollTo({top:0,behavior:'instant'})}
+ }
+ }
+ const previous=$('#chapter').dataset.id
+ $('#chapter').dataset.id=n.id
+ $('#showIndex').setAttribute('aria-expanded',false);$('#showIndex span').textContent='＋'
+ if(!previous||!$('#topics a[href="#note:'+n.id+'"]')){$('#lookup').value='';directory(n)}
+ const active=$('#topics a[href="#note:'+n.id+'"]')
+ $('#topics a[aria-current]')?.removeAttribute('aria-current')
+ active.setAttribute('aria-current','page')
+ active.closest('details').open=true
+ const rail=$('#contents'),bounds=rail.getBoundingClientRect(),row=active.getBoundingClientRect()
+ if(row.top<bounds.top+55||row.bottom>bounds.bottom)rail.scrollTop+=row.top-bounds.top-rail.clientHeight*.36
+}
+function directory(n){
+ const query=$('#lookup').value.trim().toLowerCase()
+ const data=read(graphKey)
+ $('#topics').innerHTML=branches.map((b,i)=>{
+ const group=nodes.filter(x=>x.domain===b.id)
+ const items=group.filter(x=>!query||[branchTitle(b),x.title,...Object.values(shortNotes[x.id]),...checks[x.id]].join(' ').toLowerCase().includes(query))
+ if(!items.length)return ''
+ return `<details data-dir="${b.id}" ${query||b.id===n.domain?'open':''}><summary><small>0${i+1}</small>${branchTitle(b)}</summary>
+ ${items.map(x=>`<a href="#note:${x.id}" class="noteRow" ${x.id===n.id?'aria-current="page"':''}><span>${x.title}</span><small data-sub="${x.id}">${data.statuses?.[x.id]==='mastered'?'✓':completedChecks(x.id,data)+'/'+checks[x.id].length}</small></a>`).join('')}</details>`
+ }).join('')||`<p>${tr('没有匹配的知识点','No matching topics')}</p>`
 }
 function topicPage(n,focus){
  const b=branches.find(d=>d.id===n.domain),note=shortNotes[n.id],data=read(graphKey)
@@ -49,11 +73,14 @@ function topicPage(n,focus){
  const resource={cpp:['CS107 · Pointers','#l08'],backend:['CS107 · Caching','#l26'],python:['CS107 · Unix','#l02'],'rag-eval':['RAG Lab','rag.html'],'kv-cache':['KV Cache Lab','physical-ai.html#kv-cache'],hbm:['CS107 · Caching','#l26'],precision:['CS107 · Bits','#l03'],'agent-security':['CS107 · Trust','#l19']}[n.id]
  const relatedNext=next.length?next:others.filter(x=>x.id!==n.id&&available(x.id)).slice(0,2)
  const chips=list=>list.map(x=>`<a class="jump" href="#note:${x.id}">${x.title} ↗</a>`).join('')
- main.innerHTML=`<article class="reading notebook"><div class="split"><a href="#field:${b.id}">← ${branchTitle(b)}</a><a href="physical-ai.html#${n.id}">${tr('在图谱中查看','View in atlas')} ↗</a></div>
- <small>${n.title}　/　${index+1} · ${others.length}</small><h1>${note.question}</h1>
+ openBook(n)
+ document.title=n.title+' · '+tr('学习手记','Study notes')+' · Ember'
+ $('#chapter').innerHTML=`<article class="reading notebook"><div class="split"><small>${branchTitle(b)}　/　${index+1} · ${others.length}</small><a href="physical-ai.html#${n.id}">${tr('在图谱中查看','View in atlas')} ↗</a></div>
+ <h1>${n.title}</h1>
+ <p class="idea">${note.idea}</p>
+ <div class="caseStudy"><small>${tr('应用示例','Example')}</small><p>${note.question}</p><div>${note.example}</div></div>
+ ${prev.length?'<div class="prior">'+tr('先修知识','Prerequisites')+'　'+chips(prev)+'</div>':''}
  ${routeLink(n.id)}
- ${prev.length?'<div class="prior">'+tr('先理解','Prerequisites')+'　'+chips(prev)+'</div>':''}
- <p class="idea">${note.idea}</p><blockquote>${note.example}</blockquote>
  ${resource?`<a class="plain" href="${resource[1]}">${resource[0]} ↗</a>`:''}
  <details class="recall"><summary><small>${tr('自测','QUIZ')}</small>${note.quiz}</summary><p>${note.answer}</p></details>
  ${practiceView(n.id,focus)}
@@ -69,6 +96,7 @@ function topicPage(n,focus){
  else{s.prior[n.id]=s.statuses[n.id]||n.status;s.statuses[n.id]='mastered'}
  if(s.verified)delete s.verified[n.id]
  write(graphKey,s);refresh()
+ const marker=$('#topics [data-sub="'+n.id+'"]');if(marker)marker.textContent=learned(n)?'✓':completedChecks(n.id)+'/'+checks[n.id].length
  }
  bindChecks(n.id);refresh()
  if($('.target'))requestAnimationFrame(()=>$('.target')?.scrollIntoView({block:'center'}))

@@ -2,6 +2,7 @@ const escapeText=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').rep
 const moduleTitles=['From source to machine','Data representation','Strings and bounds','Pointers','Runtime memory','Machine instructions','Heap management','Performance']
 function study(){
  window.onscroll=null
+ document.title=tr('学习手记','Study notes')+' · Ember'
  const s={completed:[],notes:{},labDone:[],...read(bookKey)},id=location.hash.slice(1)
  const [kind,topic,focus]=id.split(':')
  if(kind==='note'&&node(topic)){topicPage(node(topic),Number(focus));return}
