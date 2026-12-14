@@ -1,32 +1,37 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RAG 检索评估实验 · Ember</title><link rel="stylesheet" href="style.css">
-<style>
-main{max-width:740px;margin:5vh auto;width:90%}h1{font-size:clamp(26px,5vw,48px);letter-spacing:-.04em}
-small{margin:50px 0 20px;justify-content:start}
-label,li{display:flex;align-items:center;gap:12px;padding:15px 0}input{accent-color:var(--green)}
-ol{padding:0}li{border-bottom:1px solid #333}li.out{color:#919497;background:#111}li span{flex:1}button{border:1px solid #393b40;padding:6px 10px;border-radius:6px}
-button:disabled{opacity:.3}article{display:flex;gap:8px}article div{flex:1;background:#191c19;border-radius:12px;padding:14px 8px;text-align:center;font-size:13px}strong{display:block;font-size:26px;color:var(--green);margin-top:10px}
-@media(max-width:500px){li{font-size:13px;gap:6px}}
-</style><main><a href="./#works">← Ember / 学习产物</a><small>RETRIEVAL LAB 01</small>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>检索评估实验 · Ember</title><link rel="stylesheet" href="style.css?v=3"></head>
+<body data-page="rag"><header></header><main><div class="reading rag"><small>RETRIEVAL LAB 01</small>
 <h1>排在第一，和排在第三有区别吗？</h1>
-<p>假设你在搜「如何恢复中断的 Agent 任务」。下面五篇文档里，标绿的两篇与问题相关。用箭头改变顺序，或拖动滑块改变取回的文档数 K。灰底的结果不参与计算。</p>
+<p>假设你在搜「如何恢复中断的 Agent 任务」。下面五篇文档里，标蓝的两篇与问题相关。用箭头改变顺序，或拖动滑块改变取回的文档数 K。浅蓝底的结果不参与计算。</p>
 <label>取前 <output>3</output> 篇<input type="range" min="1" max="5" value="3"></label>
 <article aria-live="polite"></article><ol></ol><button id="reset">恢复初始排序</button>
 <p>试试把第二篇移到第一位。前 3 篇里仍有 1 篇相关，查准率 Precision 是 1/3，两篇相关文档找回了一篇，召回率 Recall 是 1/2。首个相关结果的排名从 2 变成 1，倒数排名 RR 就从 0.5 变成 1。</p>
 <p>如果前 K 篇都不相关，RR@K 记为 0。对一组查询的 RR@K 取平均，就得到了 MRR@K。</p>
-<a href="physical-ai.html#rag-eval">进入 RAG Evaluation 知识点 ↗</a></main>
-<script>
+<a href="physical-ai.html#rag-eval">进入 RAG Evaluation 知识点 ↗</a></div></main><footer></footer><dialog id="finder"></dialog>
+<script src="posts.js"></script><script src="search.js?v=3"></script><script src="home.js?v=3"></script><script>
 const q=s=>document.querySelector(s),slider=q('input')
-const docs=['模型用量统计','从检查点恢复执行','向量索引的选择','重试时如何避免重复执行','提示词格式']
+if(en){
+ q('.rag h1').textContent='Does ranking first make a difference?'
+ const ps=document.querySelectorAll('.rag p')
+ ps[0].textContent='You searched for “recovering an interrupted agent task”. Two documents in blue are relevant. Move results with the arrows and adjust K to change how many are retrieved. Shaded rows are excluded.'
+ ps[1].textContent='Move result 2 to the top. The top three still contain one relevant document, so precision is 1/3 and recall is 1/2. Reciprocal rank improves from 0.5 to 1.'
+ ps[2].textContent='If none of the first K results are relevant, RR@K is zero. Average RR@K across queries to get MRR@K.'
+ q('.rag label').firstChild.textContent='Top '
+ q('.rag output').nextSibling.textContent=' results'
+ q('#reset').textContent='Reset ranking'
+ q('.rag a').textContent='RAG evaluation ↗'
+}
+const docs=en?['Model usage','Checkpoint recovery','Vector indexes','Preventing duplicate actions on retry','Prompt formats']:['模型用量统计','从检查点恢复执行','向量索引的选择','重试时如何避免重复执行','提示词格式']
 let order
 function render(){
  const k=+slider.value,hit=i=>i===1||i===3,top=order.slice(0,k),n=top.filter(hit).length,rank=top.findIndex(hit)+1
  q('output').value=k
  q('article').innerHTML=['Precision','Recall','RR'].map((t,i)=>'<div>'+t+'@'+k+'<strong>'+[n/k,n/2,rank?1/rank:0][i].toFixed(2)+'</strong></div>').join('')
- q('ol').innerHTML=order.map((id,i)=>`<li class="${i>=k?'out':''}">${i+1}<span style="color:${hit(id)?'var(--green)':'inherit'}">${docs[id]}</span><button aria-label="上移第${i+1}篇" ${i?'':'disabled'}>↑</button><button aria-label="下移第${i+1}篇" ${i===4?'disabled':''}>↓</button></li>`).join('')
+ q('ol').innerHTML=order.map((id,i)=>`<li class="${i>=k?'out':''}">${i+1}<span style="color:${hit(id)?'#214bdd':'inherit'}">${docs[id]}</span><button aria-label="${tr('上移','Move up')} ${i+1}" ${i?'':'disabled'}>↑</button><button aria-label="${tr('下移','Move down')} ${i+1}" ${i===4?'disabled':''}>↓</button></li>`).join('')
  document.querySelectorAll('li button').forEach((b,j)=>b.onclick=()=>{let i=j>>1,t=i+(j%2?1:-1);[order[i],order[t]]=[order[t],order[i]];render()})
 }
 slider.oninput=render
 q('#reset').onclick=()=>{order=[0,1,2,3,4];slider.value=3;render()}
 q('#reset').click()
-</script></html>
+</script></body></html>
