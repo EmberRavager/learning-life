@@ -37,7 +37,7 @@ if(page==="home"){
  <section class="wrap portals">${cards.map(([href,id,eng,title],i)=>`<a class="portal art${i}" href="${href}"><div class="plate"></div><small>0${i+1}　/　${eng}</small><strong>${title}</strong><b>↗</b></a>`).join('')}</section>
  <section class="wrap about" id="about"><div><small>PROFILE　/　01</small><h2>${tr('关于我','About me')}</h2></div><div><p>我是 Ember，一名 AI Agent 开发工程师，做过机器人和电商行业的项目。</p><a href="https://github.com/EmberRavager">GitHub　↗</a></div></section>`
 }
-document.documentElement.lang=en?'en':'zh-CN'
+requestAnimationFrame(()=>{document.documentElement.lang=en?'en':'zh-CN'})
 $('.tools').insertAdjacentHTML('afterbegin','<button id="lang">'+tr('EN','中文')+'</button>')
 $('#lang').onclick=()=>{write('emberLang',tr('en','zh'));location.reload()}
 const empty=`<div class="empty"><small>00　/　POSTS</small><h2>${tr('还没有文章','No posts yet')}</h2><a class="ghost" href="cs107.html">${tr('阅读学习手记','Study notes')}　→</a></div>`
