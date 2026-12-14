@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>检索评估实验 · Ember</title><link rel="stylesheet" href="style.css?v=3"></head>
+<title>检索评估实验 · Ember</title><link rel="stylesheet" href="style.css?v=4"></head>
 <body data-page="rag"><header></header><main><div class="reading rag"><small>RETRIEVAL LAB 01</small>
 <h1>排在第一，和排在第三有区别吗？</h1>
 <p>假设你在搜「如何恢复中断的 Agent 任务」。下面五篇文档里，标蓝的两篇与问题相关。用箭头改变顺序，或拖动滑块改变取回的文档数 K。浅蓝底的结果不参与计算。</p>
@@ -9,7 +9,7 @@
 <p>试试把第二篇移到第一位。前 3 篇里仍有 1 篇相关，查准率 Precision 是 1/3，两篇相关文档找回了一篇，召回率 Recall 是 1/2。首个相关结果的排名从 2 变成 1，倒数排名 RR 就从 0.5 变成 1。</p>
 <p>如果前 K 篇都不相关，RR@K 记为 0。对一组查询的 RR@K 取平均，就得到了 MRR@K。</p>
 <a href="physical-ai.html#rag-eval">进入 RAG Evaluation 知识点 ↗</a></div></main><footer></footer><dialog id="finder"></dialog>
-<script src="posts.js"></script><script src="search.js?v=3"></script><script src="home.js?v=3"></script><script>
+<script src="posts.js"></script><script src="search.js?v=4"></script><script src="infra.js?v=4"></script><script src="home.js?v=4"></script><script>
 const q=s=>document.querySelector(s),slider=q('input')
 if(en){
  q('.rag h1').textContent='Does ranking first make a difference?'

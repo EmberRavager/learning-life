@@ -144,3 +144,114 @@ dialog h3{margin-top:20px}
 html[lang=en] .heading small{display:none}
 @media(max-width:720px){.lead p{max-width:360px}.lead h1{margin:7px 0 15px}.lead{padding-top:42px}}
 @media(min-width:720px) and (max-width:1100px){.lead h1{font-size:12vw}.lead p{max-width:320px}.lead .plain{margin-left:14px}}
+
+/* Orbital navigation */
+body:is([data-page=home],[data-page=map]){
+ --paper:#090913;--ink:#f6f4ff;--accent:#ff8955;--line:#292939;--hot:#ffa170;--serif:Arial,"PingFang SC",sans-serif;
+ background:radial-gradient(ellipse at 72% 28%,#191637 0,transparent 49%),#090913;color-scheme:dark
+}
+body:is([data-page=home],[data-page=map]) p{color:#b1b0c7}
+body:is([data-page=home],[data-page=map]) .brand{font:bold 28px Arial;letter-spacing:-1px}
+body:is([data-page=home],[data-page=map]) .primary,.pill{background:linear-gradient(120deg,#ffad71,#ff723e);color:#1d0c0b;font-weight:bold;border-radius:9px;box-shadow:0 6px 36px #ff67252b}
+body:is([data-page=home],[data-page=map]) header{background:#09091388}
+body:is([data-page=home],[data-page=map]) small{letter-spacing:.09em}
+body:is([data-page=home],[data-page=map]) .wrap,body:is([data-page=home],[data-page=map]) .bar{width:min(89%,1480px)}
+.sky .wrap{min-height:clamp(540px,45vw,730px)}
+.lead{max-width:44%;padding:0}
+.lead h1{font:700 clamp(94px,10.3vw,175px)/1.1 Arial,sans-serif;letter-spacing:-.085em;background:linear-gradient(#fff 34%,#aaa7ca 105%);background-clip:text;color:transparent;margin:12px 0 18px}
+.lead h1 span{color:#ff814b}
+.lead p{font-size:17px;max-width:440px;text-wrap:balance}
+.lead .plain{color:#f6f4ff;padding:11px 20px;border:1px solid #575366;display:inline-block;border-radius:9px;margin-left:14px}
+.lead .plain:hover{background:#352849}
+.world{position:relative;height:100%;isolation:isolate}
+.sky .world{position:absolute;right:-1%;width:60%;top:0;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 97%,transparent)}
+.world canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;position:absolute;inset:0}
+.world canvas:active{cursor:grabbing}
+.orbitbar{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:3px;white-space:nowrap;background:#100f20bf;border:1px solid #39374e;border-radius:30px;padding:4px;backdrop-filter:blur(10px)}
+.orbitbar button{font-size:12px;color:#d4d1e9;padding:6px 12px;border-radius:20px;line-height:1.4}
+.orbitbar button:hover{background:#373348}
+.lanes .split{margin:24px 0 16px}
+.tracks,.domains{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px;border:0}
+.tracks a,.domains a{border:1px solid #373449;border-radius:12px;padding:19px 13px;font-size:15px;background:linear-gradient(120deg,#202036a6,#0d0c1b);transform:perspective(450px) rotateX(0);transition:.3s}
+.tracks a:first-child,.domains a.chosen,.tracks a:hover,.domains a:hover{border-color:#ff9659;background:linear-gradient(130deg,#482021,#1f1724);color:#ffad7c}
+.tracks a:hover,.domains a:hover{transform:perspective(450px) rotateX(12deg) translateY(-6px)}
+.tracks small,.domains small{display:block;color:#b6afcd;font-size:11px;margin-bottom:9px}
+.tracks a:first-child small,.chosen small{color:#ffa171}
+.duo{padding-top:67px}
+.duo .about{padding:0;border:0}
+.duo .heading{border-color:var(--line)}
+.duo .empty svg{filter:hue-rotate(12deg);width:29%}
+.atlas{padding-top:1px}
+.atlas>.split:first-child{margin:26px 0}
+.atlas h1{color:#faf9ff;font-size:44px;margin:6px 0 0}
+.tabs{border-color:#38344c}
+.active{background:#4a3d80}
+.atlas .tree{background:radial-gradient(#9793f326 1px,transparent 1px) 0 0/18px 18px}
+.limb:before,.leaf:after,.limb h3:before,.limb h3:after,.root:after,.leaf:before{background:#494465}
+.leaf button{border-color:#716b95}
+.leaf.lit button{background:#ff874e;color:#1e1021;box-shadow:0 0 17px #ff844daa}
+.lit:before{background:#ff874e}
+.board{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;border-block:1px solid var(--line);padding:20px 0}
+.universe{position:relative;min-height:540px;overflow:hidden;background:radial-gradient(ellipse,#20174355,transparent 72%)}
+.universe .world{position:absolute;inset:0}
+.universe small{position:absolute;top:6px;left:4px;color:#aba8c4}
+.quest{background:#131222b3;border:1px solid #34314a;padding:21px;border-radius:18px;min-width:0}
+.rank,.roster a{display:flex;justify-content:space-between;align-items:center}
+.rank b{font-size:24px;font-style:italic}
+progress{accent-color:#ff8150;width:100%;height:8px;margin-bottom:14px}
+select{max-width:100%}
+body[data-page=map] select{background:#171527;border-color:#4a4668}
+.quest select{width:100%;margin-bottom:16px}
+.mission{display:grid;padding:14px;gap:7px;border:1px solid #844632;border-radius:10px;background:linear-gradient(120deg,#46221f,#211722)}
+.roster{max-height:228px;overflow:auto;margin:11px 0 15px;scrollbar-width:thin;scrollbar-color:#625679 transparent}
+.roster a{font-size:14px;padding:8px 4px;color:#c0bad7}
+.roster a.lit,.roster a:hover{color:#ff9968}
+.quest p,.calc p{font-size:12px;margin-top:12px}
+body[data-page=map] dialog{border:1px solid #484363;background:#151427}
+body[data-page=map] dialog::backdrop{background:#060513a6}
+.calc{border-top:1px solid #46415a;padding-top:14px}
+.calc input{display:block;width:100%;accent-color:#ff8955}
+.calc h3{font-size:31px;margin:0 0 12px}
+.reward{position:sticky;top:0;background:#ff925c;color:#181026;text-align:center;font-weight:bold;padding:8px;border-radius:9px;animation:award .4s}
+@keyframes award{from{transform:scale(.55);opacity:0}}
+@media(max-width:1050px){
+.tracks,.domains{grid-template-columns:repeat(4,1fr)}
+.board{grid-template-columns:minmax(0,1fr) 280px}
+.lead h1{font-size:10vw}.lead .plain{margin-left:5px;padding:11px 12px}
+}
+@media(max-width:719px){
+.sky .wrap{min-height:0}.lead{max-width:100%;padding:38px 0 0}
+.lead h1{font-size:clamp(76px,21vw,108px);margin:5px 0 9px}
+.lead p{font-size:14px;margin:0 auto 20px}
+.sky .world{position:relative;width:100%;height:clamp(330px,88vw,480px);right:0}
+.lead .plain{padding:9px 14px}
+.world .orbitbar{bottom:4px}
+.lanes .split{gap:3px}.lanes small{font-size:10px}
+.tracks,.domains{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tracks a,.domains a{padding:11px;font-size:13px}
+.tracks a:first-child,.domains a:first-child{grid-column:span 2}
+.tracks small,.domains small{margin-bottom:2px}
+.board{display:flex;flex-direction:column;gap:11px;padding:4px 0 18px}
+.universe{min-height:clamp(330px,93vw,460px)}
+.atlas h1{font-size:33px}
+.atlas>.split:first-child{margin:20px 0;gap:12px}
+.tabs{font-size:12px}
+.tabs a{padding:6px 10px}
+.universe small{font-size:10px}
+.quest{padding:16px}
+}
+
+
+.tracks a{position:relative;display:flex;flex-direction:column;gap:4px}
+.tracks canvas{width:65px;height:65px;display:block;margin:0 auto 12px;filter:drop-shadow(0 0 11px #775dff6b);transition:transform .4s}
+.tracks a:hover canvas{transform:scale(1.2) translateY(-4px)}
+.tracks small{margin-bottom:2px}
+.tracks strong{font-size:14px}
+@media(max-width:719px){
+.tracks a{padding-right:40px}.tracks canvas{width:40px;height:40px;position:absolute;right:3px;top:50%;transform:translateY(-50%)}
+.tracks a:hover canvas{transform:translateY(-50%) scale(1.1)}
+.tracks strong{font-size:12px}.tracks a:first-child canvas{right:12px;width:50px;height:50px}
+}
+@media(prefers-reduced-motion:reduce){.tracks a:hover canvas{transition:none}}
+
+#trial{display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px 0 6px;color:#d4caff;font-weight:bold;font-size:14px}body[data-page=map] .quiz button:hover,body[data-page=map] .quiz button.won{background:#423869;color:white}.quiz button:disabled{cursor:default}
