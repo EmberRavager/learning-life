@@ -8,6 +8,11 @@
 - 每个单元包含直觉解释、关键概念、原理说明、代码验证、理解检查和 Agent 工程连接。
 - 学习进度和笔记保存在当前浏览器 localStorage，可导出 JSON；不会自动跨设备同步。
 
+## Physical AI 知识图谱
+- 新增 `physical-ai.html`：个人 Physical AI / Robot Agent 知识树，标注已有工程经验、待巩固、当前学习、待学习与后续进阶。
+- 支持知识点搜索、状态筛选、展开/收起、学习状态更新与 JSON 进度导出；进度保存在当前浏览器 localStorage，不自动跨设备同步。
+- 页面地址：`https://emberravager.github.io/learning-life/physical-ai.html`
+
 ## 本地运行
 直接打开 `index.html`，或执行 `python3 -m http.server 8000` 后访问 `http://localhost:8000`。
 
