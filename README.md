@@ -1,4 +1,12 @@
-# Stanford CS107 · 把机器看明白
+# Ember · 学习与实验
+
+[个人主页](https://emberravager.github.io/learning-life/) · [知识图谱](https://emberravager.github.io/learning-life/physical-ai.html) · [RAG 检索实验](https://emberravager.github.io/learning-life/rag.html)
+
+首页的方向计数来自当前浏览器中标为「已掌握」的知识点。点击图谱节点可点亮，再点一次恢复之前的状态。首页球体是示意图，具体先修关系见图谱。更改图谱内容时同步更新 art.js 的 groups 和 search.js 的索引。
+
+## CS107 · 把机器看明白
+
+课程入口为 cs107.html，旧版首页的课程与实验锚点会自动跳转。
 
 一个独立制作的 CS107 中文自学辅助站。课程按 Stanford CS107 官方公开主题组织，使用原创中文讲解、原创示例代码与原创练习。
 

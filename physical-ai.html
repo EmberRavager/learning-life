@@ -13,11 +13,24 @@
 .hidden{display:none!important}
 @media(max-width:1050px){.brand{min-width:150px}.roadmap-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.inspector{width:245px}.legend{left:275px}.layout-label{display:none}.search{width:150px}}
 @media(max-width:760px){body{overflow:auto}.topbar{height:auto;min-height:58px;flex-wrap:wrap;padding:9px 12px;gap:8px}.brand{min-width:120px}.brand-name{font-size:9px}.tabs{order:3;width:100%;justify-content:space-around}.top-spacer{display:none}.search{flex:1;width:auto;min-width:110px}.filter{max-width:125px}.layout-group{order:4}.graph-view{height:calc(100vh - 100px);min-height:560px}.inspector{left:9px;top:9px;bottom:auto;width:min(250px,68vw);max-height:42%;padding:12px}.inspect-title{font-size:17px}.graph-hint{display:none}.legend{left:9px;bottom:48px;max-width:65%;gap:7px}.graph-controls{right:9px;bottom:9px}.graph-meta{display:none}.view{height:auto;min-height:calc(100vh - 100px);padding:25px 14px 40px}.view-head{display:block}.view-head p{margin-top:8px}.roadmap-grid,.project-layout{grid-template-columns:1fr}.footer{display:block}.footer span{display:block;margin:5px 0}}
+ 
+.node.leaf:not(.status-mastered) circle{fill:#616b68;stroke:#a4afad;filter:none}
+.node.leaf.selected circle{stroke:white;stroke-width:4}
+.node.leaf.status-mastered circle{fill:#b5fa5c;filter:drop-shadow(0 0 9px #9cff39)}
+.node.leaf.status-mastered text,.related.lit,.progress{color:#b5fa5c;fill:#b5fa5c;font-weight:bold}
+.node.leaf text{font-size:14px}.node.branch text{font-size:16px}
+.node.branch circle{fill:#304332}
+.progress{font-size:13px;margin:0 0 14px}
+#light{background:#b5fa5c;border:0;color:#142100;border-radius:7px;width:100%;font-weight:700;padding:11px;margin-bottom:10px}
+#light.on{background:#1b3014;color:#b5fa5c}
+.related{font-size:13px}.related small{font-size:10px}
+.legend .dot.off{background:#777}
+@media(max-width:760px){.inspector{width:calc(100% - 18px)}.graph-view{height:calc(100svh - 175px)}}
 </style>
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="./index.html"><span class="brand-mark">P·</span><span class="brand-name">PHYSICAL AI MAP<small>ROBOT AGENT / KNOWLEDGE GRAPH</small></span></a>
+  <a class="brand" href="./index.html"><span class="brand-mark">P·</span><span class="brand-name">← EMBER<small>ROBOT AGENT / KNOWLEDGE GRAPH</small></span></a>
   <nav class="tabs" aria-label="学习视图">
     <button class="tab active" data-view="graphView">知识图谱</button>
     <button class="tab" data-view="roadmapView">学习路线</button>
@@ -33,15 +46,15 @@
 </header>
 <main>
 <section class="graph-view" id="graphView">
-  <svg id="graphSvg" viewBox="0 0 2000 1300" role="img" aria-label="Physical AI 知识关系图">
+  <svg id="graphSvg" role="img" aria-label="Physical AI 知识关系图">
     <defs><pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#344136" opacity=".4"/></pattern></defs>
-    <rect class="grid-bg" width="2000" height="1300"></rect>
+    <rect class="grid-bg" width="100%" height="100%"></rect>
     <g id="viewport"></g>
   </svg>
   <aside class="inspector" id="inspector" aria-live="polite"></aside>
   <div class="graph-hint">DRAG TO MOVE · SCROLL TO ZOOM · CLICK A NODE TO INSPECT</div>
   <div class="graph-meta" id="graphMeta">63 KNOWLEDGE NODES · FORCE GRAPH</div>
-  <div class="legend"><span><i class="dot"></i>工程经验</span><span><i class="dot exposed"></i>已接触</span><span><i class="dot learning"></i>正在学</span><span><i class="dot todo"></i>未系统学</span><span><i class="dot later"></i>后续</span><span><i class="dot"></i>已掌握</span></div>
+  <div class="legend"><span><i class="dot off"></i>未点亮</span><span><i class="dot"></i>已掌握</span></div>
   <div class="graph-controls"><button id="zoomOut" title="缩小">−</button><button id="zoomIn" title="放大">+</button><button id="fit" title="适应画布">⌗</button><button id="export" title="导出进度">↓</button><button id="reset" title="恢复初始">↺</button></div>
 </section>
 
@@ -173,7 +186,7 @@ var STORAGE_KEY='physical-ai-knowledge-map-v1';
 
 var saved={};
 try{saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')||{};}catch(e){saved={};}
-var userStatuses=saved.statuses||{};
+var userStatuses=saved.statuses||{},prior=saved.prior||{};
 var userMilestones=saved.milestones||{};
 var statusMeta={
   experience:{label:'有工程经验',color:'#8be20c'},
@@ -206,7 +219,7 @@ var searchInput=document.getElementById('search'),statusFilter=document.getEleme
 var toastTimer=null;
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function statusOf(node){return userStatuses[node.id]||node.status||'todo';}
-function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({statuses:userStatuses,milestones:userMilestones,updatedAt:new Date().toISOString()}));}catch(e){notify('浏览器存储不可用，请导出进度备份。');}}
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({statuses:userStatuses,prior:prior,milestones:userMilestones,updatedAt:new Date().toISOString()}));}catch(e){notify('浏览器存储不可用，请导出进度备份。');}}
 function notify(msg){var el=document.getElementById('toast');el.textContent=msg;el.style.opacity='1';el.style.transform='translate(-50%,0)';clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.style.opacity='0';el.style.transform='translate(-50%,18px)';},1700);}
 function buildGraph(){
  nodes=[{id:'root',label:'PHYSICAL AI',title:'Physical AI / Robot Agent',type:'root',x:1050,y:650,desc:'长期目标：让机器人理解任务、感知物理环境、规划并执行动作，再根据真实反馈调整行为。'}];
@@ -272,6 +285,12 @@ function relaxForce(){
   });
  }
 }
+function scaleAt(next,x,y){
+ x=x??(svg.clientWidth+(svg.clientWidth>760?inspector.offsetWidth:0))/2;
+ y=y??svg.clientHeight*(svg.clientWidth>760?.5:.66);
+ next=Math.max(.12,Math.min(3,next));
+ panX=x-(x-panX)*next/zoom;panY=y-(y-panY)*next/zoom;zoom=next;applyTransform();
+}
 function applyTransform(){viewport.setAttribute('transform','translate('+panX+' '+panY+') scale('+zoom+')');}
 function activeIds(){
  var q=searchInput.value.trim().toLowerCase(),filter=statusFilter.value;
@@ -307,16 +326,33 @@ function drawGraph(){
   if(act.matched.has(n.id))cls+=' match';
   if(act.filtered&&!act.active.has(n.id))cls+=' dim';
   var r=n.type==='root'?21:(n.type==='branch'?13:7.5);
-  var label=n.label.length>21?n.label.slice(0,19)+'…':n.label;
+  if(n.type==='leaf'&&status==='mastered')r=11;var label=n.label.length>21?n.label.slice(0,19)+'…':n.label;
   var anchor=n.x>1050?'start':'end',tx=n.x>1050?r+7:-r-7;
   if(n.type==='root'){anchor='middle';tx=0;}
   if(n.type==='branch'){anchor=n.x>1050?'start':'end';tx=n.x>1050?19:-19;}
-  html+='<g class="'+cls+'" data-node="'+esc(n.id)+'" transform="translate('+n.x.toFixed(1)+' '+n.y.toFixed(1)+')"><circle r="'+r+'"></circle><text x="'+tx+'" y="'+(n.type==='root'?38:4)+'" text-anchor="'+anchor+'">'+esc(label)+'</text></g>';
+  html+='<g class="'+cls+'" data-node="'+esc(n.id)+'" transform="translate('+n.x.toFixed(1)+' '+n.y.toFixed(1)+')"><circle r="'+r+'"></circle><text x="'+tx+'" y="'+(n.type==='root'?38:4)+'" text-anchor="'+anchor+'">'+(status==='mastered'?'✓ ':'')+esc(label)+'</text></g>';
  });
  viewport.innerHTML=html;applyTransform();
+ // Try adjacent label positions before accepting a collision.
+ if(svg.clientWidth){
+ const boxes=nodes.map(n=>[n.x-12,n.y-12,n.x+12,n.y+12]);
+ const labels=Array.from(viewport.querySelectorAll('text'));
+ const sizes=labels.map(el=>el.getComputedTextLength());
+ labels.forEach((el,i)=>{
+ const n=nodes[i],w=sizes[i],sign=n.x>1050?1:-1;
+ const positions=n.type==='leaf'?[[sign,4],[-sign,4],[0,-15],[0,26],[sign,-14],[-sign,25]]:[[0,34]];
+ for(const [dir,y] of positions){
+ const x=dir*15,left=n.x+x-(dir===0?w/2:dir<0?w:0);
+ const box=[left-2,n.y+y-14,left+w+2,n.y+y+4];
+ if(n.type==='leaf'&&boxes.some((b,j)=>j!==i&&box[0]<b[2]&&box[2]>b[0]&&box[1]<b[3]&&box[3]>b[1]))continue;
+ el.setAttribute('text-anchor',dir===0?'middle':dir>0?'start':'end');
+ el.setAttribute('x',x);el.setAttribute('y',y);boxes.push(box);break;
+ }
+ });
+ }
  viewport.querySelectorAll('[data-node]').forEach(function(el){
   el.addEventListener('pointerdown',startNodeDrag);
-  el.addEventListener('click',function(e){if(didDrag){e.stopPropagation();didDrag=false;return;}e.stopPropagation();selectNode(el.getAttribute('data-node'));});
+
  });
  document.getElementById('graphMeta').textContent=(nodes.length-1)+' NODES · '+links.length+' CONNECTIONS · '+layout.toUpperCase()+' LAYOUT';
 }
@@ -334,18 +370,39 @@ function renderInspector(){
   var st=statusOf(n);
   html='<div class="inspect-kicker">'+esc(b?b.title:'KNOWLEDGE NODE')+' / KNOWLEDGE NODE</div><h2 class="inspect-title">'+esc(n.title)+'</h2><p class="inspect-desc">'+esc(n.desc)+'</p><div class="inspect-label">CURRENT STATUS</div><select class="inspect-select" id="nodeStatus">'+Object.keys(statusMeta).map(function(k){return '<option value="'+k+'" '+(st===k?'selected':'')+'>'+statusMeta[k].label+'</option>';}).join('')+'</select><div class="inspect-label">YOUR STARTING POINT</div><p class="inspect-evidence">'+esc(n.evidence||'尚未记录具体学习证据。完成一次解释、练习或项目验收后，可以更新状态。')+'</p><div class="inspect-label">PREREQUISITES / 建议先掌握</div><div class="related-list">'+(deps.length?deps.map(function(x){return '<button class="related" data-related="'+x.id+'">'+esc(x.title)+'<small>前置</small></button>';}).join(''):'<span class="inspect-evidence">当前没有单独标注的前置节点。</span>')+'</div><div class="inspect-label">NEXT CONNECTIONS / 后续关联</div><div class="related-list">'+(next.length?next.slice(0,7).map(function(x){return '<button class="related" data-related="'+x.id+'">'+esc(x.title)+'<small>后续</small></button>';}).join(''):'<span class="inspect-evidence">当前节点没有标注后续依赖。</span>')+'</div>';
  }
- inspector.innerHTML=html;
+ var items=Object.values(leafMap),count=items.filter(x=>statusOf(x)==='mastered').length;
+ if(n.type==='root'){
+ html+='<div class="related-list">'+branches.map(function(b){
+ var subset=items.filter(x=>x.branch===b.id);
+ return '<button class="related" data-related="branch:'+b.id+'">'+b.title+'<small>'+subset.filter(x=>statusOf(x)==='mastered').length+' / '+subset.length+'</small></button>';
+ }).join('')+'</div>';
+ }else{
+ html+='<div class="related-list"><button class="related" data-related="'+(n.type==='leaf'?'branch:'+n.branch:'root')+'">← '+(n.type==='leaf'?'返回所属领域':'全部领域')+'</button></div>';
+ }
+ var lit=statusOf(n)==='mastered';
+ if(n.type==='leaf')html=html.replace('<div class="inspect-label">CURRENT STATUS','<button id="light" class="'+(lit?'on':'')+'">'+(lit?'✓ 已掌握 · 撤销点亮':'点亮这个知识点')+'</button><div class="inspect-label">学习状态');
+ inspector.innerHTML='<div class="progress">已点亮 '+count+' / '+items.length+' · 本机记录</div>'+html;
+ inspector.querySelectorAll('[data-related]').forEach(function(btn){if(statusOf(nodeMap[btn.dataset.related])==='mastered')btn.classList.add('lit')});
+ var light=document.getElementById('light');
+ if(light)light.onclick=function(){
+ if(!lit)prior[n.id]=statusOf(n);
+ userStatuses[n.id]=lit?(prior[n.id]||n.status):'mastered';
+ save();drawGraph();renderInspector();
+ };
  var statusEl=document.getElementById('nodeStatus');
- if(statusEl)statusEl.addEventListener('change',function(){userStatuses[n.id]=statusEl.value;save();drawGraph();renderInspector();notify('知识状态已保存');});
+ if(statusEl)statusEl.addEventListener('change',function(){if(statusEl.value==='mastered')prior[n.id]=statusOf(n);
+ userStatuses[n.id]=statusEl.value;save();drawGraph();renderInspector();notify('知识状态已保存');});
  inspector.querySelectorAll('[data-related]').forEach(function(btn){btn.addEventListener('click',function(){selectNode(btn.getAttribute('data-related'));});});
 }
-function selectNode(id){if(!nodeMap[id])return;selectedId=id;renderInspector();drawGraph();}
+function selectNode(id){if(!nodeMap[id])return;selectedId=id;inspector.scrollTop=0;renderInspector();drawGraph();}
 function fitGraph(){
  var xs=nodes.map(function(n){return n.x;}),ys=nodes.map(function(n){return n.y;});
- var minX=Math.min.apply(null,xs)-130,maxX=Math.max.apply(null,xs)+130,minY=Math.min.apply(null,ys)-100,maxY=Math.max.apply(null,ys)+100;
+ var minX=Math.min.apply(null,xs)-210,maxX=Math.max.apply(null,xs)+210,minY=Math.min.apply(null,ys)-100,maxY=Math.max.apply(null,ys)+100;
  var w=svg.clientWidth||1200,h=svg.clientHeight||800;
- zoom=Math.max(.28,Math.min(1.25,Math.min(w/(maxX-minX),h/(maxY-minY))));
- panX=(w-zoom*(minX+maxX))/2;panY=(h-zoom*(minY+maxY))/2;applyTransform();
+ var left=w>760?inspector.offsetWidth+34:0,top=w<=760?h*.42:0;
+ w-=left;h-=top;
+ zoom=Math.max(.12,Math.min(1.25,Math.min(w/(maxX-minX),h/(maxY-minY))));
+ panX=left+(w-zoom*(minX+maxX))/2;panY=top+(h-zoom*(minY+maxY))/2;applyTransform();
 }
 function setLayout(next){layout=next;document.querySelectorAll('[data-layout]').forEach(function(b){b.classList.toggle('active',b.dataset.layout===layout);});placeInitial(layout);drawGraph();fitGraph();}
 function showView(id){
@@ -376,12 +433,12 @@ function renderMilestones(){
  document.getElementById('projectProgressText').textContent=done+' / '+milestones.length+' 个里程碑完成';
 }
 function exportProgress(){
- var data={project:'Physical AI / Robot Agent',exportedAt:new Date().toISOString(),statuses:userStatuses,milestones:userMilestones};
+ var data={project:'Physical AI / Robot Agent',exportedAt:new Date().toISOString(),statuses:userStatuses,prior:prior,milestones:userMilestones};
  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='physical-ai-learning-progress.json';a.click();URL.revokeObjectURL(url);notify('进度文件已导出');
 }
 function resetProgress(){
  if(!confirm('确定恢复初始知识状态，并清除当前浏览器保存的学习与项目进度吗？'))return;
- userStatuses={};userMilestones={};save();renderInspector();drawGraph();renderRoadmap();renderMilestones();notify('已恢复初始状态');
+ userStatuses={};prior={};userMilestones={};save();renderInspector();drawGraph();renderRoadmap();renderMilestones();notify('已恢复初始状态');
 }
 function startNodeDrag(e){
  var el=e.currentTarget,id=el.getAttribute('data-node'),n=nodeMap[id];if(!n)return;
@@ -401,21 +458,24 @@ svg.addEventListener('pointermove',function(e){
   panX=panStart.px+(e.clientX-panStart.x);panY=panStart.py+(e.clientY-panStart.y);applyTransform();
  }
 });
-function endPointer(){dragNode=null;dragStart=null;panStart=null;svg.classList.remove('dragging');}
+function endPointer(e){
+ if(e.type==='pointerup'&&dragNode&&!didDrag)selectNode(dragNode.id);
+ dragNode=null;dragStart=null;panStart=null;svg.classList.remove('dragging');}
 svg.addEventListener('pointerup',endPointer);svg.addEventListener('pointercancel',endPointer);
-svg.addEventListener('wheel',function(e){e.preventDefault();var factor=e.deltaY<0?1.09:.92;zoom=Math.max(.2,Math.min(2.8,zoom*factor));applyTransform();},{passive:false});
+svg.addEventListener('wheel',function(e){e.preventDefault();var factor=e.deltaY<0?1.09:.92;var rect=svg.getBoundingClientRect();scaleAt(zoom*factor,e.clientX-rect.left,e.clientY-rect.top);},{passive:false});
 document.querySelectorAll('[data-layout]').forEach(function(btn){btn.addEventListener('click',function(){setLayout(btn.dataset.layout);});});
 document.querySelectorAll('[data-view]').forEach(function(btn){btn.addEventListener('click',function(){showView(btn.dataset.view);});});
 searchInput.addEventListener('input',drawGraph);statusFilter.addEventListener('change',drawGraph);
-document.getElementById('zoomIn').addEventListener('click',function(){zoom=Math.min(2.8,zoom*1.18);applyTransform();});
-document.getElementById('zoomOut').addEventListener('click',function(){zoom=Math.max(.2,zoom/1.18);applyTransform();});
+document.getElementById('zoomIn').addEventListener('click',function(){scaleAt(zoom*1.18);});
+document.getElementById('zoomOut').addEventListener('click',function(){scaleAt(zoom/1.18);});
 document.getElementById('fit').addEventListener('click',fitGraph);
 document.getElementById('fullscreen').addEventListener('click',function(){if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();else if(document.exitFullscreen)document.exitFullscreen();});
 document.getElementById('export').addEventListener('click',exportProgress);
 document.getElementById('exportProject').addEventListener('click',exportProgress);
 document.getElementById('reset').addEventListener('click',resetProgress);
 document.getElementById('resetProject').addEventListener('click',function(){if(!confirm('确定清除项目里程碑勾选吗？知识状态会保留。'))return;userMilestones={};save();renderMilestones();});
-buildGraph();placeInitial('force');renderInspector();drawGraph();renderRoadmap();renderMilestones();setTimeout(fitGraph,60);
+buildGraph();placeInitial('force');if(Object.hasOwn(nodeMap,location.hash.slice(1)))selectedId=location.hash.slice(1);renderInspector();drawGraph();renderRoadmap();renderMilestones();if(location.hash==='#roadmap')showView('roadmapView');else setTimeout(fitGraph,60);
+window.addEventListener('hashchange',function(){if(location.hash==='#roadmap')showView('roadmapView');else{showView('graphView');selectNode(location.hash.slice(1)||'root');}});
 window.addEventListener('resize',function(){if(!document.getElementById('graphView').classList.contains('hidden'))fitGraph();});
 })();
 </script>
