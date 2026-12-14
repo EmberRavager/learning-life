@@ -13,6 +13,8 @@ for(const id of ['all',...ids]){
  if(id==='all')continue
  assert.equal(list.at(-1),id)
  assert(checks[id].every(Boolean)&&Object.values(shortNotes[id]).every(Boolean))
+ const {intro,section,idea,example,heading,extension}=shortNotes[id]
+ assert([intro,section,idea,example,heading,extension].every(t=>t&&!/[？?]/.test(t)),id)
  assert(parents[id])
 }
 console.log(lang,ids.length,prerequisites.length,Object.values(checks).flat().length)

@@ -430,3 +430,13 @@ form input{min-width:0;flex:1}
  .caseStudy{padding:15px 18px}
  #chapter .notebook>.split:first-child{font-size:12px}
 }
+
+#chapter .lessonText{margin-bottom:40px}
+#chapter .lessonText p{font-size:17px;line-height:1.98;color:#cbd9df;margin:14px 0}
+#chapter .lessonText .idea{font-size:19px;color:var(--ink)}
+#chapter .lessonText h2{font-size:23px;margin:34px 0 14px;border-left-width:3px;padding-left:13px;line-height:1.4}
+.lessonText pre{border-top:1px solid var(--line);margin:20px 0 30px}
+.notebook .recall details{margin:15px;background:var(--paper)}
+.notebook .recall details:not([open]) summary:after{content:'+'}
+.notebook .recall summary{justify-content:space-between}
+@media(max-width:760px){#chapter .lessonText p,#chapter .lessonText .idea{font-size:16px;line-height:1.85}#chapter .lessonText h2{font-size:20px}.lessonText pre{padding:16px;font-size:13px}}

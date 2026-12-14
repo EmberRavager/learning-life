@@ -77,13 +77,18 @@ function topicPage(n,focus){
  document.title=n.title+' · '+tr('学习手记','Study notes')+' · Ember'
  $('#chapter').innerHTML=`<article class="reading notebook"><div class="split"><small>${branchTitle(b)}　/　${index+1} · ${others.length}</small><a href="physical-ai.html#${n.id}">${tr('在图谱中查看','View in atlas')} ↗</a></div>
  <h1>${n.title}</h1>
- <p class="idea">${note.idea}</p>
- <div class="caseStudy"><small>${tr('应用示例','Example')}</small><p>${note.question}</p><div>${note.example}</div></div>
+ <section class="lessonText" lang="zh-CN">
+ <p class="idea">${note.intro}</p>
+ <h2>${note.section}</h2><p>${note.idea}</p>
+ <p>${note.example}</p>
+ ${workedExamples[n.id]?`<pre><code>${escapeText(workedExamples[n.id])}</code></pre>`:''}
+ <h2>${note.heading}</h2><p>${note.extension}</p>
+ </section>
  ${prev.length?'<div class="prior">'+tr('先修知识','Prerequisites')+'　'+chips(prev)+'</div>':''}
  ${routeLink(n.id)}
  ${resource?`<a class="plain" href="${resource[1]}">${resource[0]} ↗</a>`:''}
- <details class="recall"><summary><small>${tr('自测','QUIZ')}</small>${note.quiz}</summary><p>${note.answer}</p></details>
  ${practiceView(n.id,focus)}
+ <details class="recall"><summary>${tr('课后自测','Review exercise')}</summary><p>${note.quiz}</p><details><summary>${tr('查看解析','Show explanation')}</summary><p>${note.answer}</p></details></details>
  <h2>${tr('我的理解','My notes')}</h2><textarea aria-label="Notes" rows="4" placeholder="${tr('用自己的话说一遍，或者记下还没弄懂的地方。','Explain it in your own words.')}"></textarea>
  <div class="split"><small>${tr('笔记与练习保存在当前浏览器','Notes and checks saved locally')}</small><button class="pill" id="master"></button></div>
  <div class="outgoing"><h3>${tr('关联主题','Related topics')}</h3>${chips(relatedNext)} <a class="plain" href="physical-ai.html#roadmap">${tr('学习路线','Roadmap')} ↗</a></div></article>`
