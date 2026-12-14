@@ -6,7 +6,7 @@
 
 ## 发布文章
 
-编辑 posts.js，把新条目放在数组开头。首页展示前三篇，博客展示所有文章，搜索自动索引标题。id 使用唯一的英文短名。
+编辑 posts.js，把新条目放在数组开头。首页提供博客入口，博客展示所有文章，搜索自动索引标题。id 使用唯一的英文短名。
 
 ```js
 const posts = [
@@ -21,7 +21,7 @@ const posts = [
 
 ## 页面和数据
 
-- art.js 绘制首页风景与指针交互。home.js 提供导航、搜索、语言切换和博客。
+- motion.js 提供首页粒子、指针视差、阅读进度与可选音效。home.js 提供导航、搜索、语言切换和博客。
 - search.js 保存知识图谱与原有课程数据。map.js 渲染知识树、路线和项目。course.js 渲染课程和实验。
 - 主界面支持中英文。CS107 教学正文、习题与个人文章使用原文。
 - 掌握状态、笔记与进度保存在当前浏览器。沿用 physical-ai-knowledge-map-v1 和 cs107-field-notes-v1，可在对应页面导出。公开访客不会看到本机笔记。
@@ -30,7 +30,12 @@ const posts = [
 ## 知识星球
 
 - [AI Infra 星球视图](https://emberravager.github.io/learning-life/physical-ai.html#planet:infra)支持拖动、旋转、缩放、暂停、选择领域和点击节点。键盘用户可以通过领域选择器和节点列表访问相同内容。
-- 首页与图谱共用 art.js 的三维坐标、程序化地表、星环和可交互标签。infra.js 提供 18 个双语节点、先修关系和 4 道练习。map.js 管理星球、树状视图、学习记录和 KV 实验。
+- 图谱采用 art.js 的三维坐标、程序化地表、星环和可交互标签。infra.js 提供 18 个双语节点、先修关系和 4 道练习。map.js 管理星球、树状视图、学习记录和 KV 实验。
 - 一个掌握项计 100 XP，每 5 项升级。取消掌握会同步下调。挑战结果单独保存在当前浏览器的 infraTrials 中。
 - [KV Cache 实验](https://emberravager.github.io/learning-life/physical-ai.html#kv-cache)按完整上下文的稠密 KV 存储计算，不代表实际显存峰值。可阅读 [Transformers 缓存策略](https://huggingface.co/docs/transformers/en/kv_cache)。
 
+## 视觉与交互
+
+首页以 Ember 原创机器人形象为主视觉，三张入口卡片对应知识图谱、学习手记和博客。AI Infra 从图谱的领域选择器或搜索进入。红色用于主操作，薄荷色标记进度与掌握反馈。音效默认关闭，可通过导航栏启用。系统开启减少动态效果时，星球默认暂停，粒子和视差关闭。
+
+标题字标基于 Anton 字形轮廓，授权见 Anton-LICENSE.txt。站内图片以本地 WebP 加载，不依赖第三方图床。

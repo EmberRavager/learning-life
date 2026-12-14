@@ -3,6 +3,7 @@ const planets=[infra,...branches.slice(0,-1)]
 const sectorName=b=>en?labels[branches.indexOf(b)]:b.title
 const inventory=b=>nodes.filter(n=>n.domain===b.id)
 const level=()=>Math.floor(nodes.filter(learned).length/5)+1
+const geometry=new Map()
 function mountWorld(host,active,choose){
  const home=page==='home',canvas=host.querySelector('canvas'),c=canvas.getContext('2d')
  const {sin,cos,PI,sqrt,abs,pow,floor}=Math,T=PI*2
@@ -19,7 +20,9 @@ function mountWorld(host,active,choose){
  function f(o){return grid[o&65535]*(1-x)+grid[(o+1)&65535]*x}
  return ((1-y)*f(m)+y*f(m+113))*(1-z)+((1-y)*f(m+1259)+y*f(m+1372))*z
  }
- const M=N*2,map=new Float32Array(M*N),pixels=[]
+ const M=N*2
+ if(!geometry.has(N)){
+ const map=new Float32Array(M*N),pixels=[]
  for(let j=0;j<N;j++){
  const y=2*(j+.5)/N-1,r=sqrt(1-y*y)
  for(let i=0;i<M;i++){
@@ -37,7 +40,11 @@ function mountWorld(host,active,choose){
  pixels.push(index*4,j*M,floor((Math.atan2(x,z)/T+1)*M),l,rim,rand())
  }
 }
- const cache=new Float32Array(pixels)
+ geometry.set(N,{map,cache:new Float32Array(pixels),seed})
+ }
+ const {map,cache}=geometry.get(N)
+ seed=geometry.get(N).seed
+ for(let i=0;i<cache.length;i+=6)im.data[cache[i]+3]=255
  let rendered=NaN,lastTilt=NaN
  function globe(angle){
  const shift=Math.round(-angle*M/T)
@@ -61,8 +68,8 @@ function mountWorld(host,active,choose){
  const heat=Math.max(0,1-abs(h+.035)*80)*(.18+grain**4*2.3)+((h>0&&h<.08&&grain>.945)?grain*1.6:0)
  const sun=rim*(.1+1.8*l)
  a[k]=8+v*128+heat*255+sun*420+rim*80
- a[k+1]=8+v*113+heat*111+sun*203+rim*52
- a[k+2]=26+v*218+heat*24+sun*128+rim*245
+ a[k+1]=8+v*155+heat*65+sun*155+rim*52
+ a[k+2]=26+v*155+heat*54+sun*128+rim*245
  }
  ctx.putImageData(im,0,0)
  }
@@ -111,12 +118,12 @@ function mountWorld(host,active,choose){
  for(let k=0;k<7;k++){
  const a=1.2+k*.097
  c.beginPath();c.ellipse(0,0,r*a,r*a*.21,0,front?0:PI,front?PI:T)
- c.strokeStyle=k===1?'#ffbc8baa':'#a4a6ff55';c.lineWidth=k===1?1:.55;c.stroke()
+ c.strokeStyle=k===1?'#ff5267aa':'#abfff955';c.lineWidth=k===1?1:.55;c.stroke()
  }
  for(const [a,d,y,s] of dust){
  const u=a+t*.045/d,v=sin(u)
  if((v>0)!==front)continue
- c.fillStyle=s>.89?'#ffecd5':d<1.39?'#ff945480':'#b3a9ff80'
+ c.fillStyle=s>.89?'#ffecd5':d<1.39?'#ff405480':'#99eedc80'
  const size=.38+s*s*1.18
  c.fillRect(r*d*cos(u),r*(d*v*.21+y),size,size)
  }
@@ -133,14 +140,14 @@ function mountWorld(host,active,choose){
  c.setTransform(D,0,0,D,0,0);c.clearRect(0,0,W,H)
  stars.forEach(([x,y,s])=>{c.globalAlpha=.28+.26*sin(5*x+t)+s*.45;c.fillStyle='#eeeaff';c.fillRect(x*W,y*H,s*s*1.8,s*s*1.8)})
  c.globalAlpha=1;c.translate(X,Y)
- glow(0,0,r*1.58,'#664bedce');glow(-r*.62,-r*.56,r*.84,'#ff712dc9')
+ glow(0,0,r*1.58,'#008080ce');glow(-r*.62,-r*.56,r*.84,'#ff263fc9')
  belt(false,r)
  globe(angle)
  c.save();c.drawImage(tex,-r,-r,2*r,2*r);c.restore()
  c.beginPath();c.arc(0,0,r,0,T);c.strokeStyle='#dbc1ffb0';c.lineWidth=1;c.stroke()
  c.save();c.rotate(-tilt)
  for(let a=0;a<PI;a+=PI/10){
- c.beginPath();c.ellipse(0,0,Math.max(.1,r*abs(sin(a+angle))),r,0,0,T);c.strokeStyle='#ada6ff2d';c.lineWidth=.65;c.stroke()
+ c.beginPath();c.ellipse(0,0,Math.max(.1,r*abs(sin(a+angle))),r,0,0,T);c.strokeStyle='#aeffe12d';c.lineWidth=.65;c.stroke()
  }
  c.restore()
  belt(true,r)
@@ -152,13 +159,13 @@ function mountWorld(host,active,choose){
  if(a.z<.05||b.z<.05)continue
  const bright=lit.has(a.id)&&lit.has(b.id)
  c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y)
- c.strokeStyle=bright?'#ffbb77':a===hot||b===hot?'#fff':'#cecaff58';c.lineWidth=bright?2:1;c.stroke()
+ c.strokeStyle=bright?'#5afadd':a===hot||b===hot?'#fff':'#cecaff58';c.lineWidth=bright?2:1;c.stroke()
  }
  const boxes=[];for(const p of pins)p.box=null
  const shown=pins.filter(p=>p.z>.04).sort((a,b)=>Number(b===hot)-Number(a===hot)||Number(b.id===focus)-Number(a.id===focus)||b.z-a.z)
  for(const p of shown){
  const {x,y,id,b}=p,hub=id===b.id,selected=id===focus||p===hot,done=lit.has(id)
- const color=done||selected?'#ff863f':hub?'#ab9eff':'#b7caff'
+ const color=done||selected?'#6bffdc':hub?'#ff5267':'#effffa'
  const size=selected?6:hub?5:3.1
  glow(x,y,size*4,color);circle(x,y,size+1.5,'#11132b');circle(x,y,size,color);circle(x,y,size*.53,'#fff')
  if(selected||done){c.beginPath();c.arc(x,y,size+5+sin(t*3),0,T);c.strokeStyle=color;c.stroke()}
@@ -169,9 +176,9 @@ function mountWorld(host,active,choose){
  const left=clamp(x-w/2,-X+2,X-w-2),top=y-44
  if(boxes.some(([l,v,d])=>abs(v-top)<32&&left<l+d+5&&left+w>l-5))continue
  boxes.push([left,top,w]);p.box=[left,top,w]
- c.beginPath();c.roundRect(left,top,w,h,6);c.fillStyle=selected?'#ff8144':'#101022ea';c.fill()
- c.strokeStyle=selected?'#ffd2af':'#8383b8';c.stroke()
- c.fillStyle=selected?'#160f20':'#fff';c.fillText(label,left+10,top+18)
+ c.beginPath();c.rect(left,top,w,h);c.fillStyle=selected?'#ff495b':'#0b1821ea';c.fill()
+ c.strokeStyle=selected?'#ffd2af':'#55747c';c.stroke()
+ c.fillStyle=selected?'#ffffff':'#fff';c.fillText(label,left+10,top+18)
  }
  }
  function hit(e){
@@ -224,77 +231,4 @@ function mountWorld(host,active,choose){
 }
 function space(){
  return `<canvas aria-label="${tr('拖动旋转知识星球','Drag to rotate the planet')}"></canvas><div class="orbitbar"><button class="play"></button><button class="minus" aria-label="Zoom out">−</button><button class="plus" aria-label="Zoom in">+</button><button class="reset">${tr('复位','Reset')}</button></div>`
-}
-if(page==='home'){
- const sky=$('.sky')
- sky.querySelector('canvas').remove()
- sky.insertAdjacentHTML('beforeend','<div class="world">'+space()+'</div>')
- const world=mountWorld($('.world'),'infra',p=>location.href='physical-ai.html#planet:'+p.id)
- $('.lead p').textContent=tr('一名做过机器人和电商项目的 AI Agent 开发工程师。','AI agent engineer working across robotics and e-commerce.')
- $('.lead small').textContent='✦　AI AGENT ENGINEER　/　HZ'
- $('.lead .primary').innerHTML=tr('进入知识星球　↗','Enter planet　↗')
- $('.lead .plain').href='physical-ai.html#branch:infra'
- $('.lead .plain').textContent='AI Infra　→'
- $('.sky').insertAdjacentHTML('afterend',`<section class="wrap lanes"><div class="split"><small>${tr('选择探索领域','SELECT A SECTOR')}　/　07</small><small>LV. ${level()}　·　${nodes.filter(learned).length} / ${nodes.length}</small></div><div class="tracks">${planets.map((b,i)=>`<a href="physical-ai.html#planet:${b.id}" data-sector="${b.id}"><small>0${i+1}　╱　${inventory(b).length}</small><strong>${sectorName(b)}</strong></a>`).join('')}</div></section>`)
- document.querySelectorAll('[data-sector]').forEach(a=>a.onmouseenter=a.onfocus=()=>world.center(a.dataset.sector))
- $('.duo>div:last-child').remove()
- $('.duo').append($('.about'))
- addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
-}
-
-// Small wireframe collectibles. Project a distinct solid for each sector.
-if(page==='home'){
- const solids=[]
- document.querySelectorAll('[data-sector]').forEach((link,index)=>{
- const icon=document.createElement('canvas')
- icon.width=icon.height=168;icon.ariaHidden=true;link.prepend(icon)
- const pen=icon.getContext('2d'),verts=[],edges=[]
- const {cos,sin,PI}=Math
- function ring(n,r,h,offset=0){
- const start=verts.length
- for(let i=0;i<n;i++){
- const a=i*PI*2/n+offset
- verts.push([r*cos(a),h,r*sin(a)]);edges.push([start+i,start+(i+1)%n])
- }
- return start
- }
- function join(a,b,n,skip=0){for(let i=0;i<n;i++)edges.push([a+i,b+(i+skip)%n])}
- if(index===0||index===1){
- for(let k=-1;k<=1;k++){
- const a=ring(4,1,k*.56),b=ring(4,1,k*.56+.18);join(a,b,4)
- if(index===1)break
- }
- if(index===1)join(0,ring(4,1,.72),4)
- }else if(index===2||index===3){
- const n=index===2?5:4;ring(n,.87,0)
- verts.push([0,-1.2,0],[0,1.2,0])
- for(let j=0;j<n;j++){edges.push([j,n],[j,n+1]);if(index===2)edges.push([j,(j+2)%n])}
- }else if(index===4){
- for(let k=0;k<5;k++)ring(9,.9,k*.36-.72,k*.23)
- for(let k=0;k<4;k++)join(k*9,(k+1)*9,9)
- }else if(index===5){
- join(ring(6,.84,-.72),ring(6,.84,.72),6)
- join(ring(6,1,0),ring(6,.52,0),6)
- }else{
- for(let k=-3;k<=3;k++)ring(12,cos(k*.41),sin(k*.41))
- for(let k=0;k<6;k++)join(k*12,(k+1)*12,12)
- }
- let spin=index*.4+.42
- function paint(){
- pen.clearRect(0,0,168,168)
- const pts=verts.map(([x,y,z])=>{
- const u=x*cos(spin)-z*sin(spin),v=z*cos(spin)+x*sin(spin),depth=v*.85+y*.52
- return [84+u*57,84+(y*.85-v*.52)*57,depth]
- })
- pen.lineWidth=2.2;pen.strokeStyle=index?'#b5abff':'#ffae73'
- edges.forEach(([i,j])=>{const a=pts[i],b=pts[j];pen.globalAlpha=.57+.19*(a[2]+b[2]);pen.beginPath();pen.moveTo(a[0],a[1]);pen.lineTo(b[0],b[1]);pen.stroke()})
- }
- paint()
- solids.push(()=>{spin+=link.matches(':hover,:focus')?.036:.006;paint()})
- })
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
- let stamp=0
- function tick(now){if(now-stamp>45){stamp=now;solids.forEach(fn=>fn())}requestAnimationFrame(tick)}
- requestAnimationFrame(tick)
- }
 }

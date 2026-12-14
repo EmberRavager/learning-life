@@ -1,18 +1,19 @@
 const escapeText=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const moduleTitles=['From source to machine','Data representation','Strings and bounds','Pointers','Runtime memory','Machine instructions','Heap management','Performance']
 function study(){
+ window.onscroll=null
  const s={completed:[],notes:{},labDone:[],...read(bookKey)},id=location.hash.slice(1)
  const all=course.lessons.concat(course.labs),item=all.find(n=>n.id===id)
  const list=n=>n.lecture?s.completed:s.labDone
  const row=n=>`<a class="row" href="#${n.id}"><small>${n.lecture||'LAB '+n.number}</small><span>${escapeText(n.title)}</span><b>${list(n).includes(n.id)?'✓':'↗'}</b></a>`
  if(!item){
- main.innerHTML=`<section class="reading"><small>CS107　/　${tr('学习手记','STUDY NOTES')}</small>
+ main.innerHTML=`<section class="reading catalog"><div class="banner art1"><div class="plate"></div><small>CS107　/　${tr('学习手记','STUDY NOTES')}</small>
  <h1>${tr('计算机系统基础','Computer systems')}</h1>
  <p>${tr('跟着程序的执行过程，理解数据、内存和机器指令。','An independent Chinese-language study guide with 27 lessons and 7 labs.')}</p>
  <div class="split"><span>${tr('课程','Lessons')}　${s.completed.length}/27　　${tr('实验','Labs')}　${s.labDone.length}/7</span><button id="save">${tr('导出记录','Export')} ↓</button></div>
- <div class="split"><a class="primary" href="#${s.lastLesson||'l01'}">${s.lastLesson?tr('继续阅读','Resume'):tr('从第一课开始','Start reading')} ↗</a><a href="rag.html">RAG Lab ↗</a></div>
- ${course.modules.map((m,i)=>`<h2>${en?moduleTitles[i]:m.title}</h2>${course.lessons.filter(n=>n.module===m.id).map(row).join('')}`).join('')}
- <h2>${tr('编程实验','Programming labs')}</h2>${course.labs.map(row).join('')}
+ <div class="split"><a class="primary" href="#${s.lastLesson||'l01'}">${s.lastLesson?tr('继续阅读','Resume'):tr('从第一课开始','Start reading')} ↗</a><a href="rag.html">RAG Lab ↗</a></div></div><div class="modules">
+ ${course.modules.map((m,i)=>`<details ${(s.lastLesson?m.lessons.includes(s.lastLesson):i===0)?'open':''}><summary><small>0${i+1}</small>${en?moduleTitles[i]:m.title}<em>${m.lessons.filter(id=>s.completed.includes(id)).length}/${m.lessons.length}</em></summary>${course.lessons.filter(n=>n.module===m.id).map(row).join('')}</details>`).join('')}
+ </div><h2>${tr('编程实验','Programming labs')}</h2>${course.labs.map(row).join('')}
  <h2>${tr('参考资料','References')}</h2>${course.resources.map(r=>`<a class="row" href="${r.url}">${r.label} ↗</a>`).join('')}<p>${course.disclaimer}</p></section>`
  $('#save').onclick=()=>backup(bookKey);return
  }
@@ -33,15 +34,39 @@ function study(){
  <div class="split"><a href="#${all[i-1]?.id||'course-map'}">← ${tr('上一节','Previous')}</a><button class="pill" id="done"></button><a href="#${all[i+1]?.id||'course-map'}">${tr('下一节','Next')} →</a></div></section>`
  $('textarea').value=s.notes[id]||''
  $('textarea').oninput=e=>{s.notes[id]=e.target.value;write(bookKey,s)}
- function label(){$('#done').textContent=done.includes(id)?tr('✓ 已完成 · 撤销','✓ Done · Undo'):tr('标为完成','Mark complete')}
+ function label(){$("#done").classList.toggle("complete",done.includes(id));$('#done').textContent=done.includes(id)?tr('✓ 已完成 · 撤销','✓ Done · Undo'):tr('标为完成','Mark complete')}
  label()
  $('#done').onclick=()=>{if(done.includes(id))done.splice(done.indexOf(id),1);else done.push(id);write(bookKey,s);label()}
  if($('#copy'))$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(n.code.body);$('#copy').textContent='✓'}catch{$('#copy').textContent=tr('请手动复制','Copy manually')}}
  document.querySelectorAll('[data-q]').forEach(btn=>btn.onclick=()=>{
  const question=n.practice[btn.dataset.q],parent=btn.parentElement
- parent.querySelectorAll('button').forEach((o,k)=>o.classList.toggle('chosen',k===question.answer))
- parent.querySelector('output').textContent=(+btn.dataset.k===question.answer?'✓ ':'✕ ')+question.why
+ const output=parent.querySelector('output'),correct=+btn.dataset.k===question.answer
+ parent.querySelectorAll('[data-q]').forEach(o=>o.classList.remove('chosen','wrong'))
+ btn.classList.add(correct?'chosen':'wrong')
+ output.textContent=correct?'✓ '+question.why:tr('再试一次，或查看解析。','Try again or reveal the explanation.')
+ if(!correct){
+ const show=document.createElement('button')
+ show.textContent=tr('查看解析','Reveal explanation')
+ show.onclick=()=>{parent.querySelectorAll('[data-q]')[question.answer].classList.add('chosen');output.textContent=question.why}
+ output.append(show)
+ }
  })
+ const heads=[...main.querySelectorAll('h2')]
+ const toc=document.createElement('aside');toc.className='toc'
+ toc.innerHTML='<small>CS107　/　'+(n.lecture||'LAB '+n.number)+'</small>'
+ heads.forEach((h,i)=>{
+ const jump=document.createElement('button')
+ jump.textContent=String(i+1).padStart(2,'0')+'　'+h.textContent
+ jump.onclick=()=>h.scrollIntoView({block:'start'})
+ toc.append(jump)
+ })
+ main.append(toc)
+ const indicate=()=>{
+ const current=heads.filter(h=>h.getBoundingClientRect().top<innerHeight*.45).length-1
+ toc.querySelectorAll('button').forEach((btn,i)=>btn.classList.toggle('current',current===i))
+ }
+ window.onscroll=indicate
+ indicate()
  if($('.bits')){
  const input=$('.bits')
  input.oninput=()=>{const v=+input.value;$('output').textContent=input.value&&input.validity.valid?v.toString(2).padStart(8,'0')+'₂　0x'+v.toString(16).toUpperCase():'0–255'}

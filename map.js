@@ -25,14 +25,14 @@ function draw(){
  scene?.stop()
  scene=null
  const id=location.hash.slice(1),n=node(id)
- const b=branches.find(b=>b.id===(n?.domain||id.replace('branch:','')))||infra
- const view=(!id||id.startsWith('planet'))?'planet':['roadmap','project'].includes(id)?id:'atlas'
+ const b=branches.find(b=>b.id===(n?.domain||id.replace('branch:','')))||branches[1]
+ const view=origin==='#roadmap'&&n?'roadmap':(!id||id.startsWith('planet'))?'planet':['roadmap','project'].includes(id)?id:'atlas'
  const count=nodes.filter(learned).length
  const data=read(graphKey)
- main.innerHTML=`<section class="wrap atlas">
+ main.innerHTML=`<section class="wrap atlas ${view}">
  <div class="split"><div><small>EMBER　/　ATLAS</small><h1>${tr('知识图谱','Knowledge atlas')}</h1></div>
  <div class="tabs">${[['planet',tr('星球','Planet')],['atlas',tr('知识树','Tree')],['roadmap',tr('学习路线','Roadmap')],['project',tr('项目实践','Project')]].map(([key,name])=>`<a href="#${key}" class="${view===key?'active':''}">${name}</a>`).join('')}</div></div>
- ${view==='planet'?planetPage(id):view==='atlas'?`<div class="domains">${[infra,...branches.slice(0,-1)].map((item,i)=>{
+ ${view==='planet'?planetPage(id):view==='atlas'?`<div class="domains">${branches.map((item,i)=>{
  const arr=nodes.filter(n=>n.domain===item.id)
  return `<a class="${item===b?'chosen':''}" href="#branch:${item.id}"><small>0${i+1}　/　${arr.filter(learned).length}/${arr.length}</small>${en?labels[branches.indexOf(item)]:item.title}</a>`
  }).join('')}</div>
@@ -44,29 +44,32 @@ function draw(){
  if(!arr.length)return ''
  return `<div class="limb"><h3>${en?g.en:g.title}</h3><div class="leaves">${arr.map(v=>`<div class="leaf ${learned(v)?'lit':''}"><button data-id="${v.id}" aria-pressed="${learned(v)}" aria-label="${tr('切换掌握状态','Toggle mastery')} ${v.title}">${learned(v)?'✓':''}</button><a href="#${v.id}">${v.title} <span>↗</span></a></div>`).join('')}</div></div>`
  }).join('')||tr('这个领域暂无匹配条目。','No matches in this field.')}</div></div>`:
- view==='roadmap'?phaseData.map((p,i)=>`<section class="phase"><small>${p.kicker}</small><h2>${en?['Spatial intuition','Simulation','Kinematics and control','ROS 2 integration','Perception','Robot agents','Transfer to the real world'][i]:p.title}</h2><p>${p.duration} · ${p.desc}</p>${links(p.nodes)}<p>${p.tasks.join(' · ')}</p><strong>${p.deliver}</strong></section>`).join(''):
- milestones.map((m,i)=>`<label class="phase"><input type="checkbox" data-m="${m.id}" ${data.milestones?.[m.id]?'checked':''}> ${en?['Launch MuJoCo','Explore the robot','Control one joint','Build a scene','Locate an object','Pick and place','Connect an agent','Verify the result'][i]:m.title}<p>${m.desc}</p></label>`).join('')}
+ view==='roadmap'?routeView():projectView(data)}
  <div class="split"><a class="plain" href="cs107.html">${tr('计算机系统手记','Computer systems')} ↗</a><button id="backup">${tr('导出学习记录','Export progress')} ↓</button></div></section>`
  if(view==='planet')wirePlanet(id)
+ if(view==='roadmap')bindRoute()
+ if(view==='project')updateProject()
  $('#backup').onclick=()=>backup(graphKey)
  if($('#filter'))$('#filter').onchange=e=>{filter=e.target.value;draw()}
- document.querySelectorAll('[data-m]').forEach(el=>el.onchange=()=>{const s=read(graphKey);s.milestones??={};s.milestones[el.dataset.m]=el.checked;write(graphKey,s)})
+ document.querySelectorAll('[data-m]').forEach(el=>el.onchange=()=>{const s=read(graphKey);s.milestones??={};s.milestones[el.dataset.m]=el.checked;write(graphKey,s);updateProject()})
  document.querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>{
  const item=node(el.dataset.id);toggle(item);draw()
  const btn=document.querySelector('[data-id="'+item.id+'"]')
  btn?.focus({preventScroll:true});btn?.parentNode.classList.add('pulse')
  })
- if(!n)origin=view==='planet'?'#'+(id||'planet'):'';
+ if(!n)origin=view==='planet'?'#'+(id||'planet'):view==='roadmap'?'#roadmap':'';
  if(n)inspect(n)
 }
 function inspect(n){
  
  const box=document.createElement('dialog');main.append(box);box.className='detail'
  const prev=prerequisites.filter(p=>p[1]===n.id).map(p=>p[0]),next=prerequisites.filter(p=>p[0]===n.id).map(p=>p[1])
+ const more=next.map(node).find(x=>x&&!learned(x))||inventory(branches.find(x=>x.id===n.domain)).find(x=>x.id!==n.id&&!learned(x))
  box.innerHTML=`<div class="split"><small>ATLAS　/　${n.domain.toUpperCase()}</small><a href="${mapUrl(n)}" aria-label="Close">✕</a></div>
  <h2>${n.title}</h2><p>${n.desc}</p><p>${n.evidence||''}</p>
  <div class="split"><select id="status" aria-label="Status">${Object.entries(states).map(([key,v])=>`<option value="${key}" ${status(n)===key?'selected':''}>${v}</option>`).join('')}</select>
  <button class="pill" id="toggle">${learned(n)?tr('✓ 已掌握 · 撤销','✓ Mastered · Undo'):tr('点亮这个知识点','Mark as mastered')}</button></div>
+ ${learned(n)&&more?`<a class="mission" href="#${more.id}"><small>${tr('继续探索','KEEP EXPLORING')}</small><strong>${more.title} →</strong></a>`:''}
  ${prev.length?'<h3>'+tr('先修知识','Prerequisites')+'</h3>'+links(prev):''}
  ${next.length?'<h3>'+tr('后续知识','Next topics')+'</h3>'+links(next):''}
  ${n.id==='kv-cache'?calculator():''}
@@ -89,7 +92,7 @@ function inspect(n){
  box.showModal()
 }
 onhashchange=()=>{filter='all';draw()};onpageshow=e=>{if(e.persisted)draw()};onstorage=draw;draw()
-function planetSector(id){return planets.find(b=>b.id===id.split(':')[1])||infra}
+function planetSector(id){return planets.find(b=>b.id===id.split(':')[1])||branches[1]}
 function planetPage(id){
  const b=planetSector(id),arr=inventory(b),done=arr.filter(learned).length
  const total=nodes.filter(learned).length
@@ -98,7 +101,7 @@ function planetPage(id){
  <div class="universe"><div class="world">${space()}</div><small>${tr('拖动旋转　·　点击星标查看知识','Drag to rotate　·　Select a star')}</small></div>
  <div class="quest"><div class="rank"><b>LV. ${level()}</b><small>${total*100} XP　·　${total}/${nodes.length}</small></div>
  <progress value="${total}" max="${nodes.length}"></progress>
- <select id="region" aria-label="Sector">${planets.map(item=>`<option value="${item.id}" ${item===b?'selected':''}>${sectorName(item)}　${inventory(item).filter(learned).length}/${inventory(item).length}</option>`).join('')}</select>
+ <select id="region" aria-label="Sector">${branches.map(item=>`<option value="${item.id}" ${item===b?'selected':''}>${sectorName(item)}　${inventory(item).filter(learned).length}/${inventory(item).length}</option>`).join('')}</select>
  ${next?`<a class="mission" href="#${next.id}"><small>${tr('建议下一站','NEXT TOPIC')}　·　+100 XP</small><strong>${next.title}　↗</strong></a>`:'<h3>✦ '+tr('领域已点亮','Sector complete')+'</h3>'}
  ${b===infra?`<button id="trial">✦　${tr("AI Infra 挑战","AI Infra challenge")}<small>${trials.filter(t=>read("infraTrials")[t[0]]).length} / 4</small></button>`:""}
  <div class="roster">${arr.map(v=>`<a href="#${v.id}" data-pin="${v.id}" class="${learned(v)?'lit':''}">${learned(v)?'✦':'◇'}　${v.title}</a>`).join('')}</div>
@@ -160,5 +163,35 @@ function challenge(){
  })
  }
  question();box.onclose=()=>{box.remove();const btn=$('#trial');if(btn)btn.lastElementChild.textContent=trials.filter(t=>read('infraTrials')[t[0]]).length+' / 4'};box.showModal()
+}
+
+
+function routeTitle(p,i){return en?['Spatial intuition','Simulation','Kinematics and control','ROS 2 integration','Perception','Robot agents','Transfer to the real world'][i]:p.title}
+function routeView(){
+ return `<div class="routewrap"><div class="stages">${phaseData.map((p,i)=>`<button data-stage="${i}"><b>0${i+1}</b><span>${routeTitle(p,i)}</span><small>${p.nodes.filter(id=>node(id)&&learned(node(id))).length}/${p.nodes.length}</small></button>`).join('')}</div><section id="stage"></section></div>`
+}
+function bindRoute(){
+ const pick=i=>{
+ const p=phaseData[i]
+ document.querySelectorAll('[data-stage]').forEach(btn=>btn.setAttribute('aria-pressed',+btn.dataset.stage===i))
+ $('#stage').innerHTML=`<article><div class="banner art${[0,1,2,1,0,2,0][i]}"><div class="plate"></div><small>${p.kicker}</small><h2>${routeTitle(p,i)}</h2><p>${p.duration}</p></div><section><p>${p.desc}</p><div>${links(p.nodes)}</div>${p.tasks.length?'<ul>'+p.tasks.map(t=>'<li>'+t+'</li>').join('')+'</ul>':''}<blockquote>${p.deliver}</blockquote><div class="split"><button id="back" ${i===0?'disabled':''}>←　${tr('上一阶段','Previous')}</button>${i===6?'<a class="pill" href="#project">'+tr('进入项目','Project')+' ↗</a>':'<button class="pill" id="advance">'+tr('下一阶段','Next')+' →</button>'}</div></section></article>`
+ $('#back').onclick=()=>pick(i-1)
+ if($('#advance'))$('#advance').onclick=()=>pick(i+1)
+ const current=$('.stages [aria-pressed=true]')
+ if(innerWidth<761)current.parentElement.scrollLeft=current.offsetLeft-current.parentElement.offsetLeft
+ write('emberStage',i)
+ }
+ document.querySelectorAll('[data-stage]').forEach(btn=>btn.onclick=()=>pick(+btn.dataset.stage))
+ const saved=read('emberStage')
+ pick(Number.isInteger(saved)&&phaseData[saved]?saved:0)
+}
+function projectView(data){
+ return `<div class="program"><div class="banner art1"><div class="plate"></div><small>ROBOT AGENT　/　MUJOCO</small><h2>${tr('机械臂抓取与放置','Robot pick and place')}</h2><p id="meter"></p><progress max="8"></progress></div>
+ <div class="tasks">${milestones.map((m,i)=>`<label><input type="checkbox" data-m="${m.id}" ${data.milestones?.[m.id]?'checked':''}><div><small>STEP 0${i+1}</small><h3>${en?['Launch MuJoCo','Explore the robot','Control one joint','Build a scene','Locate an object','Pick and place','Connect an agent','Verify the result'][i]:m.title.replace(/^M\d · /,'')}</h3><p>${m.desc}</p></div></label>`).join('')}</div></div>`
+}
+function updateProject(){
+ const count=document.querySelectorAll('[data-m]:checked').length
+ $('#meter').textContent=tr('已完成 ','Completed ')+count+' / '+milestones.length
+ $('.program progress').value=count
 }
 
