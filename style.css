@@ -362,3 +362,38 @@ form input{min-width:0;flex:1}
 .hintRow details[open] summary:after{content:'−'}
 .hintRow summary:hover,.hintRow:has(:checked) summary,.hintRow details[open] summary{color:var(--mint)}
 .hintRow details p{font-size:15px;line-height:1.85;color:#c1d4da;margin:10px 0 4px}
+
+.targets{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 20px}
+.targets a{padding:7px 13px;border:1px solid var(--line);font-size:14px}
+.targets a[aria-current=true],.targets a:hover{background:var(--mint);color:#0b171e}
+.studyPath,.pathItem>a{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.studyPath{padding:14px 0;margin:12px 0;color:var(--mint);border-block:1px solid var(--line);font-size:15px}
+.pathItem{margin:18px 0;padding-top:15px;border-top:1px solid var(--line)}
+.pathItem .gap,.pathItem a:hover{color:var(--mint);font-size:14px}
+.pathItem a:hover{font-size:inherit}
+.pathItem details{margin:10px 0;background:#0a1823}
+.pathItem summary{padding:12px 15px;line-height:1.6}
+.pathItem details p,.pathItem label{display:block;margin:12px 16px;font-size:15px}
+.pathItem label{color:var(--mint)}
+.pathItem label:has(:disabled){opacity:.55}
+.pathItem input{vertical-align:middle}
+.routewrap{scroll-margin-top:88px}
+#stage button:disabled{opacity:.45;cursor:default}
+#stage section>p{font-size:15px;color:var(--pale);margin:12px 0}
+@media(max-width:760px){.targets{flex-wrap:nowrap;overflow:auto;padding-bottom:5px}.targets a{flex:none}.stages button{min-width:165px}.pathItem summary{font-size:14px}}
+.essay{font-size:18px;line-height:1.95;color:#d5dfe3;margin-top:36px}
+.essay .standfirst{font-size:1.22em;color:var(--ink)}
+.essay h2,.essay strong,.essay b{color:var(--ink)}
+.essay h2{font-size:1.35em;line-height:1.45;margin-top:56px}
+.essay ol{padding-left:1.5em}
+.essay li{margin-block:12px}
+.essay li::marker{color:var(--mint);font-family:monospace}
+.essay details{margin-top:24px;padding:0 18px}
+.essay summary{padding:16px 0}
+.essay a{text-decoration:underline;text-underline-offset:4px}
+.mentor{margin:30px 0;padding:22px 5%;background:#162d38;border-left:3px solid var(--mint)}
+.essay table{width:100%;text-align:left;font-size:.92em;border-collapse:collapse;margin:30px 0}
+.essay th,.essay td{border-bottom:1px solid var(--line);padding:12px 8px}
+.essay th{color:var(--mint)}
+.essay td:first-child{width:30%}
+@media(max-width:760px){.essay{font-size:16px}.essay h2{margin-top:36px}}

@@ -8,6 +8,7 @@ function setStatus(n,value){
  const s=read(graphKey);s.statuses??={};s.prior??={}
  if(value==='mastered'&&!learned(n))s.prior[n.id]=status(n)
  s.statuses[n.id]=value
+ if(value!=='mastered'&&s.verified)delete s.verified[n.id]
  s.updatedAt=new Date().toISOString();write(graphKey,s)
 }
 function toggle(n){setStatus(n,learned(n)?read(graphKey).prior?.[n.id]||n.status:'mastered')}
@@ -26,7 +27,7 @@ function draw(){
  scene=null
  const id=location.hash.slice(1),n=node(id)
  const b=branches.find(b=>b.id===(n?.domain||id.replace('branch:','')))||branches[1]
- const view=(!id||id==='overview'||(origin==='#overview'&&n))?'overview':origin==='#roadmap'&&n?'roadmap':id.startsWith('planet')?'planet':['roadmap','project'].includes(id)?id:'atlas'
+ const view=(!id||id==='overview'||(origin==='#overview'&&n))?'overview':(origin.startsWith('#roadmap')&&n||id.startsWith('roadmap:'))?'roadmap':id.startsWith('planet')?'planet':['roadmap','project'].includes(id)?id:'atlas'
  const count=nodes.filter(learned).length
  const data=read(graphKey)
  main.innerHTML=`<section class="wrap atlas ${view}">
@@ -55,17 +56,18 @@ function draw(){
  const btn=document.querySelector('[data-id="'+item.id+'"]')
  btn?.focus({preventScroll:true});btn?.parentNode.classList.add('pulse')
  })
- if(!n)origin=view==='overview'?'#overview':view==='planet'?'#'+(id||'planet'):view==='roadmap'?'#roadmap':'';
+ if(!n)origin=view==='overview'?'#overview':view==='planet'?'#'+(id||'planet'):view==='roadmap'?'#'+id:'';
  if(n)inspect(n)
 }
 function inspect(n){
  
  const box=document.createElement('dialog');main.append(box);box.className='detail'
  const prev=prerequisites.filter(p=>p[1]===n.id).map(p=>p[0]),next=prerequisites.filter(p=>p[0]===n.id).map(p=>p[1])
- const more=next.map(node).find(x=>x&&!learned(x))||inventory(branches.find(x=>x.id===n.domain)).find(x=>x.id!==n.id&&!learned(x))
+ const more=node(firstStep(n.id))||next.map(node).find(x=>available(x.id))
  box.innerHTML=`<div class="split"><small>ATLAS　/　${n.domain.toUpperCase()}</small><a href="${mapUrl(n)}" aria-label="Close">✕</a></div>
  <h2>${n.title}</h2><p>${en?n.desc:shortNotes[n.id].idea}</p>
  <a class="noteCTA" href="cs107.html#note:${n.id}"><small>${tr('阅读手记','READ NOTE')}</small><b>${en?n.title:shortNotes[n.id].question}　↗</b></a>
+ ${routeLink(n.id)}
  ${practiceView(n.id)}
 
  <div class="filters">${Object.entries(states).filter(([k])=>k!=='mastered').map(([key,v])=>`<button data-status="${key}" aria-pressed="${status(n)===key}">${v}</button>`).join('')}</div><div class="split">
@@ -98,7 +100,7 @@ function planetSector(id){return planets.find(b=>b.id===id.split(':')[1])||branc
 function planetPage(id){
  const b=planetSector(id),arr=inventory(b),done=arr.filter(learned).length
  const total=nodes.filter(learned).length
- const next=arr.find(n=>!learned(n)&&prerequisites.filter(pair=>pair[1]===n.id).every(pair=>learned(node(pair[0]))))||arr.find(n=>!learned(n))
+ const next=arr.find(n=>available(n.id))||node(arr.flatMap(n=>sequence(n.id)).find(available))
  return `<div class="board">
  <div class="universe"><div class="world">${space()}</div><small>${tr('拖动旋转　·　点击星标查看知识','Drag to rotate　·　Select a star')}</small></div>
  <div class="quest"><div class="rank"><b>LV. ${level()}</b><small>${total*100} XP　·　${total}/${nodes.length}</small></div>
@@ -168,24 +170,51 @@ function challenge(){
 }
 
 
-function routeTitle(p,i){return en?['Spatial intuition','Simulation','Kinematics and control','ROS 2 integration','Perception','Robot agents','Transfer to the real world'][i]:p.title}
 function routeView(){
- return `<div class="routewrap"><div class="stages">${phaseData.map((p,i)=>`<button data-stage="${i}"><b>0${i+1}</b><span>${routeTitle(p,i)}</span><small>${p.nodes.filter(id=>node(id)&&learned(node(id))).length}/${p.nodes.length}</small></button>`).join('')}</div><section id="stage"></section></div>`
+ const key=(location.hash.startsWith('#roadmap')?location.hash:origin).split(':')[1]
+ const goal=node(key)?key:'all'
+ const choices=['all','agent-runtime','rag-eval','computer-vision','transformer','cost','vla','sim2real']
+ if(!choices.includes(goal))choices.push(goal)
+ const plan=planFor(goal)
+ return `<div class="targets">${choices.map(id=>`<a href="#roadmap:${id}" aria-current="${id===goal}">${id==='all'?tr('全部知识','All topics'):id==='cost'?tr('推理成本','Serving cost'):node(id).title}</a>`).join('')}</div>
+ <div class="routewrap" data-goal="${goal}"><div class="stages">${plan.map((p,i)=>`<button data-stage="${i}"><b>${String(i+1).padStart(2,'0')}</b><span>${p.title}</span><small>${p.ids.filter(k=>learned(node(k))).length}/${p.ids.length}</small></button>`).join('')}</div><section id="stage"></section></div>`
 }
 function bindRoute(){
- const pick=i=>{
- const p=phaseData[i]
+ const goal=$('.routewrap').dataset.goal,plan=planFor(goal),ids=plan.flatMap(p=>p.ids)
+ const saved=read(graphKey)
+ const passed=k=>learned(node(k))&&completedChecks(k,saved)>0&&saved.verified?.[k]&&!missing(k).length
+ const first=plan.findIndex(p=>!p.ids.every(passed))
+ function pick(i){
+ const p=plan[i],pending=p.ids.filter(k=>!passed(k)),earlier=first>=0&&first<i
  document.querySelectorAll('[data-stage]').forEach(btn=>btn.setAttribute('aria-pressed',+btn.dataset.stage===i))
- $('#stage').innerHTML=`<article><div class="banner art${[0,1,2,1,0,2,0][i]}"><div class="plate"></div><small>${p.kicker}</small><h2>${routeTitle(p,i)}</h2><p>${p.duration}</p></div><section><p>${p.desc}</p><div>${links(p.nodes)}</div>${p.tasks.length?'<ul>'+p.tasks.map(t=>'<li>'+t+'</li>').join('')+'</ul>':''}<blockquote>${p.deliver}</blockquote><div class="split"><button id="back" ${i===0?'disabled':''}>←　${tr('上一阶段','Previous')}</button>${i===6?'<a class="pill" href="#project">'+tr('进入项目','Project')+' ↗</a>':'<button class="pill" id="advance">'+tr('下一阶段','Next')+' →</button>'}</div></section></article>`
- $('#back').onclick=()=>pick(i-1)
- if($('#advance'))$('#advance').onclick=()=>pick(i+1)
+ const next=ids.find(k=>!passed(k))
+ $('#stage').innerHTML=`<article><div class="banner art${p.i%3}"><div class="plate"></div><small>${goal==='all'?tr('完整路线','FULL PATH'):node(goal).title}　/　${ids.filter(passed).length} / ${ids.length} ${tr('已验收','verified')}</small><h2>${p.title}</h2><p>${next?tr('下一项','Up next')+'　'+node(next).title:tr('路线已完成','Path complete')}</p></div><section>
+ <div class="split"><small>${tr('阶段验收','CHECKPOINT')}　${p.ids.length-pending.length} / ${p.ids.length}</small>${earlier?`<button class="plain" id="catchup">← ${tr('回到未完成阶段','Resume')}</button>`:''}</div>
+ <p>${tr('点标题查看讲解。每项独立完成至少一道练习，点亮主题，再闭卷回答自测并对照答案。已有基础可以直接做题。','Open a topic, complete one exercise independently, mark mastery and check your answer without notes. Experienced learners can try the exercise first.')}</p>
+ ${p.ids.map(k=>{
+ const n=node(k),gap=missing(k),done=learned(n),tried=completedChecks(k)>0
+ const state=gap.length?tr('先修待补','Blocked'):passed(k)?tr('已验收','Verified'):!tried?tr('待练习','Practice'):!done?tr('待点亮','Mark mastery'):tr('待自测','Test')
+ return `<div class="pathItem"><a href="#${k}"><strong>${n.title} ↗</strong><small>${state}</small></a>
+ ${gap.length?`<a class="gap" href="#${gap[0]}">${tr('先学','Start with')}　${node(gap[0]).title}${gap.length>1?' + '+(gap.length-1):''} ↗</a>`:''}
+ <details ${tried&&done&&!passed(k)&&!gap.length?'open':''}><summary>${shortNotes[k].quiz}</summary><p>${shortNotes[k].answer}</p>
+ <label><input type="checkbox" data-pass="${k}" ${passed(k)?'checked':''} ${!tried||!done||gap.length?'disabled':''}> ${tr('已独立答对并核对原因','I answered independently and checked my reasoning')}</label></details></div>`
+ }).join('')}
+ <div class="split"><button id="back" ${!i?'disabled':''}>← ${tr('上一阶段','Previous')}</button>
+ ${i<plan.length-1?`<button id="advance" class="pill" ${pending.length||earlier?'disabled':''}>${tr('下一阶段','Next stage')} →</button>`:earlier||pending.length?'<small>'+tr('等待验收','Pending')+'</small>':'<a class="plain" href="#overview">'+tr('完成 · 返回总图','Done · Map')+' ↗</a>'}</div></section></article>`
+ const move=j=>{pick(j);$('.routewrap').scrollIntoView({block:'start'})}
+ $('#back').onclick=()=>move(i-1)
+ if($('#advance'))$('#advance').onclick=()=>move(i+1)
+ if($('#catchup'))$('#catchup').onclick=()=>move(first)
+ document.querySelectorAll('[data-pass]').forEach(el=>el.onchange=()=>{
+ const data=read(graphKey);data.verified??={};data.verified[el.dataset.pass]=el.checked;write(graphKey,data);bindRoute()
+ })
  const current=$('.stages [aria-pressed=true]')
- if(innerWidth<761)current.parentElement.scrollLeft=current.offsetLeft-current.parentElement.offsetLeft
- write('emberStage',i)
+ if(innerWidth<761)current.parentElement.scrollLeft=current.offsetLeft-current.parentNode.offsetLeft
+ write('routeIndex-'+goal,{index:i})
  }
  document.querySelectorAll('[data-stage]').forEach(btn=>btn.onclick=()=>pick(+btn.dataset.stage))
- const saved=read('emberStage')
- pick(Number.isInteger(saved)&&phaseData[saved]?saved:0)
+ const last=read('routeIndex-'+goal).index
+ pick(Number.isInteger(last)&&plan[last]?last:Math.max(0,first))
 }
 function projectView(data){
  return `<div class="program"><div class="banner art1"><div class="plate"></div><small>ROBOT AGENT　/　MUJOCO</small><h2>${tr('机械臂抓取与放置','Robot pick and place')}</h2><p id="meter"></p><progress max="8"></progress></div>

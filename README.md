@@ -30,7 +30,7 @@ const posts = [
 ## 知识星球
 
 - [AI Infra 星球视图](https://emberravager.github.io/learning-life/physical-ai.html#planet:infra)支持拖动、旋转、缩放、暂停、选择领域和点击节点。键盘用户可以通过领域选择器和节点列表访问相同内容。
-- 图谱采用 art.js 的三维坐标、程序化地表、星环和可交互标签。infra.js 提供 18 个双语节点、先修关系和 4 道练习。map.js 管理星球、树状视图、学习记录和 KV 实验。
+- 图谱采用 art.js 的三维坐标、程序化地表、星环和可交互标签。infra.js 提供 18 个双语节点和 4 道练习。map.js 管理星球、树状视图、学习记录和 KV 实验。
 - 一个掌握项计 100 XP，每 5 项升级。取消掌握会同步下调。挑战结果单独保存在当前浏览器的 infraTrials 中。
 - [KV Cache 实验](https://emberravager.github.io/learning-life/physical-ai.html#kv-cache)按完整上下文的稠密 KV 存储计算，不代表实际显存峰值。可阅读 [Transformers 缓存策略](https://huggingface.co/docs/transformers/en/kv_cache)。
 
@@ -57,3 +57,10 @@ overview.js 展示 8 个领域的主题与先修关系。skills.js 提供 Agent 
 - cs107.html#note:async 打开异步与并发，末尾添加 :0 可定位第一项练习。
 - cs107.html#course-map 保留原计算机系统课程。
 - 练习勾选和主题掌握分别记录，笔记保存在当前浏览器。
+
+## 按目标生成路线
+
+- path.js 统一维护直接先修关系与章节。physical-ai.html#roadmap:agent-runtime 只展示学习 Agent Runtime 所需的分支。完整路线为 physical-ai.html#roadmap:all。
+- 节点点亮是个人标记。阶段验收另需每个主题至少一项练习和一次自测确认。可以预览后续阶段。
+- 修改依赖后执行 `node check-path.cjs`，校验中英文数据、目标覆盖、循环、排序及练习和手记关联。
+- blog.html#learning-with-ai 是独立学习方法文章。posts.js 中的 article 字段只用于可信的静态 HTML。

@@ -1,24 +1,22 @@
 // Stable topic IDs and position-based practice IDs. Append checks to preserve saved progress.
 const engineeringTopics=[
- ['async','异步与并发','Concurrency','用两个独立工具和一个慢工具验证调度行为。','Test scheduling with two independent tools and a slow one.','python'],
- ['protocols','API 与协议','APIs and protocols','追踪一次请求从接收到流式返回的完整过程。','Trace a request from acceptance to the final event.','backend'],
- ['persistence','状态与存储','State and storage','用中断恢复检查一次任务是否会丢失或重复执行。','Check for lost or duplicated work after interruption.','agent-runtime'],
- ['telemetry','可观测性与调试','Observability','从一次慢回复追溯到具体的等待环节。','Locate the wait responsible for a slow reply.','protocols'],
- ['testing','测试与评估','Testing and evaluation','把历史失败整理成可以重复验证的测试。','Turn a past incident into a reproducible test.','agent-eval'],
- ['isolation','沙箱与权限','Isolation and access','验证工具只能访问本次任务授权的数据。','Check that tools only access data authorized for the task.','agent-security'],
- ['delivery','部署与运维','Delivery and operations','从构建、发布到流量回退验证服务可用性。','Verify the release from build to traffic rollback.','telemetry'],
- ['architecture','软件设计','Software design','替换一个模型提供商，检查影响范围。','Replace a model provider and examine the scope of change.','python']
+ ['async','异步与并发','Concurrency','用两个独立工具和一个慢工具验证调度行为。','Test scheduling with two independent tools and a slow one.'],
+ ['protocols','API 与协议','APIs and protocols','追踪一次请求从接收到流式返回的完整过程。','Trace a request from acceptance to the final event.'],
+ ['persistence','状态与存储','State and storage','用中断恢复检查一次任务是否会丢失或重复执行。','Check for lost or duplicated work after interruption.'],
+ ['telemetry','可观测性与调试','Observability','从一次慢回复追溯到具体的等待环节。','Locate the wait responsible for a slow reply.'],
+ ['testing','测试与评估','Testing and evaluation','把历史失败整理成可以重复验证的测试。','Turn a past incident into a reproducible test.'],
+ ['isolation','沙箱与权限','Isolation and access','验证工具只能访问本次任务授权的数据。','Check that tools only access data authorized for the task.'],
+ ['delivery','部署与运维','Delivery and operations','从构建、发布到流量回退验证服务可用性。','Verify the release from build to traffic rollback.'],
+ ['architecture','软件设计','Software design','替换一个模型提供商，检查影响范围。','Replace a model provider and examine the scope of change.']
 ]
 const agentEng={id:'agent-eng',title:'Agent 工程',groups:[]}
 for(const [title,name,ids] of [['执行与通信','Execution & APIs',[0,1,2]],['质量与安全','Quality & safety',[3,4,5]],['系统交付','Systems delivery',[6,7]]]){
  agentEng.groups.push({title,en:name,nodes:ids.map(i=>{
- const [id,zh,label,cn,desc,dep]=engineeringTopics[i]
- prerequisites.push([dep,id])
+ const [id,zh,label,cn,desc]=engineeringTopics[i]
  return {id,title:useEnglish?label:zh,desc:useEnglish?desc:cn,status:'todo'}
  })})
 }
 branches.push(agentEng)
-prerequisites.push(['async','batch'],['protocols','tool-calling'],['persistence','gateway'],['telemetry','latency'],['testing','delivery'],['isolation','delivery'],['architecture','agent-runtime'])
 const practiceText=`async|用 asyncio.gather 并发执行两个只读工具/Run two read-only tools with asyncio.gather|对比并行和串行的耗时/Compare parallel and serial timings|让慢请求在指定时间内超时/Bound a slow request with a timeout|给临时失败设置重试上限/Cap retries for transient failures|取消父任务并检查子任务清理/Cancel a parent and verify child cleanup|用信号量限制在途请求/Bound in-flight work with a semaphore
 protocols|定义 HTTP 状态码与错误响应/Specify HTTP status codes and error bodies|为 REST 写入验证幂等键/Verify idempotency keys on REST writes|用 SSE 传递增量与结束事件/Send SSE deltas and a final event|验证 WebSocket 断线重连/Test WebSocket reconnection|从 MCP 工具定义生成调用参数/Build arguments from an MCP tool definition|用 JSON Schema 拒绝缺失字段/Reject missing fields with JSON Schema
 persistence|区分会话与一次运行的状态/Separate session state from run state|验证队列重复投递不会重复落单/Handle duplicate queue deliveries once|用事务保证状态与事件一致/Commit state and event atomically|对向量召回结果应用租户过滤/Filter vector results by tenant|验证缓存更新与失效/Verify cache invalidation|从检查点恢复未完成步骤/Resume unfinished steps from a checkpoint

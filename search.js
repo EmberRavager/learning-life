@@ -274,7 +274,7 @@ const course = {
       code:{title:"一个简单的可重复计时框架",lang:"python",body:"from time import perf_counter\n\ndef benchmark(fn, rounds=7):\n    samples = []\n    for _ in range(rounds):\n        start = perf_counter()\n        fn()\n        samples.append(perf_counter() - start)\n    samples.sort()\n    return {\"median_seconds\": samples[len(samples) // 2],\n            \"min_seconds\": samples[0]}\n\n# benchmark(lambda: workload())",note:"微基准要防止输入过小、缓存状态不同、后台负载干扰和测量开销主导结果。"},
       takeaway:"性能优化是实验过程：基线、定位、假设、改动、复测。没有测量就没有可靠结论。",
       practice:[{q:"优化一个服务前最重要的第一步是什么？",options:["立即重写最慢的函数","建立可重复的性能基线并定位瓶颈","先增加机器数量"],answer:1,why:"没有基线和瓶颈定位，就无法判断改动是否有效。"},{q:"Amdahl 定律提醒我们什么？",options:["整体加速受未优化部分限制","所有代码都能无限加速","缓存总是比寄存器慢"],answer:0,why:"系统中未被加速的部分会限制整体收益。"}],
-      agent:"你之前排查 Chief 回复延迟时，把请求等待、轮询、收尾落库和前端推送拆开计时，就是系统性能分析的正确思路。不要只盯模型耗时。"
+      agent:"分析一个图像转换服务的延迟时，分别测量排队、读取文件、计算和写回结果的时间。先定位最慢的一段，再设计对照实验。"
     },
     {
       id:"l25", lecture:"25", module:"m8", title:"阶段复盘：性能思维", subtitle:"从“感觉慢”变成“知道慢在哪里”。", duration:"25 分钟", tags:["复习","性能方法"],
@@ -330,95 +330,95 @@ const course = {
 };
 
   var branches=[
-    {id:'engineering',num:'01',title:'编程与软件工程',sub:'已有软件工程基础，是进入机器人领域的起点。',groups:[
+    {id:'engineering',num:'01',title:'编程与软件工程',groups:[
       {title:'编程与工程',nodes:[
-        {id:'python',title:'Python 工程开发',desc:'语法、模块、异步、调试和项目组织。',status:'experience',evidence:'已有 Python / Agent Runtime 工程经验。'},
-        {id:'backend',title:'后端与系统工程',desc:'API、数据库、任务调度、日志、监控和服务集成。',status:'experience',evidence:'已有全栈与后端项目经验。'},
-        {id:'agent-runtime',title:'Agent Runtime',desc:'模型网关、工具执行、上下文管理、任务状态和恢复。',status:'experience',evidence:'已有实际开发经验；可靠性机制继续深入。'},
-        {id:'git-linux',title:'Git、Linux 与环境管理',desc:'命令行、版本控制、进程、环境与部署。',status:'exposed',evidence:'有使用经验，机器人开发中需要更熟练。'},
-        {id:'cpp',title:'C++',desc:'理解内存、引用、类、编译和性能；后续用于 ROS 2 与机器人算法。',status:'todo',evidence:'尚未建立系统学习记录。'},
-        {id:'numpy',title:'NumPy 与数值计算',desc:'数组、矩阵运算、广播和数值计算。',status:'todo',evidence:'作为数学与机器人算法实践工具。'}
+        {id:'python',title:'Python 工程开发',desc:'语法、模块、异步、调试和项目组织。',status:'todo'},
+        {id:'backend',title:'后端与系统工程',desc:'API、数据库、任务调度、日志、监控和服务集成。',status:'todo'},
+        {id:'agent-runtime',title:'Agent Runtime',desc:'模型网关、工具执行、上下文管理、任务状态和恢复。',status:'todo'},
+        {id:'git-linux',title:'Git、Linux 与环境管理',desc:'命令行、版本控制、进程、环境与部署。',status:'todo'},
+        {id:'cpp',title:'C++',desc:'理解内存、引用、类、编译和性能；后续用于 ROS 2 与机器人算法。',status:'todo'},
+        {id:'numpy',title:'NumPy 与数值计算',desc:'数组、矩阵运算、广播和数值计算。',status:'todo'}
       ]}
     ]},
-    {id:'agent',num:'02',title:'LLM 与 Agent',sub:'已有应用工程经验，但模型原理、检索评估和安全还需系统化。',groups:[
+    {id:'agent',num:'02',title:'LLM 与 Agent',groups:[
       {title:'LLM 基础',nodes:[
-        {id:'prompt-context',title:'Prompt、Token 与 Context',desc:'理解上下文窗口、输入输出 Token 和提示词对生成的影响。',status:'exposed',evidence:'已接触并能解释基本用途。'},
-        {id:'transformer',title:'Transformer 与 Attention',desc:'理解 Token 表示、Q/K/V、自注意力和 Transformer 层。',status:'exposed',evidence:'已有初步概念，底层机制需补强。'},
-        {id:'training-stages',title:'预训练、后训练与推理',desc:'区分模型能力形成、行为对齐和推理时能力激发。',status:'exposed',evidence:'已讨论，训练机制还需系统学习。'},
-        {id:'icl-cot',title:'In-context Learning 与 CoT',desc:'理解示例如何影响模型当前任务表现，以及推理提示的边界。',status:'exposed',evidence:'已接触，概念边界需巩固。'}
+        {id:'prompt-context',title:'Prompt、Token 与 Context',desc:'理解上下文窗口、输入输出 Token 和提示词对生成的影响。',status:'todo'},
+        {id:'transformer',title:'Transformer 与 Attention',desc:'理解 Token 表示、Q/K/V、自注意力和 Transformer 层。',status:'todo'},
+        {id:'training-stages',title:'预训练、后训练与推理',desc:'区分模型能力形成、行为对齐和推理时能力激发。',status:'todo'},
+        {id:'icl-cot',title:'In-context Learning 与 CoT',desc:'理解示例如何影响模型当前任务表现，以及推理提示的边界。',status:'todo'}
       ]},
       {title:'Agent 与检索',nodes:[
-        {id:'tool-calling',title:'Tool Calling / MCP',desc:'工具 Schema、调用请求、结果关联、工具执行和权限边界。',status:'experience',evidence:'已有 MCP / 工具集成工程经验。'},
-        {id:'agent-loop',title:'Agent Loop 与 Planning',desc:'模型决策、工具反馈、继续执行、终止条件和预算控制。',status:'exposed',evidence:'已学习基本循环，需深入规划机制。'},
-        {id:'rag',title:'RAG 基础流程',desc:'切分、索引、召回、排序、上下文组装和生成。',status:'exposed',evidence:'已学过 RAG 基础。'},
-        {id:'embedding-bm25',title:'Embedding、BM25 与混合检索',desc:'区分切分与向量化，理解稀疏检索、稠密检索和结果融合。',status:'exposed',evidence:'已接触，Embedding 原理和检索算法需巩固。'},
-        {id:'reranker-ann',title:'Reranker、ANN 与 RRF',desc:'理解粗召回、精排序、近似最近邻和排名融合。',status:'todo',evidence:'尚未系统学习。'},
-        {id:'rag-eval',title:'RAG Evaluation',desc:'Recall@K、Precision@K、MRR、NDCG 与检索数据集。',status:'todo',evidence:'尚未系统学习。'},
-        {id:'agent-eval',title:'Agent Evals 与 Observability',desc:'任务成功率、轨迹评估、Trace、失败分类和回归测试。',status:'exposed',evidence:'有工程实践问题，评估体系需补齐。'},
-        {id:'agent-security',title:'Agent Security',desc:'提示注入、不可信输入、权限、工具参数验证和沙箱。',status:'exposed',evidence:'已有安全设计讨论，需系统学习。'}
+        {id:'tool-calling',title:'Tool Calling / MCP',desc:'工具 Schema、调用请求、结果关联、工具执行和权限边界。',status:'todo'},
+        {id:'agent-loop',title:'Agent Loop 与 Planning',desc:'模型决策、工具反馈、继续执行、终止条件和预算控制。',status:'todo'},
+        {id:'rag',title:'RAG 基础流程',desc:'切分、索引、召回、排序、上下文组装和生成。',status:'todo'},
+        {id:'embedding-bm25',title:'Embedding、BM25 与混合检索',desc:'区分切分与向量化，理解稀疏检索、稠密检索和结果融合。',status:'todo'},
+        {id:'reranker-ann',title:'Reranker、ANN 与 RRF',desc:'理解粗召回、精排序、近似最近邻和排名融合。',status:'todo'},
+        {id:'rag-eval',title:'RAG Evaluation',desc:'Recall@K、Precision@K、MRR、NDCG 与检索数据集。',status:'todo'},
+        {id:'agent-eval',title:'Agent Evals 与 Observability',desc:'任务成功率、轨迹评估、Trace、失败分类和回归测试。',status:'todo'},
+        {id:'agent-security',title:'Agent Security',desc:'提示注入、不可信输入、权限、工具参数验证和沙箱。',status:'todo'}
       ]}
     ]},
-    {id:'math',num:'03',title:'数学基础',sub:'当前最重要的基础缺口；通过机器人任务学习，不孤立刷公式。',groups:[
+    {id:'math',num:'03',title:'数学基础',groups:[
       {title:'线性代数与空间几何',nodes:[
-        {id:'vectors',title:'向量、点积与范数',desc:'表示位置、方向、速度，计算夹角和距离。',status:'todo',evidence:'自评数学基础尚未建立。'},
-        {id:'matrices',title:'矩阵与线性变换',desc:'理解矩阵乘法、旋转、缩放和坐标变换。',status:'todo',evidence:'机器人位姿和运动学的基础。'},
-        {id:'3d-geometry',title:'三维几何与坐标系',desc:'世界、机器人、相机和末端执行器坐标系。',status:'todo',evidence:'当前第一批需要掌握的内容。'},
-        {id:'pose',title:'位姿 Pose 与旋转表示',desc:'位置 + 朝向；理解欧拉角、旋转矩阵和四元数的用途。',status:'todo',evidence:'当前机器人学入门重点。'}
+        {id:'vectors',title:'向量、点积与范数',desc:'表示位置、方向、速度，计算夹角和距离。',status:'todo'},
+        {id:'matrices',title:'矩阵与线性变换',desc:'理解矩阵乘法、旋转、缩放和坐标变换。',status:'todo'},
+        {id:'3d-geometry',title:'三维几何与坐标系',desc:'世界、机器人、相机和末端执行器坐标系。',status:'todo'},
+        {id:'pose',title:'位姿 Pose 与旋转表示',desc:'位置 + 朝向；理解欧拉角、旋转矩阵和四元数的用途。',status:'todo'}
       ]},
       {title:'微积分、概率与优化',nodes:[
-        {id:'calculus',title:'导数、偏导数与梯度',desc:'理解变化率，以及参数如何朝降低误差的方向更新。',status:'todo',evidence:'机器学习和控制的数学基础。'},
-        {id:'chain-rule',title:'链式法则与反向传播数学',desc:'理解多个函数连接时，误差如何向前面的参数传递。',status:'todo',evidence:'学习神经网络训练前需要掌握。'},
-        {id:'probability',title:'概率、条件概率与贝叶斯',desc:'表达不确定性，并根据新观测更新判断。',status:'todo',evidence:'机器人定位和传感器融合的重要基础。'},
-        {id:'statistics',title:'随机变量、期望、方差与高斯分布',desc:'理解噪声、测量误差和数据分布。',status:'todo',evidence:'机器人感知与状态估计需要。'},
-        {id:'optimization',title:'优化基础',desc:'理解目标函数、约束、局部最优和数值优化。',status:'todo',evidence:'用于轨迹优化、模型训练和机器人决策。'}
+        {id:'calculus',title:'导数、偏导数与梯度',desc:'理解变化率，以及参数如何朝降低误差的方向更新。',status:'todo'},
+        {id:'chain-rule',title:'链式法则与反向传播数学',desc:'理解多个函数连接时，误差如何向前面的参数传递。',status:'todo'},
+        {id:'probability',title:'概率、条件概率与贝叶斯',desc:'表达不确定性，并根据新观测更新判断。',status:'todo'},
+        {id:'statistics',title:'随机变量、期望、方差与高斯分布',desc:'理解噪声、测量误差和数据分布。',status:'todo'},
+        {id:'optimization',title:'优化基础',desc:'理解目标函数、约束、局部最优和数值优化。',status:'todo'}
       ]}
     ]},
-    {id:'ml',num:'04',title:'机器学习与深度学习',sub:'需要从概念走向能实现、能训练、能解释。',groups:[
+    {id:'ml',num:'04',title:'机器学习与深度学习',groups:[
       {title:'机器学习基础',nodes:[
-        {id:'ml-basics',title:'监督学习与无监督学习',desc:'理解数据、特征、标签、训练集和测试集。',status:'exposed',evidence:'已接触基础概念，需形成完整知识体系。'},
-        {id:'loss-generalization',title:'Loss、泛化与过拟合',desc:'理解模型如何衡量错误，以及为什么训练集表现不等于真实能力。',status:'todo',evidence:'需要结合代码和实验学习。'},
-        {id:'gradient-descent',title:'梯度下降与优化器',desc:'理解 SGD、Momentum、Adam 如何更新模型参数。',status:'todo',evidence:'机器学习核心基础。'}
+        {id:'ml-basics',title:'监督学习与无监督学习',desc:'理解数据、特征、标签、训练集和测试集。',status:'todo'},
+        {id:'loss-generalization',title:'Loss、泛化与过拟合',desc:'理解模型如何衡量错误，以及为什么训练集表现不等于真实能力。',status:'todo'},
+        {id:'gradient-descent',title:'梯度下降与优化器',desc:'理解 SGD、Momentum、Adam 如何更新模型参数。',status:'todo'}
       ]},
       {title:'深度学习与框架',nodes:[
-        {id:'neural-net',title:'神经网络与反向传播',desc:'从单层网络开始，理解前向计算、损失和梯度更新。',status:'todo',evidence:'自评尚未系统学习。'},
-        {id:'pytorch',title:'PyTorch：Tensor、Autograd、训练循环',desc:'能独立写出数据、模型、损失、优化器和训练循环。',status:'todo',evidence:'自评尚未使用 PyTorch。'},
-        {id:'computer-vision',title:'计算机视觉',desc:'图像、目标检测、分割、深度估计和视觉表征。',status:'later',evidence:'机器人感知方向的后续重点。'},
-        {id:'reinforcement-learning',title:'强化学习',desc:'状态、动作、奖励、策略、价值函数和环境交互。',status:'later',evidence:'后续用于 Robot Learning。'},
-        {id:'imitation-learning',title:'模仿学习与行为克隆',desc:'从人类或专家演示数据中学习机器人动作。',status:'later',evidence:'VLA 与机器人操作的重要基础。'}
+        {id:'neural-net',title:'神经网络与反向传播',desc:'从单层网络开始，理解前向计算、损失和梯度更新。',status:'todo'},
+        {id:'pytorch',title:'PyTorch：Tensor、Autograd、训练循环',desc:'能独立写出数据、模型、损失、优化器和训练循环。',status:'todo'},
+        {id:'computer-vision',title:'计算机视觉',desc:'图像、目标检测、分割、深度估计和视觉表征。',status:'todo'},
+        {id:'reinforcement-learning',title:'强化学习',desc:'状态、动作、奖励、策略、价值函数和环境交互。',status:'todo'},
+        {id:'imitation-learning',title:'模仿学习与行为克隆',desc:'从人类或专家演示数据中学习机器人动作。',status:'todo'}
       ]}
     ]},
-    {id:'robotics',num:'05',title:'机器人学基础',sub:'从数字智能走向物理行动的关键桥梁。',groups:[
+    {id:'robotics',num:'05',title:'机器人学基础',groups:[
       {title:'机器人本体与运动',nodes:[
-        {id:'robot-state',title:'关节、自由度 DOF 与机器人状态',desc:'理解关节位置、速度、力矩，以及机械臂的自由度。',status:'todo',evidence:'第一个仿真实践要读取的状态。'},
-        {id:'forward-kinematics',title:'正运动学',desc:'已知各关节角度，计算机械臂末端在哪里。',status:'todo',evidence:'机械臂运动的基础。'},
-        {id:'inverse-kinematics',title:'逆运动学',desc:'给定末端目标位置，求机械臂应该怎样转动。',status:'todo',evidence:'抓取任务的关键算法。'},
-        {id:'dynamics',title:'机器人动力学',desc:'理解质量、惯性、力、力矩与运动之间的关系。',status:'todo',evidence:'后续控制与物理交互需要。'}
+        {id:'robot-state',title:'关节、自由度 DOF 与机器人状态',desc:'理解关节位置、速度、力矩，以及机械臂的自由度。',status:'todo'},
+        {id:'forward-kinematics',title:'正运动学',desc:'已知各关节角度，计算机械臂末端在哪里。',status:'todo'},
+        {id:'inverse-kinematics',title:'逆运动学',desc:'给定末端目标位置，求机械臂应该怎样转动。',status:'todo'},
+        {id:'dynamics',title:'机器人动力学',desc:'理解质量、惯性、力、力矩与运动之间的关系。',status:'todo'}
       ]},
       {title:'感知、规划与控制',nodes:[
-        {id:'sensors',title:'相机、深度相机、LiDAR 与 IMU',desc:'理解传感器测量什么，以及误差从哪里来。',status:'todo',evidence:'尚未系统学习。'},
-        {id:'state-estimation',title:'定位与状态估计',desc:'融合传感器信息，估计机器人和物体当前状态。',status:'todo',evidence:'SLAM 和导航的前置知识。'},
-        {id:'astar',title:'路径规划：A* 与避障基础',desc:'在地图中寻找路径，考虑障碍和代价。',status:'exposed',evidence:'做过仓库机器人 A* / 避碰仿真，需补算法原理和局限。'},
-        {id:'motion-planning',title:'运动规划与碰撞检测',desc:'为机械臂生成连续、无碰撞、可执行的轨迹。',status:'todo',evidence:'与二维路径规划不同，涉及关节空间和动力学约束。'},
-        {id:'control',title:'反馈控制与 PID',desc:'根据目标与实际状态的误差，持续修正动作。',status:'todo',evidence:'机器人稳定执行动作的基础。'},
-        {id:'slam',title:'SLAM',desc:'机器人一边定位，一边构建周围环境地图。',status:'later',evidence:'移动机器人自主导航的重要方向。'}
+        {id:'sensors',title:'相机、深度相机、LiDAR 与 IMU',desc:'理解传感器测量什么，以及误差从哪里来。',status:'todo'},
+        {id:'state-estimation',title:'定位与状态估计',desc:'融合传感器信息，估计机器人和物体当前状态。',status:'todo'},
+        {id:'astar',title:'路径规划：A* 与避障基础',desc:'在地图中寻找路径，考虑障碍和代价。',status:'todo'},
+        {id:'motion-planning',title:'运动规划与碰撞检测',desc:'为机械臂生成连续、无碰撞、可执行的轨迹。',status:'todo'},
+        {id:'control',title:'反馈控制与 PID',desc:'根据目标与实际状态的误差，持续修正动作。',status:'todo'},
+        {id:'slam',title:'SLAM',desc:'机器人一边定位，一边构建周围环境地图。',status:'todo'}
       ]},
       {title:'机器人软件系统',nodes:[
-        {id:'ros2',title:'ROS 2：Node、Topic、Service、Action',desc:'理解机器人软件模块如何通信和组织。',status:'todo',evidence:'尚未开始正式学习。'},
-        {id:'tf2',title:'TF2 与坐标变换树',desc:'管理机器人、相机、底盘和末端执行器之间的坐标关系。',status:'todo',evidence:'ROS 2 机器人系统的重要工具。'},
-        {id:'mujoco',title:'MuJoCo 物理仿真',desc:'加载机器人模型、运行物理仿真、读取状态并施加控制。',status:'todo',evidence:'已选为第一个仿真平台，尚未确认安装完成。'}
+        {id:'ros2',title:'ROS 2：Node、Topic、Service、Action',desc:'理解机器人软件模块如何通信和组织。',status:'todo'},
+        {id:'tf2',title:'TF2 与坐标变换树',desc:'管理机器人、相机、底盘和末端执行器之间的坐标关系。',status:'todo'},
+        {id:'mujoco',title:'MuJoCo 物理仿真',desc:'加载机器人模型、运行物理仿真、读取状态并施加控制。',status:'todo'}
       ]}
     ]},
-    {id:'physical',num:'06',title:'Physical AI 与具身智能',sub:'长期研究方向：让机器人从数据和交互中学习，在真实环境中完成任务。',groups:[
+    {id:'physical',num:'06',title:'Physical AI 与具身智能',groups:[
       {title:'基础模型与决策',nodes:[
-        {id:'vlm',title:'VLM：视觉语言模型',desc:'把图像与语言联系起来，理解场景和任务指令。',status:'exposed',evidence:'知道方向，尚未做模型实践。'},
-        {id:'vla',title:'VLA：视觉语言动作模型',desc:'将视觉、语言和动作输出结合，让模型产生机器人行为。',status:'later',evidence:'长期核心方向。'},
-        {id:'world-models',title:'World Models',desc:'学习环境动态，预测动作可能造成的后果。',status:'later',evidence:'长期研究方向。'},
-        {id:'foundation-models',title:'Robot Foundation Models',desc:'理解通用机器人模型如何跨任务、物体和环境迁移。',status:'later',evidence:'需要先具备机器人和深度学习基础。'}
+        {id:'vlm',title:'VLM：视觉语言模型',desc:'把图像与语言联系起来，理解场景和任务指令。',status:'todo'},
+        {id:'vla',title:'VLA：视觉语言动作模型',desc:'将视觉、语言和动作输出结合，让模型产生机器人行为。',status:'todo'},
+        {id:'world-models',title:'World Models',desc:'学习环境动态，预测动作可能造成的后果。',status:'todo'},
+        {id:'foundation-models',title:'Robot Foundation Models',desc:'理解通用机器人模型如何跨任务、物体和环境迁移。',status:'todo'}
       ]},
       {title:'机器人学习与现实迁移',nodes:[
-        {id:'robot-rl',title:'Robot Reinforcement Learning',desc:'通过环境交互和奖励信号学习动作策略。',status:'later',evidence:'先学习机器学习和机器人控制。'},
-        {id:'sim2real',title:'Sim-to-Real',desc:'处理仿真与真实世界在物理、视觉和传感器上的差异。',status:'later',evidence:'后期真实机器人部署重点。'},
-        {id:'safety',title:'机器人安全与约束执行',desc:'限制速度、力、工作空间和危险动作，保证可验证的执行边界。',status:'later',evidence:'从仿真进入真实硬件前必须深入。'}
+        {id:'robot-rl',title:'Robot Reinforcement Learning',desc:'通过环境交互和奖励信号学习动作策略。',status:'todo'},
+        {id:'sim2real',title:'Sim-to-Real',desc:'处理仿真与真实世界在物理、视觉和传感器上的差异。',status:'todo'},
+        {id:'safety',title:'机器人安全与约束执行',desc:'限制速度、力、工作空间和危险动作，保证可验证的执行边界。',status:'todo'}
       ]}
     ]}
   ];
@@ -433,24 +433,6 @@ const course = {
     {id:'m6',title:'M6 · 接入 Robot Agent',desc:'把自然语言任务转换成受约束的机器人技能调用。'},
     {id:'m7',title:'M7 · 闭环自主执行',desc:'验证动作结果，失败时观察、调整并重新规划。'}
   ];
-var prerequisites=[
- ['python','numpy'],['python','cpp'],['vectors','matrices'],['vectors','3d-geometry'],['matrices','3d-geometry'],['3d-geometry','pose'],['matrices','pose'],['pose','robot-state'],
- ['robot-state','forward-kinematics'],['pose','forward-kinematics'],['forward-kinematics','inverse-kinematics'],['inverse-kinematics','motion-planning'],['dynamics','control'],['motion-planning','control'],
- ['sensors','state-estimation'],['pose','state-estimation'],['state-estimation','slam'],['cpp','ros2'],['ros2','tf2'],['robot-state','mujoco'],
- ['calculus','gradient-descent'],['chain-rule','neural-net'],['ml-basics','neural-net'],['gradient-descent','neural-net'],['neural-net','pytorch'],['numpy','pytorch'],['pytorch','computer-vision'],['computer-vision','vlm'],
- ['tool-calling','agent-loop'],['prompt-context','agent-loop'],['vlm','vla'],['imitation-learning','vla'],['reinforcement-learning','robot-rl'],['mujoco','robot-rl'],['motion-planning','safety'],['control','safety'],['robot-rl','sim2real'],['mujoco','sim2real'],
- ['embedding-bm25','rag'],['rag','reranker-ann'],['rag','rag-eval'],['agent-loop','agent-eval'],['agent-security','safety']
-];
-var phaseData=[
- {id:'p1',kicker:'PHASE 01 · START HERE',title:'空间与数学直觉',desc:'先让机器人“知道自己在哪里”。通过仿真里的真实问题学习数学，不做脱离场景的公式堆积。',nodes:['vectors','matrices','3d-geometry','pose','robot-state'],tasks:['向量、矩阵与点积','世界坐标系、机器人坐标系','位置与朝向：Pose','关节、自由度与状态'],duration:'第 1～3 周',deliver:'能解释机器人和目标物体的位置、朝向，并读懂仿真中的关节状态。'},
- {id:'p2',kicker:'PHASE 02 · SIMULATION',title:'仿真与机器人运动',desc:'先让机械臂在虚拟世界中出现、读取状态、执行一个可重复动作。',nodes:['python','numpy','mujoco','robot-state','forward-kinematics'],tasks:['安装 MuJoCo 并加载 Franka Panda','读取关节位置和速度','理解正运动学','控制一个关节完成简单运动'],duration:'第 1～6 周并行推进',deliver:'能够运行仿真、读取机器人状态，并让机械臂完成简单运动。'},
- {id:'p3',kicker:'PHASE 03 · KINEMATICS',title:'运动学、规划与控制',desc:'解决“如何从当前位置安全地到达目标位置”。',nodes:['inverse-kinematics','dynamics','motion-planning','control','astar'],tasks:['逆运动学与关节空间','碰撞检测和轨迹规划','反馈控制与 PID','比较路径规划与运动规划'],duration:'第 2～3 个月',deliver:'给定一个目标位姿，生成可执行且无碰撞的动作轨迹。'},
- {id:'p4',kicker:'PHASE 04 · ROBOT SYSTEM',title:'ROS 2 与系统集成',desc:'理解机器人软件模块如何交换状态、请求动作和管理坐标。',nodes:['cpp','ros2','tf2','sensors'],tasks:['Node / Topic / Service / Action','TF2 坐标变换树','相机、深度相机、IMU','把仿真控制封装成 Robot Skill'],duration:'第 2～4 个月',deliver:'能把感知、规划和控制组织成可通信的机器人软件节点。'},
- {id:'p5',kicker:'PHASE 05 · PERCEPTION',title:'视觉感知与状态估计',desc:'让机器人从图像和传感器中判断物体在哪里、自己处于什么状态。',nodes:['computer-vision','state-estimation','slam','probability','statistics'],tasks:['相机模型与标定','目标检测与分割','三维位置估计','传感器噪声与状态估计'],duration:'第 3～5 个月',deliver:'从相机观测中识别目标，并估计其在机器人坐标系中的位置。'},
- {id:'p6',kicker:'PHASE 06 · ROBOT AGENT',title:'语言驱动的机器人 Agent',desc:'将自然语言任务转换为受约束的机器人技能，再通过观测验证动作结果。',nodes:['vlm','vla','tool-calling','agent-loop','agent-runtime','agent-security'],tasks:['语言任务理解与任务分解','VLM 场景理解','Skill API 与动作参数校验','执行反馈、失败检测与重规划'],duration:'第 5～8 个月',deliver:'能用自然语言指挥机器人完成一项多步骤仿真任务。'},
- {id:'p7',kicker:'PHASE 07 · ROBOT LEARNING',title:'具身学习与现实迁移',desc:'进一步研究机器人如何从演示和环境交互中学习新技能。',nodes:['pytorch','reinforcement-learning','imitation-learning','robot-rl','world-models','sim2real','safety'],tasks:['PyTorch 与神经网络训练','行为克隆与模仿学习','强化学习基础','Sim-to-Real 与安全约束'],duration:'第 8 个月以后',deliver:'理解并尝试训练一个机器人策略，评估其在不同环境中的泛化表现。'}
-];
-
 const titlesEN='Python engineering|Backend systems|Agent runtime|Git and Linux|C++|Numerical computing with NumPy|Prompts, tokens and context|Transformers and attention|Training and inference|In-context learning and CoT|Tool calling and MCP|Agent loops and planning|RAG pipeline|Embeddings, BM25 and hybrid search|Reranking, ANN and RRF|RAG evaluation|Agent evals and observability|Agent security|Vectors and norms|Matrices and linear maps|3D geometry|Pose and rotation|Derivatives and gradients|Chain rule and backpropagation|Probability and Bayes’ rule|Random variables and distributions|Optimization|Supervised and unsupervised learning|Loss and generalization|Gradient descent|Neural networks|PyTorch training loop|Computer vision|Reinforcement learning|Imitation learning|Joints and degrees of freedom|Forward kinematics|Inverse kinematics|Robot dynamics|Cameras, LiDAR and IMUs|Localization and state estimation|A* and obstacle avoidance|Motion planning|Feedback control and PID|SLAM|ROS 2|TF2 and frames|MuJoCo simulation|Vision-language models|Vision-language-action models|World models|Robot foundation models|Robot reinforcement learning|Sim-to-real|Safety constraints'.split('|')
 const lessonsEN='Computer systems|Unix and C tools|Integers, bits and bytes|Bitwise operators|Integer limits|C strings|Buffers and boundaries|Pointers|Stack and heap|Generics and void*|Callbacks|Function pointers|x86-64 instructions|Addressing modes|Tracing C instructions|The ALU|Condition codes|Function calls|Privacy and trust|Review · C to machine code|Dynamic memory|Free blocks|Alignment and integrity|Measuring performance|Review · Performance|Caching and memory|The machine model|C development setup|Bit field decoder|Safe strings|Pointer addressing|Generic vector|Trust boundaries|Mini allocator'.split('|')
 let useEnglish=false;try{
@@ -519,15 +501,6 @@ const summariesEN=[
 ]
 if(useEnglish){
  branches.flatMap(b=>b.groups.flatMap(g=>g.nodes)).forEach((n,i)=>{n.desc=summariesEN[i];n.evidence=''})
- const phases=[
- ['Weeks 1–3','Relate the robot and its target using vectors, matrices and poses.','Explain a simulated end-effector pose in world coordinates.'],
- ['Simulation','Use Python to load a robot and control its joints.','Repeat a joint movement and read the resulting state.'],
- ['Motion','Connect inverse kinematics to planning and control.','Move toward a target while respecting obstacles.'],
- ['Integration','Connect ROS nodes, sensors and frame transforms.','Pass a target through a working ROS pipeline.'],
- ['Perception','Estimate object poses from sensor measurements.','Locate an object in robot coordinates.'],
- ['Agent','Translate instructions into constrained robot skills.','Use feedback to verify the requested outcome.'],
- ['Transfer','Learn from demonstrations and feedback.','Evaluate a policy beyond its training conditions.']]
- phaseData.forEach((p,i)=>{[p.duration,p.desc,p.deliver]=phases[i];p.tasks=[]})
  const details=['Install MuJoCo and open its viewer.','Load a Franka Panda and inspect its joints.','Read state in Python and move one joint.','Add a table, cup and tray. Verify collisions.','Use camera observations to estimate object position.','Complete a repeatable pick-and-place task.','Convert a command into constrained skill calls.','Observe the outcome and replan on failure.']
  milestones.forEach((m,i)=>m.desc=details[i])
 }

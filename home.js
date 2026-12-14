@@ -45,10 +45,18 @@ function blog(){
  const current=posts.find(p=>p.id===location.hash.slice(1))
  const index=posts.length?posts.slice(0,page==='home'?3:posts.length).map(p=>`<a class="row" href="blog.html#${p.id}">${p.title}<small>${p.date}</small></a>`).join(''):empty
 
- if(page==='blog')main.innerHTML='<div class="reading journal">'+(current?`<a href="blog.html">← ${tr('个人博客','Blog')}</a><h1>${current.title}</h1><small>${current.date}</small>${current.body.map(v=>'<p>'+v+'</p>').join('')}`:`<div class="banner art2"><div class="plate"></div><small>EMBER　/　BLOG</small><h1>${tr('个人博客','Blog')}</h1></div>${index}`)+'</div>'
+ if(page==='blog')main.innerHTML='<div class="reading journal">'+(current?`<a href="blog.html">← ${tr('个人博客','Blog')}</a><h1>${current.title}</h1><small>${current.date}</small>${current.article||current.body.map(v=>'<p>'+v+'</p>').join('')}`:`<div class="banner art2"><div class="plate"></div><small>EMBER　/　BLOG</small><h1>${tr('个人博客','Blog')}</h1></div>${index}`)+'</div>'
+ if(page==='blog'){
+ document.title=(current?.title||tr('个人博客','Blog'))+' · Ember'
+ if($('#copyTutor'))$('#copyTutor').onclick=async e=>{
+ const btn=e.currentTarget,el=$('#tutor')
+ try{await navigator.clipboard.writeText(el.textContent);btn.textContent='已复制 ✓'}
+ catch{const range=document.createRange();range.selectNodeContents(el);getSelection().removeAllRanges();getSelection().addRange(range);btn.textContent='已选中，请复制'}
+ }
+ }
 }
 blog()
-if(page==='blog')onhashchange=blog
+if(page==='blog')onhashchange=()=>{blog();scrollTo({top:0,behavior:'instant'})}
 const labels=['Software Engineering','LLMs & Agents','Mathematics','Machine Learning','Robotics','Physical AI','AI Infra','Agent Engineering']
 const english={'首页':'Home','个人主页':'Home','个人博客':'Blog','关于':'About','关于我':'About me','知识图谱':'Knowledge atlas','学习手记':'Study notes','探索知识图谱　↗':'Explore the atlas　↗','我的博客　→':'Blog　→','从机器人到电商，记录我的 Agent 开发实践与学习笔记。':'Notes on building AI agents, from robotics to e-commerce.','我是 Ember，一名 AI Agent 开发工程师，做过机器人和电商行业的项目。':'I’m Ember, an AI agent engineer who has worked on robotics and e-commerce projects.','进入专栏 ↗':'All posts ↗','查看全部 ↗':'Explore ↗','阅读学习手记 →':'Study notes →','关闭':'Close','图谱':'Atlas','实验':'Lab','博客':'Blog'}
 branches.forEach((b,i)=>english[b.title]=labels[i])

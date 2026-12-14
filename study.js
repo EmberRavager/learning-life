@@ -11,6 +11,7 @@ function bindChecks(id){
  document.querySelectorAll('[data-check]').forEach(input=>input.onchange=()=>{
  const data=read(graphKey)
  data.practice??={};data.practice[id]??={};data.practice[id][input.dataset.check]=input.checked
+ if(!completedChecks(id,data)&&data.verified)delete data.verified[id]
  write(graphKey,data)
  const count=completedChecks(id,data)
  $('[data-score]').textContent=count+' / '+checks[id].length
@@ -46,9 +47,11 @@ function topicPage(n,focus){
  const next=related.filter(p=>p[0]===n.id).map(p=>node(p[1])),prev=related.filter(p=>p[1]===n.id).map(p=>node(p[0]))
  const others=nodes.filter(x=>x.domain===n.domain),index=others.findIndex(x=>x.id===n.id)
  const resource={cpp:['CS107 · Pointers','#l08'],backend:['CS107 · Caching','#l26'],python:['CS107 · Unix','#l02'],'rag-eval':['RAG Lab','rag.html'],'kv-cache':['KV Cache Lab','physical-ai.html#kv-cache'],hbm:['CS107 · Caching','#l26'],precision:['CS107 · Bits','#l03'],'agent-security':['CS107 · Trust','#l19']}[n.id]
+ const relatedNext=next.length?next:others.filter(x=>x.id!==n.id&&available(x.id)).slice(0,2)
  const chips=list=>list.map(x=>`<a class="jump" href="#note:${x.id}">${x.title} ↗</a>`).join('')
  main.innerHTML=`<article class="reading notebook"><div class="split"><a href="#field:${b.id}">← ${branchTitle(b)}</a><a href="physical-ai.html#${n.id}">${tr('在图谱中查看','View in atlas')} ↗</a></div>
  <small>${n.title}　/　${index+1} · ${others.length}</small><h1>${note.question}</h1>
+ ${routeLink(n.id)}
  ${prev.length?'<div class="prior">'+tr('先理解','Prerequisites')+'　'+chips(prev)+'</div>':''}
  <p class="idea">${note.idea}</p><blockquote>${note.example}</blockquote>
  ${resource?`<a class="plain" href="${resource[1]}">${resource[0]} ↗</a>`:''}
@@ -56,7 +59,7 @@ function topicPage(n,focus){
  ${practiceView(n.id,focus)}
  <h2>${tr('我的理解','My notes')}</h2><textarea aria-label="Notes" rows="4" placeholder="${tr('用自己的话说一遍，或者记下还没弄懂的地方。','Explain it in your own words.')}"></textarea>
  <div class="split"><small>${tr('笔记与练习保存在当前浏览器','Notes and checks saved locally')}</small><button class="pill" id="master"></button></div>
- <div class="outgoing"><h3>${tr('接着读','Read next')}</h3>${chips(next.length?next:[others[(index+1)%others.length]])}</div></article>`
+ <div class="outgoing"><h3>${tr('关联主题','Related topics')}</h3>${chips(relatedNext)} <a class="plain" href="physical-ai.html#roadmap">${tr('学习路线','Roadmap')} ↗</a></div></article>`
  $('textarea').value=data.personal?.[n.id]||''
  $('textarea').oninput=e=>{const s=read(graphKey);s.personal??={};s.personal[n.id]=e.target.value;write(graphKey,s)}
  const refresh=()=>$('#master').textContent=learned(n)?tr('✓ 已掌握 · 撤销','✓ Done · Undo'):tr('点亮主题','Mark mastered')
@@ -64,6 +67,7 @@ function topicPage(n,focus){
  const s=read(graphKey);s.statuses??={};s.prior??={}
  if(learned(n))s.statuses[n.id]=s.prior[n.id]||n.status
  else{s.prior[n.id]=s.statuses[n.id]||n.status;s.statuses[n.id]='mastered'}
+ if(s.verified)delete s.verified[n.id]
  write(graphKey,s);refresh()
  }
  bindChecks(n.id);refresh()
