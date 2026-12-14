@@ -17,7 +17,7 @@ function links(ids){
 let scene,origin=''
 function draw(){
  const picked=node(location.hash.slice(1))
- if(scene&&picked){
+ if((scene||origin==='#overview')&&picked){
  main.querySelectorAll('dialog').forEach(el=>el.remove())
  inspect(picked)
  return
@@ -26,38 +26,36 @@ function draw(){
  scene=null
  const id=location.hash.slice(1),n=node(id)
  const b=branches.find(b=>b.id===(n?.domain||id.replace('branch:','')))||branches[1]
- const view=origin==='#roadmap'&&n?'roadmap':(!id||id.startsWith('planet'))?'planet':['roadmap','project'].includes(id)?id:'atlas'
+ const view=(!id||id==='overview'||(origin==='#overview'&&n))?'overview':origin==='#roadmap'&&n?'roadmap':id.startsWith('planet')?'planet':['roadmap','project'].includes(id)?id:'atlas'
  const count=nodes.filter(learned).length
  const data=read(graphKey)
  main.innerHTML=`<section class="wrap atlas ${view}">
  <div class="split"><div><small>EMBER　/　ATLAS</small><h1>${tr('知识图谱','Knowledge atlas')}</h1></div>
- <div class="tabs">${[['planet',tr('星球','Planet')],['atlas',tr('知识树','Tree')],['roadmap',tr('学习路线','Roadmap')],['project',tr('项目实践','Project')]].map(([key,name])=>`<a href="#${key}" class="${view===key?'active':''}">${name}</a>`).join('')}</div></div>
- ${view==='planet'?planetPage(id):view==='atlas'?`<div class="domains">${branches.map((item,i)=>{
- const arr=nodes.filter(n=>n.domain===item.id)
- return `<a class="${item===b?'chosen':''}" href="#branch:${item.id}"><small>0${i+1}　/　${arr.filter(learned).length}/${arr.length}</small>${en?labels[branches.indexOf(item)]:item.title}</a>`
- }).join('')}</div>
- <div class="split meta"><span>${tr('已点亮','Mastered')}　<b>${count} / ${nodes.length}</b>　·　${tr('保存在本机','Saved locally')}</span>
- <select aria-label="${tr('筛选状态','Filter')}" id="filter">${Object.entries({all:tr('全部状态','All states'),...states}).map(([key,v])=>`<option value="${key}" ${filter===key?'selected':''}>${v}</option>`).join('')}</select></div>
- <div class="tree"><div class="root"><div>${star}<h2>${en?labels[branches.indexOf(b)]:b.title}</h2><p>${tr('点击圆点，点亮知识。<br>点击名称，查看关联。','Tap a dot to mark mastery.<br>Open a topic for links.')}</p></div></div>
+ <div class="tabs">${[['overview',tr('总图','Overview')],['planet',tr('星球','Planet')],['atlas',tr('知识树','Tree')],['roadmap',tr('学习路线','Roadmap')],['project',tr('项目实践','Project')]].map(([key,name])=>`<a href="#${key}" class="${view===key?'active':''}">${name}</a>`).join('')}</div></div>
+ ${view==='overview'?overview():view==='planet'?strip(planetSector(id),'planet')+planetPage(id):view==='atlas'?`${strip(b,'branch')}
+ <div class="split meta"><span>${tr('已掌握','Mastered')}　<b>${count} / ${nodes.length}</b></span>
+ <div class="filters">${Object.entries({all:tr('全部','All'),...states}).map(([k,v])=>`<button data-filter="${k}" aria-pressed="${filter===k}">${v}</button>`).join('')}</div></div>
+ <div class="tree"><div class="root"><div>${star}<h2>${en?labels[branches.indexOf(b)]:b.title}</h2><p>${tr('点击方块，点亮主题。<br>点击名称，查看关联。','Tap a square to mark mastery.<br>Open a topic for links.')}</p></div></div>
  <div class="groups">${b.groups.map(g=>{
  const arr=g.nodes.filter(v=>filter==='all'||status(v)===filter)
  if(!arr.length)return ''
- return `<div class="limb"><h3>${en?g.en:g.title}</h3><div class="leaves">${arr.map(v=>`<div class="leaf ${learned(v)?'lit':''}"><button data-id="${v.id}" aria-pressed="${learned(v)}" aria-label="${tr('切换掌握状态','Toggle mastery')} ${v.title}">${learned(v)?'✓':''}</button><a href="#${v.id}">${v.title} <span>↗</span></a></div>`).join('')}</div></div>`
+ return `<div class="limb"><h3>${en?g.en:g.title}</h3><div class="leaves">${arr.map(v=>`<div class="leaf ${learned(v)?'lit':''}"><button data-id="${v.id}" aria-pressed="${learned(v)}" aria-label="${tr('切换掌握状态','Toggle mastery')} ${v.title}">${learned(v)?'✓':''}</button><a href="#${v.id}">${v.title} <small data-sub="${v.id}">${completedChecks(v.id)}/${checks[v.id].length}</small> <span>↗</span></a></div>`).join('')}</div></div>`
  }).join('')||tr('这个领域暂无匹配条目。','No matches in this field.')}</div></div>`:
  view==='roadmap'?routeView():projectView(data)}
- <div class="split"><a class="plain" href="cs107.html">${tr('计算机系统手记','Computer systems')} ↗</a><button id="backup">${tr('导出学习记录','Export progress')} ↓</button></div></section>`
+ <div class="split"><a class="plain" href="cs107.html#course-map">${tr('计算机系统手记','Computer systems')} ↗</a><button id="backup">${tr('导出学习记录','Export progress')} ↓</button></div></section>`
+ if(view==='overview')wireOverview()
  if(view==='planet')wirePlanet(id)
  if(view==='roadmap')bindRoute()
  if(view==='project')updateProject()
  $('#backup').onclick=()=>backup(graphKey)
- if($('#filter'))$('#filter').onchange=e=>{filter=e.target.value;draw()}
+ document.querySelectorAll('[data-filter]').forEach(btn=>btn.onclick=()=>{filter=btn.dataset.filter;draw()})
  document.querySelectorAll('[data-m]').forEach(el=>el.onchange=()=>{const s=read(graphKey);s.milestones??={};s.milestones[el.dataset.m]=el.checked;write(graphKey,s);updateProject()})
  document.querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>{
  const item=node(el.dataset.id);toggle(item);draw()
  const btn=document.querySelector('[data-id="'+item.id+'"]')
  btn?.focus({preventScroll:true});btn?.parentNode.classList.add('pulse')
  })
- if(!n)origin=view==='planet'?'#'+(id||'planet'):view==='roadmap'?'#roadmap':'';
+ if(!n)origin=view==='overview'?'#overview':view==='planet'?'#'+(id||'planet'):view==='roadmap'?'#roadmap':'';
  if(n)inspect(n)
 }
 function inspect(n){
@@ -66,8 +64,11 @@ function inspect(n){
  const prev=prerequisites.filter(p=>p[1]===n.id).map(p=>p[0]),next=prerequisites.filter(p=>p[0]===n.id).map(p=>p[1])
  const more=next.map(node).find(x=>x&&!learned(x))||inventory(branches.find(x=>x.id===n.domain)).find(x=>x.id!==n.id&&!learned(x))
  box.innerHTML=`<div class="split"><small>ATLAS　/　${n.domain.toUpperCase()}</small><a href="${mapUrl(n)}" aria-label="Close">✕</a></div>
- <h2>${n.title}</h2><p>${n.desc}</p><p>${n.evidence||''}</p>
- <div class="split"><select id="status" aria-label="Status">${Object.entries(states).map(([key,v])=>`<option value="${key}" ${status(n)===key?'selected':''}>${v}</option>`).join('')}</select>
+ <h2>${n.title}</h2><p>${en?n.desc:shortNotes[n.id].idea}</p>
+ <a class="noteCTA" href="cs107.html#note:${n.id}"><small>${tr('阅读手记','READ NOTE')}</small><b>${en?n.title:shortNotes[n.id].question}　↗</b></a>
+ ${practiceView(n.id)}
+
+ <div class="filters">${Object.entries(states).filter(([k])=>k!=='mastered').map(([key,v])=>`<button data-status="${key}" aria-pressed="${status(n)===key}">${v}</button>`).join('')}</div><div class="split">
  <button class="pill" id="toggle">${learned(n)?tr('✓ 已掌握 · 撤销','✓ Mastered · Undo'):tr('点亮这个知识点','Mark as mastered')}</button></div>
  ${learned(n)&&more?`<a class="mission" href="#${more.id}"><small>${tr('继续探索','KEEP EXPLORING')}</small><strong>${more.title} →</strong></a>`:''}
  ${prev.length?'<h3>'+tr('先修知识','Prerequisites')+'</h3>'+links(prev):''}
@@ -76,7 +77,8 @@ function inspect(n){
  ${n.id==='rag-eval'?'<a href="rag.html" class="plain">RAG Lab ↗</a>':''}`
  box.oncancel=()=>location.hash=mapUrl(n)
  box.onclick=e=>{if(e.target===box){const rect=box.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)location.hash=mapUrl(n)}}
- $('#status').onchange=e=>{setStatus(n,e.target.value);draw()}
+ bindChecks(n.id)
+ box.querySelectorAll('[data-status]').forEach(btn=>btn.onclick=()=>{setStatus(n,btn.dataset.status);draw()})
  $('#toggle').onclick=()=>{
  const gain=!learned(n);toggle(n);draw()
  if(gain)celebrate(n)
@@ -101,7 +103,7 @@ function planetPage(id){
  <div class="universe"><div class="world">${space()}</div><small>${tr('拖动旋转　·　点击星标查看知识','Drag to rotate　·　Select a star')}</small></div>
  <div class="quest"><div class="rank"><b>LV. ${level()}</b><small>${total*100} XP　·　${total}/${nodes.length}</small></div>
  <progress value="${total}" max="${nodes.length}"></progress>
- <select id="region" aria-label="Sector">${branches.map(item=>`<option value="${item.id}" ${item===b?'selected':''}>${sectorName(item)}　${inventory(item).filter(learned).length}/${inventory(item).length}</option>`).join('')}</select>
+ <div class="rank"><h3>${sectorName(b)}</h3><small>${done}/${arr.length}</small></div>
  ${next?`<a class="mission" href="#${next.id}"><small>${tr('建议下一站','NEXT TOPIC')}　·　+100 XP</small><strong>${next.title}　↗</strong></a>`:'<h3>✦ '+tr('领域已点亮','Sector complete')+'</h3>'}
  ${b===infra?`<button id="trial">✦　${tr("AI Infra 挑战","AI Infra challenge")}<small>${trials.filter(t=>read("infraTrials")[t[0]]).length} / 4</small></button>`:""}
  <div class="roster">${arr.map(v=>`<a href="#${v.id}" data-pin="${v.id}" class="${learned(v)?'lit':''}">${learned(v)?'✦':'◇'}　${v.title}</a>`).join('')}</div>
@@ -116,7 +118,7 @@ function wirePlanet(id){
  if(p.id===p.b.id){if(p.id===b.id)scene.center(p.id);else location.hash='planet:'+p.id}
  else {origin='#planet:'+p.b.id;location.hash=p.id}
  })
- $('#region').onchange=e=>location.hash='planet:'+e.target.value
+
  document.querySelectorAll('[data-pin]').forEach(a=>a.onfocus=a.onmouseenter=()=>scene?.center(a.dataset.pin))
 }
 function celebrate(n){

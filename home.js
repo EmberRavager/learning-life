@@ -15,6 +15,7 @@ $('footer').innerHTML='<span>© 2026 Ember</span><a href="./">个人主页</a><a
 const search=$('#finder')
 search.innerHTML='<form method="dialog"><input type="search" placeholder="搜索知识点、课程、博客…" aria-label="搜索"><button>关闭</button></form><div class="results"></div>'
 const entries=[...branches.map(b=>['图谱',b.title,'physical-ai.html#branch:'+b.id]),...posts.map(p=>["博客",p.title,"blog.html#"+p.id]),['实验','RAG 检索评估','rag.html'],...nodes.map(n=>['图谱',n.title,'physical-ai.html#'+n.id]),...[...course.lessons,...course.labs].map(n=>['CS107',n.title,'cs107.html#'+n.id])]
+for(const n of nodes)checks[n.id].forEach((text,i)=>entries.push([useEnglish?'Practice':'练习',text,'cs107.html#note:'+n.id+':'+i]))
 const field=$('#finder input')
 field.oninput=()=>{$('.results').innerHTML=entries.filter(e=>e.join(' ').toLowerCase().includes(field.value.trim().toLowerCase())).map(([cat,title,url])=>`<a href="${url}"><small>${cat}</small> ${title}</a>`).join('')||'没有找到相关内容'}
 $('#open').onclick=()=>{field.value='';field.oninput();search.showModal();field.focus()}
@@ -48,7 +49,7 @@ function blog(){
 }
 blog()
 if(page==='blog')onhashchange=blog
-const labels=['Software Engineering','LLMs & Agents','Mathematics','Machine Learning','Robotics','Physical AI','AI Infra']
+const labels=['Software Engineering','LLMs & Agents','Mathematics','Machine Learning','Robotics','Physical AI','AI Infra','Agent Engineering']
 const english={'首页':'Home','个人主页':'Home','个人博客':'Blog','关于':'About','关于我':'About me','知识图谱':'Knowledge atlas','学习手记':'Study notes','探索知识图谱　↗':'Explore the atlas　↗','我的博客　→':'Blog　→','从机器人到电商，记录我的 Agent 开发实践与学习笔记。':'Notes on building AI agents, from robotics to e-commerce.','我是 Ember，一名 AI Agent 开发工程师，做过机器人和电商行业的项目。':'I’m Ember, an AI agent engineer who has worked on robotics and e-commerce projects.','进入专栏 ↗':'All posts ↗','查看全部 ↗':'Explore ↗','阅读学习手记 →':'Study notes →','关闭':'Close','图谱':'Atlas','实验':'Lab','博客':'Blog'}
 branches.forEach((b,i)=>english[b.title]=labels[i])
 function translate(root=document.body){

@@ -48,3 +48,12 @@ const posts = [
 4. 打开 CS107，验证选择题的重试与解析、笔记保存以及恢复上次阅读位置。
 
 GitHub Pages 发布任务如果在同一个 run 中重复上传了同名产物，可通过 GitHub Actions 的 Run workflow 发起一次新的工作流运行。
+
+## 总图和学习手记
+
+overview.js 展示 8 个领域的主题与先修关系。skills.js 提供 Agent 工程领域及双语练习。notes.js 按主题 ID 保存中文讲解、自测和 Agent 工程练习提示。study.js 负责阅读、分项练习和个人笔记。已有练习按位置存储，新增练习请追加到对应行末。
+
+- 总图入口为 physical-ai.html，星球入口为 physical-ai.html#planet。
+- cs107.html#note:async 打开异步与并发，末尾添加 :0 可定位第一项练习。
+- cs107.html#course-map 保留原计算机系统课程。
+- 练习勾选和主题掌握分别记录，笔记保存在当前浏览器。

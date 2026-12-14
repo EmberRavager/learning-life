@@ -1,5 +1,5 @@
 // Orthographic globe with procedural 3D terrain, a tilted debris belt and depth-tested landmarks.
-const planets=[infra,...branches.slice(0,-1)]
+const planets=[infra,...branches.filter(b=>b!==infra)]
 const sectorName=b=>en?labels[branches.indexOf(b)]:b.title
 const inventory=b=>nodes.filter(n=>n.domain===b.id)
 const level=()=>Math.floor(nodes.filter(learned).length/5)+1
@@ -80,7 +80,7 @@ function mountWorld(host,active,choose){
  let W,H,R,D,X,Y
  const pins=[]
  planets.forEach((b,i)=>{
- const group=inventory(b),lon=[0,-1.09,.93,2.1,-2.26,3.12,-.48][i],lat=[-.11,-.38,.32,-.35,.42,-.18,.83][i]
+ const group=inventory(b),lon=[0,-1.09,.93,2.1,-2.26,3.12,-.48,1.13][i],lat=[-.11,-.38,.32,-.35,.42,-.18,.83,-.79][i]
  const pin=(id,a,v)=>({id,b,lon:a,lat:v})
  pins.push(pin(b.id,lon,lat))
  if(!home)group.forEach((n,j)=>{

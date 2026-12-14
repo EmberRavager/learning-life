@@ -3,11 +3,14 @@ const moduleTitles=['From source to machine','Data representation','Strings and 
 function study(){
  window.onscroll=null
  const s={completed:[],notes:{},labDone:[],...read(bookKey)},id=location.hash.slice(1)
+ const [kind,topic,focus]=id.split(':')
+ if(kind==='note'&&node(topic)){topicPage(node(topic),Number(focus));return}
+ if(!id||['all','field','home'].includes(kind)){lessonShelf(id);return}
  const all=course.lessons.concat(course.labs),item=all.find(n=>n.id===id)
  const list=n=>n.lecture?s.completed:s.labDone
  const row=n=>`<a class="row" href="#${n.id}"><small>${n.lecture||'LAB '+n.number}</small><span>${escapeText(n.title)}</span><b>${list(n).includes(n.id)?'✓':'↗'}</b></a>`
  if(!item){
- main.innerHTML=`<section class="reading catalog"><div class="banner art1"><div class="plate"></div><small>CS107　/　${tr('学习手记','STUDY NOTES')}</small>
+ main.innerHTML=`<section class="reading catalog"><a class="plain" href="#all">← ${tr("全部手记","All notes")}</a><div class="banner art1"><div class="plate"></div><small>CS107　/　${tr('学习手记','STUDY NOTES')}</small>
  <h1>${tr('计算机系统基础','Computer systems')}</h1>
  <p>${tr('跟着程序的执行过程，理解数据、内存和机器指令。','An independent Chinese-language study guide with 27 lessons and 7 labs.')}</p>
  <div class="split"><span>${tr('课程','Lessons')}　${s.completed.length}/27　　${tr('实验','Labs')}　${s.labDone.length}/7</span><button id="save">${tr('导出记录','Export')} ↓</button></div>
@@ -75,3 +78,4 @@ function study(){
 }
 onhashchange=()=>{study();scrollTo({top:0,behavior:'instant'})}
 study()
+addEventListener('pageshow',e=>{if(e.persisted)study()})
