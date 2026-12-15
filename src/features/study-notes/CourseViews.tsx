@@ -3,7 +3,6 @@ import { useState } from "react";
 import { course, classes } from "../../data";
 import { useProgressStore } from "../../shared/state/progress";
 import { usePreferencesStore } from "../../shared/state/preferences";
-import { usePreferencesStore } from "../../shared/state/preferences";
 import { lessonTitle } from "../../data";
 import type { CourseLab, CourseLesson } from "../../types";
 
