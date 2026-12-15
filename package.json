@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "data:validate": "node scripts/validate-data.mjs",
-    "data:migrate": "node scripts/migrate-legacy-data.mjs"
+    "data:migrate": "node scripts/migrate-legacy-data.mjs",
+    "data:verify": "npm run data:migrate && git diff --exit-code -- src/data"
   },
   "dependencies": {
     "react": "19.0.0",
