@@ -32,6 +32,6 @@ describe("legacy-compatible progress persistence", () => {
     const persisted = JSON.parse(localStorage.getItem(COURSE_STORAGE_KEY) || "{}");
     expect(persisted.notes.l01).toBe("系统视角");
     expect(persisted.completed).toContain("l01");
-    expect(st.state).toBeUndefined();
+    expect(persisted.state).toBeUndefined();
   });
 });
