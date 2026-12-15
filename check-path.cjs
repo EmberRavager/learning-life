@@ -2,6 +2,20 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 for(const lang of ['zh','en']){
 const source=['search','infra','skills','path','notes','courses'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')
 vm.runInNewContext(source+`
+const expectedModules=[
+ '计算机系统与操作系统',
+ '网络、数据库与分布式系统',
+ '生产工程与云原生',
+ 'LLM 与模型工程',
+ 'Agent Runtime 与 Harness',
+ 'Agent Evaluation 与安全',
+ 'AI Infra 与推理系统',
+ 'Robot Agent 与具身智能'
+]
+assert.deepEqual(branches.map(b=>b.title),expectedModules)
+assert.deepEqual(chapters.map(c=>c[0]),expectedModules)
+assert.equal(branches.length,8)
+assert.equal(chapters.length,8)
 const ids=branches.flatMap(b=>b.groups.flatMap(g=>g.nodes.map(n=>n.id)))
 assert.equal(new Set(ids).size,ids.length)
 assert.equal(ids.length,planIds.length)
