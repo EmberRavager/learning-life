@@ -54,15 +54,17 @@ function openBook(n){
  if(row.top<bounds.top+55||row.bottom>bounds.bottom)rail.scrollTop+=row.top-bounds.top-rail.clientHeight*.36
 }
 function directory(n){
- const query=$('#lookup').value.trim().toLowerCase().replace(/^cs\s+(?=\d)/,'cs')
+ const query=$('#lookup').value.trim().toLowerCase().replace(/^cs\\s+(?=\\d)/,'cs')
  $('.courseLink').hidden=!!query&&!'cs107 计算机系统基础 computer systems'.includes(query)
  const data=read(graphKey)
  $('#topics').innerHTML=branches.map((b,i)=>{
- const group=nodes.filter(x=>x.domain===b.id)
- const items=group.filter(x=>!query||[branchTitle(b),x.title,guide[x.id].code,...classes[guide[x.id].code].slice(0,2),...(x.terms||[]),...Object.values(shortNotes[x.id]),...checks[x.id]].join(' ').toLowerCase().includes(query))
- if(!items.length)return ''
- return `<details data-dir="${b.id}" ${query||b.id===n.domain?'open':''}><summary><small>0${i+1}</small>${branchTitle(b)}</summary>
- ${items.map(x=>`<a href="#note:${x.id}" class="noteRow" ${x.id===n.id?'aria-current="page"':''}><span>${x.title}<i>${guide[x.id].code}</i></span><small data-sub="${x.id}">${data.statuses?.[x.id]==='mastered'?'✓':completedChecks(x.id,data)+'/'+checks[x.id].length}</small></a>`).join('')}</details>`
+  const groupHtml=b.groups.map(g=>{
+   const items=g.nodes.filter(x=>!query||[branchTitle(b),g.title,g.en||'',x.title,guide[x.id].code,...classes[guide[x.id].code].slice(0,2),...(x.terms||[]),...Object.values(shortNotes[x.id]),...checks[x.id]].join(' ').toLowerCase().includes(query))
+   if(!items.length)return ''
+   return `<section class="noteGroup"><h4>${useEnglish?(g.en||g.title):g.title}</h4>${items.map(x=>`<a href="#note:${x.id}" class="noteRow" ${x.id===n.id?'aria-current="page"':''}><span>${x.title}<i>${guide[x.id].code}</i></span><small data-sub="${x.id}">${data.statuses?.[x.id]==='mastered'?'✓':completedChecks(x.id,data)+'/'+checks[x.id].length}</small></a>`).join('')}</section>`
+  }).join('')
+  if(!groupHtml)return ''
+  return `<details data-dir="${b.id}" ${query||b.id===n.domain?'open':''}><summary><small>0${i+1}</small>${branchTitle(b)}</summary>${groupHtml}</details>`
  }).join('')||(!$('.courseLink').hidden?'':`<p>${tr('没有匹配的知识点','No matching topics')}</p>`)
 }
 function topicPage(n,focus){

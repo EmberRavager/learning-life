@@ -97,7 +97,7 @@ os-process-thread python
 os-cpu-context os-process-thread
 os-concurrency-sync os-process-thread
 os-virtual-memory-syscall os-process-thread
-os-io-async os-process-thread os-syscalls async
+os-io-async os-process-thread os-virtual-memory-syscall async
 os-cache-lifecycle backend os-process-thread
 os-python-memory python os-process-thread
 os-linux-diagnostics git-linux os-process-thread os-python-memory`.split('\n').map(row=>{const [id,...deps]=row.split(' ');return [id,deps]}))
