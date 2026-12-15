@@ -1,0 +1,949 @@
+{
+  "parents": {
+    "git-linux": [],
+    "python": [],
+    "vectors": [],
+    "probability": [],
+    "calculus": [],
+    "matrices": [
+      "vectors"
+    ],
+    "statistics": [
+      "probability"
+    ],
+    "chain-rule": [
+      "calculus"
+    ],
+    "optimization": [
+      "vectors",
+      "calculus"
+    ],
+    "numpy": [
+      "python",
+      "matrices"
+    ],
+    "cpp": [
+      "git-linux"
+    ],
+    "architecture": [
+      "python"
+    ],
+    "backend": [
+      "python",
+      "git-linux"
+    ],
+    "async": [
+      "python"
+    ],
+    "protocols": [
+      "backend"
+    ],
+    "persistence": [
+      "backend"
+    ],
+    "telemetry": [
+      "protocols"
+    ],
+    "prompt-context": [],
+    "icl-cot": [
+      "prompt-context"
+    ],
+    "tool-calling": [
+      "protocols",
+      "prompt-context"
+    ],
+    "agent-loop": [
+      "tool-calling"
+    ],
+    "agent-runtime": [
+      "architecture",
+      "async",
+      "persistence",
+      "agent-loop"
+    ],
+    "agent-security": [
+      "tool-calling"
+    ],
+    "isolation": [
+      "agent-security",
+      "git-linux"
+    ],
+    "agent-eval": [
+      "agent-loop",
+      "telemetry"
+    ],
+    "testing": [
+      "agent-eval"
+    ],
+    "delivery": [
+      "telemetry",
+      "isolation",
+      "testing"
+    ],
+    "embedding-bm25": [
+      "vectors"
+    ],
+    "rag": [
+      "embedding-bm25",
+      "prompt-context"
+    ],
+    "reranker-ann": [
+      "rag"
+    ],
+    "rag-eval": [
+      "rag",
+      "statistics"
+    ],
+    "ml-basics": [],
+    "loss-generalization": [
+      "ml-basics",
+      "statistics"
+    ],
+    "linear": [
+      "numpy",
+      "loss-generalization"
+    ],
+    "gradient-descent": [
+      "linear",
+      "optimization"
+    ],
+    "logistic": [
+      "gradient-descent",
+      "probability"
+    ],
+    "neural-net": [
+      "logistic",
+      "chain-rule"
+    ],
+    "pytorch": [
+      "neural-net"
+    ],
+    "cnn": [
+      "pytorch"
+    ],
+    "computer-vision": [
+      "cnn"
+    ],
+    "reinforcement-learning": [
+      "probability",
+      "ml-basics"
+    ],
+    "imitation-learning": [
+      "pytorch"
+    ],
+    "transformer": [
+      "neural-net",
+      "prompt-context"
+    ],
+    "training-stages": [
+      "transformer"
+    ],
+    "foundation-models": [
+      "training-stages"
+    ],
+    "vlm": [
+      "computer-vision",
+      "transformer"
+    ],
+    "vla": [
+      "vlm",
+      "imitation-learning",
+      "robot-state"
+    ],
+    "world-models": [
+      "reinforcement-learning",
+      "neural-net"
+    ],
+    "gpu": [
+      "matrices",
+      "python"
+    ],
+    "hbm": [
+      "gpu"
+    ],
+    "roofline": [
+      "hbm"
+    ],
+    "precision": [
+      "gpu"
+    ],
+    "collectives": [
+      "gpu",
+      "neural-net"
+    ],
+    "ddp": [
+      "collectives",
+      "pytorch"
+    ],
+    "fsdp": [
+      "ddp",
+      "hbm"
+    ],
+    "parallel": [
+      "collectives",
+      "transformer"
+    ],
+    "prefill": [
+      "transformer"
+    ],
+    "kv-cache": [
+      "prefill",
+      "hbm",
+      "precision"
+    ],
+    "paged": [
+      "kv-cache"
+    ],
+    "batch": [
+      "prefill",
+      "async"
+    ],
+    "prefix": [
+      "paged"
+    ],
+    "gateway": [
+      "protocols",
+      "async"
+    ],
+    "k8s": [
+      "gpu",
+      "backend"
+    ],
+    "scale": [
+      "k8s",
+      "batch"
+    ],
+    "latency": [
+      "prefill",
+      "gateway",
+      "telemetry",
+      "statistics"
+    ],
+    "cost": [
+      "latency",
+      "scale",
+      "roofline"
+    ],
+    "3d-geometry": [
+      "matrices"
+    ],
+    "pose": [
+      "3d-geometry"
+    ],
+    "robot-state": [
+      "pose"
+    ],
+    "forward-kinematics": [
+      "robot-state"
+    ],
+    "inverse-kinematics": [
+      "forward-kinematics",
+      "optimization"
+    ],
+    "astar": [
+      "python"
+    ],
+    "motion-planning": [
+      "inverse-kinematics",
+      "astar"
+    ],
+    "dynamics": [
+      "robot-state",
+      "calculus"
+    ],
+    "control": [
+      "dynamics"
+    ],
+    "sensors": [],
+    "state-estimation": [
+      "sensors",
+      "pose",
+      "statistics"
+    ],
+    "slam": [
+      "state-estimation"
+    ],
+    "ros2": [
+      "cpp"
+    ],
+    "tf2": [
+      "ros2",
+      "pose"
+    ],
+    "mujoco": [
+      "robot-state",
+      "numpy"
+    ],
+    "robot-rl": [
+      "reinforcement-learning",
+      "mujoco",
+      "control"
+    ],
+    "sim2real": [
+      "robot-rl",
+      "sensors"
+    ],
+    "safety": [
+      "motion-planning",
+      "control",
+      "agent-security"
+    ],
+    "os-process-thread": [
+      "python"
+    ],
+    "os-cpu-context": [
+      "os-process-thread"
+    ],
+    "os-concurrency-sync": [
+      "os-process-thread"
+    ],
+    "os-virtual-memory-syscall": [
+      "os-process-thread"
+    ],
+    "os-io-async": [
+      "os-process-thread",
+      "os-virtual-memory-syscall",
+      "async"
+    ],
+    "os-cache-lifecycle": [
+      "backend",
+      "os-process-thread"
+    ],
+    "os-python-memory": [
+      "python",
+      "os-process-thread"
+    ],
+    "os-linux-diagnostics": [
+      "git-linux",
+      "os-process-thread",
+      "os-python-memory"
+    ]
+  },
+  "prerequisites": [
+    [
+      "vectors",
+      "matrices"
+    ],
+    [
+      "probability",
+      "statistics"
+    ],
+    [
+      "calculus",
+      "chain-rule"
+    ],
+    [
+      "vectors",
+      "optimization"
+    ],
+    [
+      "calculus",
+      "optimization"
+    ],
+    [
+      "python",
+      "numpy"
+    ],
+    [
+      "matrices",
+      "numpy"
+    ],
+    [
+      "git-linux",
+      "cpp"
+    ],
+    [
+      "python",
+      "architecture"
+    ],
+    [
+      "python",
+      "backend"
+    ],
+    [
+      "git-linux",
+      "backend"
+    ],
+    [
+      "python",
+      "async"
+    ],
+    [
+      "backend",
+      "protocols"
+    ],
+    [
+      "backend",
+      "persistence"
+    ],
+    [
+      "protocols",
+      "telemetry"
+    ],
+    [
+      "prompt-context",
+      "icl-cot"
+    ],
+    [
+      "protocols",
+      "tool-calling"
+    ],
+    [
+      "prompt-context",
+      "tool-calling"
+    ],
+    [
+      "tool-calling",
+      "agent-loop"
+    ],
+    [
+      "architecture",
+      "agent-runtime"
+    ],
+    [
+      "async",
+      "agent-runtime"
+    ],
+    [
+      "persistence",
+      "agent-runtime"
+    ],
+    [
+      "agent-loop",
+      "agent-runtime"
+    ],
+    [
+      "tool-calling",
+      "agent-security"
+    ],
+    [
+      "agent-security",
+      "isolation"
+    ],
+    [
+      "git-linux",
+      "isolation"
+    ],
+    [
+      "agent-loop",
+      "agent-eval"
+    ],
+    [
+      "telemetry",
+      "agent-eval"
+    ],
+    [
+      "agent-eval",
+      "testing"
+    ],
+    [
+      "telemetry",
+      "delivery"
+    ],
+    [
+      "isolation",
+      "delivery"
+    ],
+    [
+      "testing",
+      "delivery"
+    ],
+    [
+      "vectors",
+      "embedding-bm25"
+    ],
+    [
+      "embedding-bm25",
+      "rag"
+    ],
+    [
+      "prompt-context",
+      "rag"
+    ],
+    [
+      "rag",
+      "reranker-ann"
+    ],
+    [
+      "rag",
+      "rag-eval"
+    ],
+    [
+      "statistics",
+      "rag-eval"
+    ],
+    [
+      "ml-basics",
+      "loss-generalization"
+    ],
+    [
+      "statistics",
+      "loss-generalization"
+    ],
+    [
+      "numpy",
+      "linear"
+    ],
+    [
+      "loss-generalization",
+      "linear"
+    ],
+    [
+      "linear",
+      "gradient-descent"
+    ],
+    [
+      "optimization",
+      "gradient-descent"
+    ],
+    [
+      "gradient-descent",
+      "logistic"
+    ],
+    [
+      "probability",
+      "logistic"
+    ],
+    [
+      "logistic",
+      "neural-net"
+    ],
+    [
+      "chain-rule",
+      "neural-net"
+    ],
+    [
+      "neural-net",
+      "pytorch"
+    ],
+    [
+      "pytorch",
+      "cnn"
+    ],
+    [
+      "cnn",
+      "computer-vision"
+    ],
+    [
+      "probability",
+      "reinforcement-learning"
+    ],
+    [
+      "ml-basics",
+      "reinforcement-learning"
+    ],
+    [
+      "pytorch",
+      "imitation-learning"
+    ],
+    [
+      "neural-net",
+      "transformer"
+    ],
+    [
+      "prompt-context",
+      "transformer"
+    ],
+    [
+      "transformer",
+      "training-stages"
+    ],
+    [
+      "training-stages",
+      "foundation-models"
+    ],
+    [
+      "computer-vision",
+      "vlm"
+    ],
+    [
+      "transformer",
+      "vlm"
+    ],
+    [
+      "vlm",
+      "vla"
+    ],
+    [
+      "imitation-learning",
+      "vla"
+    ],
+    [
+      "robot-state",
+      "vla"
+    ],
+    [
+      "reinforcement-learning",
+      "world-models"
+    ],
+    [
+      "neural-net",
+      "world-models"
+    ],
+    [
+      "matrices",
+      "gpu"
+    ],
+    [
+      "python",
+      "gpu"
+    ],
+    [
+      "gpu",
+      "hbm"
+    ],
+    [
+      "hbm",
+      "roofline"
+    ],
+    [
+      "gpu",
+      "precision"
+    ],
+    [
+      "gpu",
+      "collectives"
+    ],
+    [
+      "neural-net",
+      "collectives"
+    ],
+    [
+      "collectives",
+      "ddp"
+    ],
+    [
+      "pytorch",
+      "ddp"
+    ],
+    [
+      "ddp",
+      "fsdp"
+    ],
+    [
+      "hbm",
+      "fsdp"
+    ],
+    [
+      "collectives",
+      "parallel"
+    ],
+    [
+      "transformer",
+      "parallel"
+    ],
+    [
+      "transformer",
+      "prefill"
+    ],
+    [
+      "prefill",
+      "kv-cache"
+    ],
+    [
+      "hbm",
+      "kv-cache"
+    ],
+    [
+      "precision",
+      "kv-cache"
+    ],
+    [
+      "kv-cache",
+      "paged"
+    ],
+    [
+      "prefill",
+      "batch"
+    ],
+    [
+      "async",
+      "batch"
+    ],
+    [
+      "paged",
+      "prefix"
+    ],
+    [
+      "protocols",
+      "gateway"
+    ],
+    [
+      "async",
+      "gateway"
+    ],
+    [
+      "gpu",
+      "k8s"
+    ],
+    [
+      "backend",
+      "k8s"
+    ],
+    [
+      "k8s",
+      "scale"
+    ],
+    [
+      "batch",
+      "scale"
+    ],
+    [
+      "prefill",
+      "latency"
+    ],
+    [
+      "gateway",
+      "latency"
+    ],
+    [
+      "telemetry",
+      "latency"
+    ],
+    [
+      "statistics",
+      "latency"
+    ],
+    [
+      "latency",
+      "cost"
+    ],
+    [
+      "scale",
+      "cost"
+    ],
+    [
+      "roofline",
+      "cost"
+    ],
+    [
+      "matrices",
+      "3d-geometry"
+    ],
+    [
+      "3d-geometry",
+      "pose"
+    ],
+    [
+      "pose",
+      "robot-state"
+    ],
+    [
+      "robot-state",
+      "forward-kinematics"
+    ],
+    [
+      "forward-kinematics",
+      "inverse-kinematics"
+    ],
+    [
+      "optimization",
+      "inverse-kinematics"
+    ],
+    [
+      "python",
+      "astar"
+    ],
+    [
+      "inverse-kinematics",
+      "motion-planning"
+    ],
+    [
+      "astar",
+      "motion-planning"
+    ],
+    [
+      "robot-state",
+      "dynamics"
+    ],
+    [
+      "calculus",
+      "dynamics"
+    ],
+    [
+      "dynamics",
+      "control"
+    ],
+    [
+      "sensors",
+      "state-estimation"
+    ],
+    [
+      "pose",
+      "state-estimation"
+    ],
+    [
+      "statistics",
+      "state-estimation"
+    ],
+    [
+      "state-estimation",
+      "slam"
+    ],
+    [
+      "cpp",
+      "ros2"
+    ],
+    [
+      "ros2",
+      "tf2"
+    ],
+    [
+      "pose",
+      "tf2"
+    ],
+    [
+      "robot-state",
+      "mujoco"
+    ],
+    [
+      "numpy",
+      "mujoco"
+    ],
+    [
+      "reinforcement-learning",
+      "robot-rl"
+    ],
+    [
+      "mujoco",
+      "robot-rl"
+    ],
+    [
+      "control",
+      "robot-rl"
+    ],
+    [
+      "robot-rl",
+      "sim2real"
+    ],
+    [
+      "sensors",
+      "sim2real"
+    ],
+    [
+      "motion-planning",
+      "safety"
+    ],
+    [
+      "control",
+      "safety"
+    ],
+    [
+      "agent-security",
+      "safety"
+    ],
+    [
+      "python",
+      "os-process-thread"
+    ],
+    [
+      "os-process-thread",
+      "os-cpu-context"
+    ],
+    [
+      "os-process-thread",
+      "os-concurrency-sync"
+    ],
+    [
+      "os-process-thread",
+      "os-virtual-memory-syscall"
+    ],
+    [
+      "os-process-thread",
+      "os-io-async"
+    ],
+    [
+      "os-virtual-memory-syscall",
+      "os-io-async"
+    ],
+    [
+      "async",
+      "os-io-async"
+    ],
+    [
+      "backend",
+      "os-cache-lifecycle"
+    ],
+    [
+      "os-process-thread",
+      "os-cache-lifecycle"
+    ],
+    [
+      "python",
+      "os-python-memory"
+    ],
+    [
+      "os-process-thread",
+      "os-python-memory"
+    ],
+    [
+      "git-linux",
+      "os-linux-diagnostics"
+    ],
+    [
+      "os-process-thread",
+      "os-linux-diagnostics"
+    ],
+    [
+      "os-python-memory",
+      "os-linux-diagnostics"
+    ]
+  ],
+  "chapters": [
+    [
+      "编程与系统",
+      "Programming & systems",
+      "git-linux python cpp backend architecture async protocols persistence telemetry os-process-thread os-cpu-context os-concurrency-sync os-virtual-memory-syscall os-io-async os-cache-lifecycle os-python-memory os-linux-diagnostics"
+    ],
+    [
+      "数学工具",
+      "Mathematical tools",
+      "vectors matrices probability statistics calculus chain-rule optimization numpy"
+    ],
+    [
+      "模型调用与检索",
+      "Model APIs & retrieval",
+      "prompt-context icl-cot tool-calling embedding-bm25 rag reranker-ann rag-eval"
+    ],
+    [
+      "Agent 执行与评估",
+      "Agent execution & evaluation",
+      "agent-loop agent-runtime agent-security isolation agent-eval testing delivery"
+    ],
+    [
+      "从回归到分类",
+      "Regression to classification",
+      "ml-basics loss-generalization linear gradient-descent logistic"
+    ],
+    [
+      "神经网络与视觉",
+      "Neural networks & vision",
+      "neural-net pytorch cnn computer-vision transformer training-stages vlm"
+    ],
+    [
+      "训练与硬件",
+      "Training & hardware",
+      "gpu hbm roofline precision collectives ddp fsdp parallel"
+    ],
+    [
+      "推理与服务",
+      "Inference & serving",
+      "prefill kv-cache paged batch prefix gateway k8s scale latency cost"
+    ],
+    [
+      "空间与运动",
+      "Geometry & motion",
+      "3d-geometry pose robot-state forward-kinematics inverse-kinematics astar motion-planning dynamics control"
+    ],
+    [
+      "感知与仿真",
+      "Perception & simulation",
+      "sensors state-estimation slam ros2 tf2 mujoco safety"
+    ],
+    [
+      "具身学习",
+      "Embodied learning",
+      "reinforcement-learning imitation-learning world-models vla foundation-models robot-rl sim2real"
+    ]
+  ]
+}
