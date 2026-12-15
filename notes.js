@@ -1588,7 +1588,6 @@ const shortNotes={
    ]
   ]
  },
-{
   "os-process-thread": {
     "intro": "程序启动后，操作系统需要给它安排资源和执行位置。进程是资源与隔离边界，线程是进程内的执行路径，协程由语言运行时安排执行。",
     "section": "核心概念",
@@ -1765,7 +1764,6 @@ const shortNotes={
       ]
     ]
   }
-}
 }
 const workedExamples={
  "python": "def parse_minutes(lines):\n    values = []\n    for number, line in enumerate(lines, start=1):\n        text = line.strip()\n        if not text:\n            continue\n        if not text.isdecimal():\n            raise ValueError(f\"第 {number} 行需要非负整数，收到 {text!r}\")\n        values.append(int(text))\n    return values\n\ndef total_minutes(records):\n    return sum(records)\n\nminutes = parse_minutes([\"15\", \"20\", \"10\"])\nassert minutes == [15, 20, 10]\nassert total_minutes(minutes) == 45\nassert total_minutes([]) == 0",
