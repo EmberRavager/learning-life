@@ -98,15 +98,15 @@ k8s|检查 GPU 资源声明/Inspect GPU resource requests|分解副本冷启动�
 scale|比较队列长度与活跃序列数/Compare queue depth and active sequences|验证过载时的背压/Test overload backpressure
 latency|从请求时间线计算 TTFT/Compute TTFT from a trace|计算 TPOT/Compute TPOT|从延迟样本求 P99/Find P99 in latency samples
 cost|测量达标请求吞吐/Measure throughput within latency targets|估算每次成功请求的成本/Estimate cost per successful request
-os-process-thread|画出进程、线程与协程的层级关系|解释一个 Event Loop 被 CPU 密集代码阻塞的原因
-os-cpu-context|用单核和双核例子区分并发与并行|说明 PC、寄存器、SP 各自保存什么
-os-concurrency-sync|手动推演 retry_count 从 3 变成 4 的 Lost Update|区分 Lock、Semaphore 与 Condition 的用途
-os-virtual-memory-syscall|画出虚拟地址经页表和 MMU 到物理地址的路径|解释进入内核态后为什么仍可能 Permission denied
-os-io-async|对比阻塞 I/O 与 await 等待时的执行机会|解释没有 await 的 CPU 密集协程为什么会阻塞 Event Loop
-os-cache-lifecycle|区分 TTL、惰性清理与主动清理|用最近访问时间判断 LRU 淘汰对象
-os-python-memory|推演 Cache 与 Worker 删除引用后的对象生命周期|解释 GC 如何处理外部不可达的循环引用
-os-linux-diagnostics|用 ps 与 top 分别观察进程快照和实时变化|解释单进程 CPU 接近 100% 不等于整机 CPU 饱和`
+os-process-thread|画出进程、线程与协程的层级关系/Diagram the process, thread and coroutine layers|解释 Event Loop 为什么会被 CPU 密集代码阻塞/Explain why CPU-bound code blocks an event loop
+os-cpu-context|用单核和双核例子区分并发与并行/Distinguish concurrency and parallelism on one and two cores|说明 PC、寄存器、SP 各自保存什么/Explain what PC, registers and SP preserve
+os-concurrency-sync|手动推演 retry_count 从 3 变成 4 的 Lost Update/Trace a lost update from retry_count 3 to 4|区分 Lock、Semaphore 与 Condition 的用途/Distinguish the roles of Lock, Semaphore and Condition
+os-virtual-memory-syscall|画出虚拟地址经页表和 MMU 到物理地址的路径/Trace virtual-to-physical address translation through the page table and MMU|解释进入内核态后为什么仍可能 Permission Denied/Explain why kernel mode can still return Permission Denied
+os-io-async|对比阻塞 I/O 与 await 等待时的执行机会/Compare blocked I/O with an await that suspends|解释没有 await 的 CPU 密集协程为什么会阻塞 Event Loop/Explain why CPU-bound code without await blocks the event loop
+os-cache-lifecycle|区分 TTL、惰性清理与主动清理/Distinguish TTL, lazy expiration and active expiration|用最近访问时间判断 LRU 淘汰对象/Choose an LRU eviction by last access time
+os-python-memory|推演 Cache 与 Worker 删除引用后的对象生命周期/Trace an object after Cache and Worker release references|解释 GC 如何处理外部不可达的循环引用/Explain how GC handles unreachable reference cycles
+os-linux-diagnostics|用 ps 与 top 分别观察进程快照和实时变化/Use ps for snapshots and top for live observation|解释单进程 CPU 接近 100% 不等于整机 CPU 饱和/Explain why one process near 100% CPU does not mean the whole machine is saturated`
 const checks=Object.fromEntries(practiceText.split('\n').map(row=>{
  const [id,...items]=row.split('|')
- return [id,items.map(item=>{const mid=item.indexOf('/');return item.slice(useEnglish?mid+1:0,useEnglish?undefined:mid)})]
+ return [id,items.map(item=>{const mid=item.lastIndexOf('/');return mid<0?item:item.slice(useEnglish?mid+1:0,useEnglish?undefined:mid)})]
 }))
