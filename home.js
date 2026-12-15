@@ -57,7 +57,7 @@ function blog(){
 }
 blog()
 if(page==='blog')onhashchange=()=>{blog();scrollTo({top:0,behavior:'instant'})}
-const labels=['Software Engineering','LLMs & Agents','Mathematics','Machine Learning','Robotics','Physical AI','AI Infra','Agent Engineering']
+const labels=['Computer Systems & Operating Systems','Networking, Databases & Distributed Systems','Production Engineering & Cloud Native','LLM & Model Engineering','Agent Runtime & Harness','Agent Evaluation & Security','AI Infra & Inference Systems','Robot Agent & Embodied AI']
 const english={'首页':'Home','个人主页':'Home','个人博客':'Blog','关于':'About','关于我':'About me','知识图谱':'Knowledge atlas','学习手记':'Study notes','探索知识图谱　↗':'Explore the atlas　↗','我的博客　→':'Blog　→','从机器人到电商，记录我的 Agent 开发实践与学习笔记。':'Notes on building AI agents, from robotics to e-commerce.','我是 Ember，一名 AI Agent 开发工程师，做过机器人和电商行业的项目。':'I’m Ember, an AI agent engineer who has worked on robotics and e-commerce projects.','进入专栏 ↗':'All posts ↗','查看全部 ↗':'Explore ↗','阅读学习手记 →':'Study notes →','关闭':'Close','图谱':'Atlas','实验':'Lab','博客':'Blog'}
 branches.forEach((b,i)=>english[b.title]=labels[i])
 function translate(root=document.body){

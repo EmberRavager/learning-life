@@ -51,7 +51,7 @@ GitHub Pages 发布任务如果在同一个 run 中重复上传了同名产物�
 
 ## 总图和学习手记
 
-overview.js 展示 8 个领域的主题与先修关系。skills.js 提供 Agent 工程领域及双语练习。notes.js 按主题 ID 保存中文讲解、自测和 Agent 工程练习提示。study.js 负责阅读、分项练习和个人笔记。已有练习按位置存储，新增练习请追加到对应行末。
+overview.js 展示 8 个领域的主题与先修关系。skills.js 提供 Agent 工程领域及双语练习。notes.js 按主题 ID 保存中文讲解、自测和 Agent 工程练习提示。study.js 负责阅读、分项练习和个人笔记。已有练习按位置存储，新增练习请追加到对应行末。\n\n- 模块 01 新增 Python 对象生命周期、引用计数、循环 GC、RSS 与内存分配器；模块 03 新增应用缓存 TTL、惰性过期、主动清理、容量上限与 LRU。应用缓存、CPU Cache 和模型 KV Cache 分开建模。
 
 - 总图入口为 physical-ai.html，星球入口为 physical-ai.html#planet。
 - cs107.html#note:async 打开异步与并发，末尾添加 :0 可定位第一项练习。

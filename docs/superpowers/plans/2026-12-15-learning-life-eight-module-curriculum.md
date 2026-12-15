@@ -46,7 +46,7 @@
   - Run: `node check-path.cjs`
   - Expected: 因当前领域标题/路线章节数量不符合新设计而失败。
 - [ ] **Step 3: 在 path.js 中添加新主题节点**
-  - 新增 ID：computer-systems、os-processes、cpu-scheduling、context-switch、locks-deadlocks、networking、database-systems、distributed-systems、reliability、performance-engineering、deployment-operations、security-engineering。
+  - 新增 ID：computer-systems、os-processes、cpu-scheduling、context-switch、locks-deadlocks、networking、database-systems、distributed-systems、reliability、performance-engineering、deployment-operations、security-engineering；另增加 cache-ttl、cache-lazy-expiration、cache-active-cleanup、cache-capacity、cache-lru、python-object-lifecycle、python-refcount、python-gc、python-rss、python-memory-allocator。
   - 为每个节点提供中英文标题与描述、默认 todo 状态和两到三个练习检查项。
 - [ ] **Step 4: 重组 branches**
   - 在 linear/logistic/cnn 添加完成后收集所有节点对象。
@@ -70,10 +70,10 @@
 - Modify: courses.js
 
 **Interfaces:**
-- Consumes: Task 1 新增的 12 个 topic ID。
+- Consumes: Task 1 新增的 22 个 topic ID。
 - Produces: 每个新增 topic 对应的 checks、shortNotes、workedExamples、practiceHints 和 guide。
 
-- [ ] **Step 1: 为 12 个主题补充 checks**
+- [ ] **Step 1: 为 22 个主题补充 checks**
   - 每个主题至少 2 个可操作练习。
 - [ ] **Step 2: 为每个主题补充 shortNotes**
   - 必须包含 intro、section、idea、example、heading、extension、quiz、answer、walk。

@@ -26,7 +26,7 @@ function wireOverview(){
  branches.forEach((b,i)=>{
  const [x,y]=centers[i],color=tones[i],arr=inventory(b),num=arr.filter(learned).length
  const title=domainName(b),rad=mobile?76:88
- const label=en?title.replace('Software Engineering','Software').replace('Machine Learning','ML'):title.replace('机器学习与深度学习','机器学习').replace('Physical AI 与具身智能','Physical AI').replace('编程与软件工程','软件工程')
+ const label=en?title.replace('Computer Systems & Operating Systems','Computer Systems').replace('Networking, Databases & Distributed Systems','Networks & Data').replace('Production Engineering & Cloud Native','Production Engineering').replace('LLM & Model Engineering','LLM Engineering').replace('Agent Runtime & Harness','Agent Runtime').replace('Agent Evaluation & Security','Agent Evaluation').replace('AI Infra & Inference Systems','AI Infra').replace('Robot Agent & Embodied AI','Robot Agent'):title.replace('计算机系统与操作系统','计算机系统').replace('网络、数据库与分布式系统','网络与数据').replace('生产工程与云原生','生产工程').replace('LLM 与模型工程','LLM 工程').replace('Agent Runtime 与 Harness','Agent Runtime').replace('Agent Evaluation 与安全','Agent 评估').replace('AI Infra 与推理系统','AI Infra').replace('Robot Agent 与具身智能','Robot Agent')
  groups.push(`<g class="hub" data-domain="${b.id}" style="--tone:${color}" transform="translate(${x} ${y})">
  <circle r="${rad}" class="haze"/><circle r="${rad-10}" class="halo"/><circle r="32" class="halo"/>
  <path d="M-16 0 0 -16 16 0 0 16Z" fill="${color}" opacity=".3"/><path d="M-9 0 0 -9 9 0 0 9Z" fill="${color}"/>

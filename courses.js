@@ -109,6 +109,10 @@ assignReading('performance-engineering','CS107','','性能测量、缓存与容�
 assignReading('deployment-operations','CS45','','容器、发布与生产运维','Containers, releases and production operations',true,[official('Docker 文档','Docker docs','https://docs.docker.com/'),official('Kubernetes 文档','Kubernetes docs','https://kubernetes.io/docs/')])
 assignReading('security-engineering','CS155','','系统与网络安全','System and network security')
 
+assignReading('cache-ttl cache-lazy-expiration cache-active-cleanup cache-capacity cache-lru','CS111','','缓存过期、清理与淘汰','Cache expiration, cleanup and eviction',true,[official('Cachetools 文档','Cachetools docs','https://cachetools.readthedocs.io/en/latest/'),official('functools.lru_cache','functools.lru_cache','https://docs.python.org/3/library/functools.html#functools.lru_cache')])
+assignReading('python-object-lifecycle python-refcount python-gc','CS107','','Python 对象生命周期与垃圾回收','Python object lifetime and garbage collection',true,[official('Python GC 文档','Python gc docs','https://docs.python.org/3/library/gc.html'),official('Python C API 内存管理','Python memory management','https://docs.python.org/3/c-api/memory.html')])
+assignReading('python-rss python-memory-allocator','CS107','','进程内存与 Python 分配器','Process memory and Python allocator',true,[official('tracemalloc 文档','tracemalloc docs','https://docs.python.org/3/library/tracemalloc.html'),official('Python 内存管理','Python memory management','https://docs.python.org/3/c-api/memory.html')])
+
 function courseRef(id,compact=false){
  const {code,unit,zh,english,related,links}=guide[id]
  const [title,name,url,edition]=classes[code]

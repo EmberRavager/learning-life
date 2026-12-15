@@ -16,6 +16,15 @@ assert.deepEqual(branches.map(b=>b.title),expectedModules)
 assert.deepEqual(chapters.map(c=>c[0]),expectedModules)
 assert.equal(branches.length,8)
 assert.equal(chapters.length,8)
+const expectedCacheIds=["cache-ttl","cache-lazy-expiration","cache-active-cleanup","cache-capacity","cache-lru"]
+const expectedMemoryIds=["python-object-lifecycle","python-refcount","python-gc","python-rss","python-memory-allocator"]
+const groupIds=(moduleId,englishName)=>branches.find(b=>b.id===moduleId).groups.find(g=>g.en===englishName).nodes.map(n=>n.id)
+assert.deepEqual(groupIds('math','Cache lifecycle & eviction'),expectedCacheIds)
+assert.deepEqual(groupIds('engineering','Python memory lifecycle'),expectedMemoryIds)
+for(const id of [...expectedCacheIds,...expectedMemoryIds]){
+ assert(workedExamples[id],'missing worked example: '+id)
+ assert.equal(practiceHints[id]?.length,checks[id].length,'practice hint count: '+id)
+}
 const ids=branches.flatMap(b=>b.groups.flatMap(g=>g.nodes.map(n=>n.id)))
 assert.equal(new Set(ids).size,ids.length)
 assert.equal(ids.length,planIds.length)
