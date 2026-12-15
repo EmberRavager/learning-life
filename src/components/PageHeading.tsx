@@ -1,9 +1,11 @@
 
+import type { ReactNode } from "react";
+
 interface PageHeadingProps {
   eyebrow: string;
   title: string;
   description?: string;
-  aside?: React.ReactNode;
+  aside?: ReactNode;
 }
 
 export function PageHeading({ eyebrow, title, description, aside }: PageHeadingProps) {

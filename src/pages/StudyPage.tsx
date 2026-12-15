@@ -1,7 +1,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { PageHeading } from "../components/PageHeading";
-import { allTopics, branches, course, topicById } from "../data";
+import { branches, checks, course, topicById, branchTitle } from "../data";
 import { TopicNote } from "../features/study-notes/TopicNote";
 import { CourseCatalog, CourseLessonView } from "../features/study-notes/CourseViews";
 import { useProgressStore } from "../shared/state/progress";
@@ -24,7 +24,7 @@ function resolveTarget(hash: string, lastNote?: string): StudyTarget {
   }
   if (value === "courses" || value === "course-map" || value === "all" || value === "") {
     if (value === "" && lastNote && topicById.has(lastNote)) return { kind: "note", id: lastNote };
-    return { kind: "catalog", id: "" } as StudyTarget;
+    return { kind: "catalog" };
   }
   if (course.lessons.some((lesson) => lesson.id === value)) return { kind: "lesson", id: value };
   if (course.labs.some((lab) => lab.id === value)) return { kind: "lab", id: value };
@@ -88,14 +88,14 @@ export function StudyPage() {
           <div className="study-directory">
             {visibleBranches.map((branch, index) => (
               <details key={branch.id} open={branch.id === (activeTopic?.domain || "engineering") || Boolean(query)}>
-                <summary><small>0{index + 1}</small><span>{branch.title}</span><b>{branch.groups.reduce((sum, group) => sum + group.nodes.length, 0)}</b></summary>
+                <summary><small>0{index + 1}</small><span>{branchTitle(branch, language)}</span><b>{branch.groups.reduce((sum, group) => sum + group.nodes.length, 0)}</b></summary>
                 {branch.groups.map((group) => (
                   <section className="study-group" key={group.title}>
                     <h3>{group.title}</h3>
                     {group.nodes.map((topic) => (
                       <a href={"#note:" + topic.id} className={activeTopic?.id === topic.id ? "is-active" : ""} key={topic.id}>
                         <span>{topic.title}</span>
-                        <small>{graph.statuses?.[topic.id] === "mastered" ? "✓" : (graph.practice?.[topic.id] ? Object.values(graph.practice[topic.id]).filter(Boolean).length : 0) + "/" + ((topic.id in ({} as Record<string, unknown>)) ? 0 : 0)}</small>
+                        <small>{graph.statuses?.[topic.id] === "mastered" ? "✓" : (graph.practice?.[topic.id] ? Object.values(graph.practice[topic.id]).filter(Boolean).length : 0) + "/" + (checks[topic.id]?.length || 0)}</small>
                       </a>
                     ))}
                   </section>

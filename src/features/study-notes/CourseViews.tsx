@@ -91,7 +91,7 @@ export function CourseLessonView({ lesson, lab }: { lesson?: CourseLesson; lab?:
       {lesson?.takeaway && <blockquote>{lesson.takeaway}</blockquote>}
       {lesson?.agent && <div className="agent-connection"><small>AGENT ENGINEERING</small><p>{lesson.agent}</p></div>}
       {lesson?.practice && <section className="course-practice"><h2>检查理解 / CHECK YOUR UNDERSTANDING</h2>{lesson.practice.map((question, index) => <QuestionBlock question={question} index={index} key={question.q} />)}</section>}
-      {lab?.tasks && <section className="lab-tasks"><h2>实验任务 / TASKS</h2>{lab.tasks.map((task, index) => <label key={task}><input type="checkbox" checked={Boolean(checks[index])} onChange={(event) => setChecks((current) => current.map((value, i) => i === index ? event.target.checked : value).concat(current.length <= index ? [event.target.checked] : []))} /><span>{task}</span></label>)}</section>}
+      {lab?.tasks && <section className="lab-tasks"><h2>实验任务 / TASKS</h2>{lab.tasks.map((task, index) => <label key={task}><input type="checkbox" checked={Boolean(checks[index])} onChange={(event) => setChecks((current) => { const next = [...current]; next[index] = event.target.checked; return next; })} /><span>{task}</span></label>)}</section>}
       {lab?.deliverable && <section className="deliverable-panel"><h2>交付物</h2><p>{lab.deliverable}</p><h3>验收标准</h3><p>{lab.acceptance}</p></section>}
       <section className="personal-note">
         <h2>我的笔记</h2>

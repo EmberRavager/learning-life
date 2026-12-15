@@ -3469,6 +3469,20 @@
       "domain": "ml"
     },
     {
+      "id": "linear",
+      "title": "线性回归",
+      "desc": "手算两条样本的均方误差",
+      "status": "todo",
+      "domain": "ml"
+    },
+    {
+      "id": "logistic",
+      "title": "逻辑回归",
+      "desc": "从线性分数计算分类概率",
+      "status": "todo",
+      "domain": "ml"
+    },
+    {
       "id": "neural-net",
       "title": "神经网络与反向传播",
       "desc": "从单层网络开始，理解前向计算、损失和梯度更新。",
@@ -3500,6 +3514,13 @@
       "id": "imitation-learning",
       "title": "模仿学习与行为克隆",
       "desc": "从人类或专家演示数据中学习机器人动作。",
+      "status": "todo",
+      "domain": "ml"
+    },
+    {
+      "id": "cnn",
+      "title": "卷积神经网络",
+      "desc": "手算小卷积核的输出",
       "status": "todo",
       "domain": "ml"
     },

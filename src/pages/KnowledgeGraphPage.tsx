@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { PageHeading } from "../components/PageHeading";
 import { StatusBadge } from "../components/StatusBadge";
 import { TermChips } from "../components/TermChips";
-import { allTopics, branches, parents, prerequisites, topicDescription, topicTitle } from "../data";
+import { allTopics, branches, parents, prerequisites, branchTitle, topicDescription, topicTitle } from "../data";
 import { usePreferencesStore } from "../shared/state/preferences";
 import { useProgressStore } from "../shared/state/progress";
 import { t } from "../shared/utils/i18n";
@@ -12,9 +12,6 @@ export function KnowledgeGraphPage() {
   const language = usePreferencesStore((state) => state.language);
   const graph = useProgressStore((state) => state.graph);
   const [branchId, setBranchId] = useState("engineering");
-  const initialBranch = branches.find((branch) => branch.id === "engineering");
-  const initialGroup = initialBranch?.groups.find((group) => group.title === "计算机系统与操作系统") || initialBranch?.groups[0];
-  const [groupTitle, setGroupTitle] = useState(initialGroup?.title || "");
   const [selectedId, setSelectedId] = useState("os-process-thread");
   const [query, setQuery] = useState("");
 
@@ -37,7 +34,6 @@ export function KnowledgeGraphPage() {
     if (!nextBranch) return;
     setBranchId(id);
     const group = nextBranch.groups.find((item) => item.nodes.length) || nextBranch.groups[0];
-    setGroupTitle(group?.title || "");
     setSelectedId(group?.nodes[0]?.id || "");
   };
 
@@ -61,7 +57,7 @@ export function KnowledgeGraphPage() {
             onClick={() => selectBranch(item.id)}
           >
             <small>0{index + 1}</small>
-            <span>{language === "en" ? item.title : item.title}</span>
+            <span>{branchTitle(item, language)}</span>
             <b>{item.groups.reduce((sum, group) => sum + group.nodes.length, 0)}</b>
           </button>
         ))}
@@ -70,7 +66,7 @@ export function KnowledgeGraphPage() {
       <div className="atlas-layout">
         <section className="atlas-main">
           <div className="atlas-toolbar">
-            <div><small>DOMAIN / {branch.num || branch.id}</small><h2>{branch.title}</h2></div>
+            <div><small>DOMAIN / {branch.num || branch.id}</small><h2>{branchTitle(branch, language)}</h2></div>
             <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="搜索知识点或关键词" aria-label="搜索知识点或关键词" />
           </div>
           <div className="atlas-groups">
@@ -89,7 +85,7 @@ export function KnowledgeGraphPage() {
                         type="button"
                         className={"topic-card" + (active ? " is-active" : "") + (isMastered ? " is-mastered" : "")}
                         key={topic.id}
-                        onClick={() => { setSelectedId(topic.id); setGroupTitle(group.title); }}
+                        onClick={() => setSelectedId(topic.id)}
                       >
                         <span className="topic-card__top"><i />{isMastered ? "✓ MASTERED" : topic.status || "TODO"}</span>
                         <strong>{topicTitle(topic, language)}</strong>

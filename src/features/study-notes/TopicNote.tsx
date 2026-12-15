@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { guide, classes, parents, shortNotes, workedExamples, checks, practiceHints, allTopics, topicById } from "../../data";
+import { guide, classes, parents, shortNotes, workedExamples, checks, practiceHints, allTopics, topicTitle } from "../../data";
 import { useProgressStore } from "../../shared/state/progress";
 import { usePreferencesStore } from "../../shared/state/preferences";
 import { t } from "../../shared/utils/i18n";
@@ -31,7 +31,7 @@ export function TopicNote({ topic }: { topic: Topic }) {
     <article className="note-article">
       <div className="note-breadcrumb"><span>FIELD NOTES</span><span>/</span><span>{topic.domain}</span><span>/</span><span>{topic.id}</span></div>
       <div className="note-article__heading">
-        <div><h1>{topic.title}</h1><p>{note.intro}</p></div>
+        <div><h1>{topicTitle(topic, language)}</h1><p>{note.intro}</p></div>
         <StatusBadge status={isMastered ? "mastered" : topic.status} />
       </div>
       <section className="note-keywords">
@@ -65,7 +65,7 @@ export function TopicNote({ topic }: { topic: Topic }) {
       {related.length > 0 && (
         <section className="related-panel">
           <h3>{t("prerequisites", language)}</h3>
-          <div>{related.map((item) => <a href={"#note:" + item.id} key={item.id}>{item.title} ↗</a>)}</div>
+          <div>{related.map((item) => <a href={"#note:" + item.id} key={item.id}>{topicTitle(item, language)} ↗</a>)}</div>
         </section>
       )}
 

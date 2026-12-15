@@ -1,6 +1,6 @@
 
 import { PageHeading } from "../components/PageHeading";
-import { allTopics, branches, course, posts } from "../data";
+import { allTopics, branches, course, posts, shortNotes } from "../data";
 import { useProgressStore } from "../shared/state/progress";
 import { usePreferencesStore } from "../shared/state/preferences";
 import { t } from "../shared/utils/i18n";
@@ -32,7 +32,7 @@ export function HomePage() {
       <section className="wrap stat-strip">
         <div><strong>{branches.length.toString().padStart(2, "0")}</strong><span>{t("domains", language)}</span></div>
         <div><strong>{allTopics.length.toString().padStart(2, "0")}</strong><span>{t("topics", language)}</span></div>
-        <div><strong>{Object.keys(graph.personal || {}).length.toString().padStart(2, "0")}</strong><span>{t("notes", language)}</span></div>
+        <div><strong>{Object.keys(shortNotes).length.toString().padStart(2, "0")}</strong><span>{t("notes", language)}</span></div>
         <div><strong>{completed.toString().padStart(2, "0")}</strong><span>{t("mastered", language)}</span></div>
       </section>
 
