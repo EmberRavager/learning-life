@@ -48,6 +48,6 @@ const outputs = {
 
 await mkdir(output, { recursive: true });
 for (const [name, value] of Object.entries(outputs)) {
-  await writeFile(resolve(output, name), JSON.stringify(value, null, 2) + "\n", "utf8");
+  await writeFile(resolve(output, name), JSON.stringify(value, null, 2), "utf8");
 }
 console.log("Migrated " + data.nodes.length + " topics, " + Object.keys(data.shortNotes).length + " notes and " + data.course.lessons.length + " lessons.");
