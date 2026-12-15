@@ -5,6 +5,10 @@ const classes={
  CS106L:['现代 C++ 编程','Standard C++ Programming','https://web.stanford.edu/class/cs106l/',''],
  CS107:['计算机组成与系统','Computer Organization & Systems','https://web.stanford.edu/class/cs107/',''],
  CS111:['操作系统原理','Operating Systems Principles','https://cs111.stanford.edu/','2026'],
+ CS144:['计算机网络导论','Introduction to Computer Networking','https://web.stanford.edu/class/cs144/',''],
+ CS145:['现代数据系统导论','Introduction to Modern Data Systems','https://bulletin.stanford.edu/courses/cs-145',''],
+ CS244B:['分布式系统','Distributed Systems','https://bulletin.stanford.edu/courses/cs-244b',''],
+ CS155:['计算机与网络安全','Computer and Network Security','https://cs155.stanford.edu/',''],
  CS142:['Web 应用开发','Web Applications','https://web.stanford.edu/class/cs142/lectures.html','2023'],
  CS109:['计算机科学中的概率','Probability for Computer Scientists','https://web.stanford.edu/class/cs109/','2026'],
  CS229:['机器学习','Machine Learning','https://see.stanford.edu/Course/CS229','SEE'],
@@ -93,6 +97,17 @@ assignReading('vla','CS224R','','视觉语言动作模型中的强化学习','RL
 assignReading('robot-rl','CS224R','','机器人强化学习','RL for Robots')
 assignReading('foundation-models','CS224R','','机器人学习与 VLA','Robot learning and VLAs',true)
 assignReading('safety','CS237A','','运动规划与决策约束','Planning and decision-making',true)
+
+
+assignReading('computer-systems','CS107','','程序执行、内存与系统调用','Program execution, memory and system calls')
+assignReading('os-processes cpu-scheduling context-switch locks-deadlocks','CS111','','进程、线程、调度与同步','Processes, threads, scheduling and synchronization')
+assignReading('networking','CS144','','TCP、可靠传输与连接管理','TCP, reliable transport and connection management')
+assignReading('database-systems','CS145','','查询处理、事务与并发控制','Query processing, transactions and concurrency control')
+assignReading('distributed-systems','CS244B','','分布式状态与故障处理','Distributed state and failure handling')
+assignReading('reliability','CS244B','','可靠性、容错与错误预算','Reliability, fault tolerance and error budgets',true,[official('Google SRE Book','Google SRE Book','https://sre.google/sre-book/table-of-contents/')])
+assignReading('performance-engineering','CS107','','性能测量、缓存与容量分析','Performance measurement, caching and capacity analysis',true,[official('Systems Performance','Systems Performance','https://www.brendangregg.com/systems-performance-2nd-edition-book.html')])
+assignReading('deployment-operations','CS45','','容器、发布与生产运维','Containers, releases and production operations',true,[official('Docker 文档','Docker docs','https://docs.docker.com/'),official('Kubernetes 文档','Kubernetes docs','https://kubernetes.io/docs/')])
+assignReading('security-engineering','CS155','','系统与网络安全','System and network security')
 
 function courseRef(id,compact=false){
  const {code,unit,zh,english,related,links}=guide[id]
