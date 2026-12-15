@@ -1,5 +1,71 @@
 // Newest first. Use body for paragraphs or article for trusted, hand-written markup.
 const posts=[{
+ id:'two-day-systems-learning-20261215',
+ title:'两天学习记录：从 Event Loop 到 Agent 生产排障',
+ date:'2026-12-15',
+ article:`<article class="essay" lang="zh-CN">
+ <p class="standfirst">这两天，我把写 Agent Runtime 时经常遇到的并发、内存和线上排障问题，往下追到了操作系统和 Python 运行时。目标不是背术语，而是逐渐能解释：任务为什么卡住、数据为什么冲突、缓存删了为什么内存还没降。</p>
+ <p>这是一份第一轮学习记录，按实际学过的内容整理。掌握度是当前学习过程中的判断，不代表已经能独立处理所有生产故障。</p>
+
+ <h2>01　程序是怎么获得执行机会的</h2>
+ <p><strong>进程、线程、协程不是同一层概念。</strong>进程是程序运行时的资源与隔离边界，拥有独立的虚拟地址空间；同一进程里的线程共享大部分进程资源，但各自有执行栈和寄存器状态；协程由运行时调度，可以在合适的等待点让出执行权。</p>
+ <p>在 Python asyncio 中，Event Loop 负责调度协程。A 执行到一个真正会挂起的 <code>await</code> 时，可以让出控制权，让事件循环运行其他就绪协程。网络 I/O 等待期间，线程不必一直停在 A 上。</p>
+ <p>但 <strong>CPU 密集型同步代码不会因为写在 async 函数里就自动并行</strong>。如果 A 一直做计算、没有让出执行权，Event Loop 所在线程就会被占住，B、C 也无法及时运行。常规带 GIL 的 CPython 中，纯 Python CPU 密集任务通常考虑进程池；线程池更常用于阻塞 I/O。</p>
+ <p>操作系统还会调度可运行线程。时间片和抢占式调度让线程轮流获得 CPU；上下文切换时，需要保存和恢复执行现场。我们记住了三个关键状态：PC（下一条指令的位置）、寄存器（当前计算状态）、SP（栈指针）。</p>
+
+ <h2>02　并发为什么会产生数据问题</h2>
+ <p>同一进程中的线程可以访问共享内存，这让通信方便，也带来了竞态条件。一个典型例子是 Lost Update：A、B 同时读取 <code>retry_count = 3</code>，各自加一，再分别写回 4。两次更新都执行了，最终值却只有 4。</p>
+ <ul>
+ <li><strong>Lock / Mutex：</strong>互斥是目的，锁是实现互斥的工具。锁保护临界区；所有会修改同一份共享状态的代码都必须遵守同一把锁的规则。</li>
+ <li><strong>Deadlock：</strong>四个必要条件是互斥、占有并等待、不可抢占、循环等待。一个实用预防方法是让所有代码按统一顺序获取多把锁。</li>
+ <li><strong>Semaphore：</strong>它管理可用许可数量。<code>acquire()</code> 获取许可，<code>release()</code> 归还许可；许可用完时，后续任务等待。它限制并发数量，但不负责创建数据库连接。</li>
+ <li><strong>Condition：</strong>线程或协程等待某个条件成立时，不应一直忙等。<code>wait()</code> 会释放关联的锁并进入等待；收到 <code>notify()</code> 后还要重新获取锁、重新检查条件，因此通常用 <code>while</code>，不能把通知当成任务一定存在的保证。</li>
+ </ul>
+
+ <h2>03　进程如何使用内存，以及为什么不能越权</h2>
+ <p><strong>虚拟内存</strong>让每个进程使用自己的地址空间。页表记录虚拟地址到物理页面的映射和访问权限，CPU 的 MMU 负责地址翻译与权限检查。两个进程可以出现相同的虚拟地址数值，但它们的映射和访问权限由系统分别管理。</p>
+ <p>普通程序运行在用户态，权限受到限制；需要文件、网络等内核服务时，通过系统调用进入内核请求服务。内核仍会检查调用者身份和资源权限，所以进入内核态不代表一定有权读取文件；权限不足时会得到拒绝访问一类的错误。</p>
+
+ <h2>04　缓存过期、对象回收与 RSS 是三件不同的事</h2>
+ <p>我们用 Agent Session 缓存把这条链连了起来：</p>
+ <ul>
+ <li><strong>TTL：</strong>规定缓存多久后失效。到期不等于条目已经从内存中删除。</li>
+ <li><strong>惰性清理：</strong>访问缓存时检查是否过期，发现过期再删除。没人访问的过期条目可能继续留在缓存容器里。</li>
+ <li><strong>主动清理：</strong>后台定期检查并删除过期条目。大缓存不应每秒全量扫描，通常要考虑分批、频率和清理预算。</li>
+ <li><strong>Max Capacity：</strong>给缓存设置容量上限，防止无限增长。</li>
+ <li><strong>LRU：</strong>容量不足时，优先淘汰最近最长时间没有被访问的数据；它看最近访问时间，不是创建时间。FIFO 看进入顺序，两者不同。</li>
+ </ul>
+ <p>缓存删除也不等于 Python 对象立即消失。变量持有的是对象引用；Cache 删除自己的引用后，如果 Worker 的局部变量或等待中的协程仍然持有引用，对象仍可访问。以 CPython 为例，引用计数为零时对象通常可以释放；循环引用则需要循环垃圾回收机制处理。关键判断是对象是否仍然可达，而不是代码此刻是否正在运行。</p>
+ <p>最后要区分 <strong>对象被回收</strong> 和 <strong>进程 RSS 下降</strong>：Python 分配器可能保留释放后的内存供后续复用，所以对象释放后，RSS 不一定马上下降。RSS 是进程当前驻留在物理内存中的页面，不等于 Python 活对象大小。</p>
+
+ <h2>05　一次真实的 CPU 排查练习</h2>
+ <p>我在 Mac 上打开了 <code>top</code>，看到整体 CPU Idle 约 77%，同时一个进程 BTLEServer 的 CPU 数值接近 100%。这让我区分了两个观察口径：单个进程接近占满一个核心，不等于整台机器所有核心都饱和。标准版 Apple M4 是 10 核 CPU（4 个性能核心、6 个能效核心）。</p>
+ <p>常用命令先记住用途：<code>ps</code> 查看进程快照；<code>top</code> 实时观察资源变化；<code>top -H</code> 或平台对应的线程视图用于进一步查看线程。看到 CPU 高，还要结合整机利用率、核心数、线程和实际延迟判断，不能只看一个进程的百分比。</p>
+
+ <h2>06　当前掌握度与待复习</h2>
+ <table><thead><tr><th>主题</th><th>当前判断</th></tr></thead><tbody>
+ <tr><td>Event Loop 与异步执行</td><td>听过</td></tr>
+ <tr><td>进程与线程</td><td>能讲</td></tr>
+ <tr><td>CPU 调度</td><td>能讲</td></tr>
+ <tr><td>上下文切换</td><td>听过</td></tr>
+ <tr><td>共享内存与竞态</td><td>能讲</td></tr>
+ <tr><td>Lock / Mutex</td><td>能讲</td></tr>
+ <tr><td>Deadlock</td><td>能讲</td></tr>
+ <tr><td>Semaphore</td><td>能讲</td></tr>
+ <tr><td>Condition Variable</td><td>听过</td></tr>
+ <tr><td>虚拟内存</td><td>能讲</td></tr>
+ <tr><td>系统调用、用户态与内核态</td><td>能讲</td></tr>
+ <tr><td>I/O 模型与异步机制</td><td>听过</td></tr>
+ </tbody></table>
+ <p><strong>需要间隔复习：</strong>await 让出执行权与 CPU 密集计算阻塞的区别；PC、寄存器、SP；Condition 的 wait / notify 与 while 条件检查；页表、MMU 及后续的 TLB、缺页异常；I/O 多路复用；Linux 进程与线程级排障。</p>
+ <p><strong>生产内存部分仍在建立骨架：</strong>LRU 的数据结构实现、Python 引用计数与循环 GC 的细节、RSS 与分配器行为、缓存容量和清理策略，还需要结合代码和线上指标进一步练习。</p>
+
+ <h2>这两天最重要的收获</h2>
+ <p>以前看到“任务卡住”或“内存一直涨”，容易直接从应用代码猜原因。现在有了一条更清楚的排查路径：先判断是 CPU 计算、I/O 等待、调度阻塞还是资源竞争；再看共享状态和同步机制；内存问题则沿着缓存生命周期、对象引用、GC、分配器和 RSS 分层检查。</p>
+ <p>这不是把第一模块学成了操作系统专家，而是先建立一张能用于 Agent Runtime 生产工作的系统地图。接下来复习薄弱点，再继续后续模块。</p>
+ </article>`
+},
+{
  id:'learning-with-ai',title:'关掉 AI 之后，我还能写出来吗？',date:'2026-12-14',
  article:`<article class="essay" lang="zh-CN">
  <p class="standfirst">如果 AI 帮我把梯度下降写得一行不差，我该怎么知道，自己到底学会了多少？</p>
