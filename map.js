@@ -66,6 +66,8 @@ function inspect(n){
  const more=node(firstStep(n.id))||next.map(node).find(x=>available(x.id))
  box.innerHTML=`<div class="split"><small>ATLAS　/　${n.domain.toUpperCase()}</small><a href="${mapUrl(n)}" aria-label="Close">✕</a></div>
  <h2>${n.title}</h2>${courseRef(n.id,true)}<p>${en?n.desc:shortNotes[n.id].intro}</p>
+ ${n.terms?.length?'<div class="prior"><strong>'+tr('关键词速记','KEY TERMS')+'</strong>　'+n.terms.map(term=>'<span class="jump">'+term+'</span>').join(' ')+'</div>':''}
+ ${n.learningLevel?'<div class="prior"><strong>'+tr('本轮学习评估','LEARNING CHECK')+'</strong>　'+n.learningLevel+'</div>':''}
  <a class="noteCTA" href="cs107.html#note:${n.id}"><small>${tr('阅读手记','READ NOTE')}</small><b>${n.title}　↗</b></a>
  ${routeLink(n.id)}
  ${practiceView(n.id)}

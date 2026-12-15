@@ -94,6 +94,11 @@ assignReading('robot-rl','CS224R','','机器人强化学习','RL for Robots')
 assignReading('foundation-models','CS224R','','机器人学习与 VLA','Robot learning and VLAs',true)
 assignReading('safety','CS237A','','运动规划与决策约束','Planning and decision-making',true)
 
+assignReading('os-process-thread os-cpu-context os-concurrency-sync os-virtual-memory-syscall os-io-async','CS111','','进程、调度、同步、内存与系统调用','Processes, scheduling, synchronization, memory and system calls',true,[official('Python asyncio 文档','Python asyncio docs','https://docs.python.org/3/library/asyncio.html')])
+assignReading('os-cache-lifecycle','CS111','','缓存生命周期与淘汰策略','Cache lifecycle and eviction',true,[official('Python 缓存工具文档','Python functools cache docs','https://docs.python.org/3/library/functools.html')])
+assignReading('os-python-memory','CS111','','Python 对象生命周期与垃圾回收','Python object lifetime and garbage collection',true,[official('垃圾回收文档','Garbage collector docs','https://docs.python.org/3/library/gc.html'),official('内存追踪文档','tracemalloc docs','https://docs.python.org/3/library/tracemalloc.html')])
+assignReading('os-linux-diagnostics','CS45','','Linux 进程与资源排查','Linux process and resource diagnostics',true,[official('ps 手册','ps manual','https://man7.org/linux/man-pages/man1/ps.1.html'),official('top 手册','top manual','https://man7.org/linux/man-pages/man1/top.1.html')])
+
 function courseRef(id,compact=false){
  const {code,unit,zh,english,related,links}=guide[id]
  const [title,name,url,edition]=classes[code]

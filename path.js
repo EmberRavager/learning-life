@@ -92,7 +92,15 @@ tf2 ros2 pose
 mujoco robot-state numpy
 robot-rl reinforcement-learning mujoco control
 sim2real robot-rl sensors
-safety motion-planning control agent-security`.split('\n').map(row=>{const [id,...deps]=row.split(' ');return [id,deps]}))
+safety motion-planning control agent-security
+os-process-thread python
+os-cpu-context os-process-thread
+os-concurrency-sync os-process-thread
+os-virtual-memory-syscall os-process-thread
+os-io-async os-process-thread os-syscalls async
+os-cache-lifecycle backend os-process-thread
+os-python-memory python os-process-thread
+os-linux-diagnostics git-linux os-process-thread os-python-memory`.split('\n').map(row=>{const [id,...deps]=row.split(' ');return [id,deps]}))
 const prerequisites=Object.entries(parents).flatMap(([to,from])=>from.map(id=>[id,to]))
 const depths=new Map()
 function depth(id,stack=[]){
@@ -114,7 +122,7 @@ const available=id=>!learned(node(id))&&!missing(id).length
 const firstStep=id=>sequence(id).find(k=>!learned(node(k)))
 
 const chapters=[
- ['编程与系统','Programming & systems','git-linux python cpp backend architecture async protocols persistence telemetry'],
+ ['编程与系统','Programming & systems','git-linux python cpp backend architecture async protocols persistence telemetry os-process-thread os-cpu-context os-concurrency-sync os-virtual-memory-syscall os-io-async os-cache-lifecycle os-python-memory os-linux-diagnostics'],
  ['数学工具','Mathematical tools','vectors matrices probability statistics calculus chain-rule optimization numpy'],
  ['模型调用与检索','Model APIs & retrieval','prompt-context icl-cot tool-calling embedding-bm25 rag reranker-ann rag-eval'],
  ['Agent 执行与评估','Agent execution & evaluation','agent-loop agent-runtime agent-security isolation agent-eval testing delivery'],

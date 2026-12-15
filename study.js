@@ -59,7 +59,7 @@ function directory(n){
  const data=read(graphKey)
  $('#topics').innerHTML=branches.map((b,i)=>{
  const group=nodes.filter(x=>x.domain===b.id)
- const items=group.filter(x=>!query||[branchTitle(b),x.title,guide[x.id].code,...classes[guide[x.id].code].slice(0,2),...Object.values(shortNotes[x.id]),...checks[x.id]].join(' ').toLowerCase().includes(query))
+ const items=group.filter(x=>!query||[branchTitle(b),x.title,guide[x.id].code,...classes[guide[x.id].code].slice(0,2),...(x.terms||[]),...Object.values(shortNotes[x.id]),...checks[x.id]].join(' ').toLowerCase().includes(query))
  if(!items.length)return ''
  return `<details data-dir="${b.id}" ${query||b.id===n.domain?'open':''}><summary><small>0${i+1}</small>${branchTitle(b)}</summary>
  ${items.map(x=>`<a href="#note:${x.id}" class="noteRow" ${x.id===n.id?'aria-current="page"':''}><span>${x.title}<i>${guide[x.id].code}</i></span><small data-sub="${x.id}">${data.statuses?.[x.id]==='mastered'?'✓':completedChecks(x.id,data)+'/'+checks[x.id].length}</small></a>`).join('')}</details>`
@@ -79,6 +79,8 @@ function topicPage(n,focus){
  $('#chapter').innerHTML=`<article class="reading notebook"><div class="split"><small>${branchTitle(b)}　/　${index+1} · ${others.length}</small><a href="physical-ai.html#${n.id}">${tr('在图谱中查看','View in atlas')} ↗</a></div>
  <h1>${n.title}</h1>
  ${courseRef(n.id)}
+ ${n.terms?.length?'<div class="prior"><strong>'+tr('关键词速记','KEY TERMS')+'</strong>　'+n.terms.map(term=>'<span class="jump">'+term+'</span>').join(' ')+'</div>':''}
+ ${n.learningLevel?'<p class="idea">'+tr('本轮学习评估','Learning check')+'：'+n.learningLevel+'</p>':''}
  <section class="lessonText" lang="zh-CN">
  <p class="idea">${note.intro}</p>
  <h2>${note.section}</h2><p>${note.idea}</p>
