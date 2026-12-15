@@ -28,14 +28,14 @@ const learningPath = pathJson as {
   prerequisites: string[][];
   chapters: string[][];
 };
-const courseReferences = coursesJson as {
+const courseReferences = coursesJson as unknown as {
   classes: Record<string, [string, string, string, string]>;
   guide: Record<string, {
     code: string; unit: string; zh: string; english: string;
     related: boolean; links: Array<[string, string, string]>;
   }>;
 };
-const noteData = notesJson as {
+const noteData = notesJson as unknown as {
   shortNotes: Record<string, StudyNote>;
   workedExamples: Record<string, string>;
 };
