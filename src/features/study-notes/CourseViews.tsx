@@ -3,6 +3,7 @@ import { useState } from "react";
 import { course, classes } from "../../data";
 import { useProgressStore } from "../../shared/state/progress";
 import { usePreferencesStore } from "../../shared/state/preferences";
+import { usePreferencesStore } from "../../shared/state/preferences";
 import { lessonTitle } from "../../data";
 import type { CourseLab, CourseLesson } from "../../types";
 
@@ -68,6 +69,7 @@ function QuestionBlock({ question, index }: { question: NonNullable<CourseLesson
 }
 
 export function CourseLessonView({ lesson, lab }: { lesson?: CourseLesson; lab?: CourseLab }) {
+  const language = usePreferencesStore((state) => state.language);
   const progress = useProgressStore((state) => state.course);
   const setCourseNote = useProgressStore((state) => state.setCourseNote);
   const markCourseItem = useProgressStore((state) => state.markCourseItem);
@@ -80,7 +82,7 @@ export function CourseLessonView({ lesson, lab }: { lesson?: CourseLesson; lab?:
   return (
     <article className="course-lesson">
       <div className="note-breadcrumb">CS107 / {isLab ? "LAB " + (lab?.number || "") : "LECTURE " + (lesson?.lecture || "")}</div>
-      <h1>{item.title}</h1>
+      <h1>{lessonTitle(item, language)}</h1>
       <p className="catalog-intro">{item.subtitle}</p>
       {lesson?.question && <blockquote className="lesson-question">{lesson.question}</blockquote>}
       {lesson?.intro?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}

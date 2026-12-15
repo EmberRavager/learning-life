@@ -42,7 +42,7 @@ export function TopicNote({ topic }: { topic: Topic }) {
 
       {courseInfo && (
         <a className="course-reference" href={courseInfo[2]} target="_blank" rel="noreferrer">
-          <span>{reading.code} / {reading.zh}</span><b>打开课程资料 ↗</b>
+          <span>{reading.code} / {language === "en" ? reading.english : reading.zh}</span><b>打开课程资料 ↗</b>
         </a>
       )}
 

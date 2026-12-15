@@ -91,7 +91,7 @@ export function StudyPage() {
                 <summary><small>0{index + 1}</small><span>{branchTitle(branch, language)}</span><b>{branch.groups.reduce((sum, group) => sum + group.nodes.length, 0)}</b></summary>
                 {branch.groups.map((group) => (
                   <section className="study-group" key={group.title}>
-                    <h3>{group.title}</h3>
+                    <h3>{language === "en" ? (group.en || group.title) : group.title}</h3>
                     {group.nodes.map((topic) => (
                       <a href={"#note:" + topic.id} className={activeTopic?.id === topic.id ? "is-active" : ""} key={topic.id}>
                         <span>{topic.title}</span>
