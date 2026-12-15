@@ -1,0 +1,57 @@
+
+import { allTopics, course, posts, topicTitle } from "../../data";
+import type { Language } from "../../types";
+
+export interface SearchEntry {
+  kind: string;
+  title: string;
+  detail: string;
+  href: string;
+}
+
+export function buildSearchIndex(language: Language): SearchEntry[] {
+  const topicEntries = allTopics.flatMap((topic) => [
+    {
+      kind: "知识点",
+      title: topicTitle(topic, language),
+      detail: topic.desc,
+      href: "cs107.html#note:" + topic.id
+    },
+    ...(topic.terms || []).map((term) => ({
+      kind: "关键词",
+      title: term,
+      detail: topic.title,
+      href: "cs107.html#note:" + topic.id
+    }))
+  ]);
+
+  const lessonEntries = [...course.lessons, ...course.labs].map((lesson) => ({
+    kind: "CS107",
+    title: lesson.title,
+    detail: lesson.subtitle,
+    href: "cs107.html#" + lesson.id
+  }));
+
+  const postEntries = posts.map((post) => ({
+    kind: "博客",
+    title: post.title,
+    detail: post.date,
+    href: "blog.html#" + post.id
+  }));
+
+  return [
+    ...topicEntries,
+    ...lessonEntries,
+    ...postEntries,
+    { kind: "图谱", title: "知识图谱", detail: "八大知识领域", href: "physical-ai.html" },
+    { kind: "实验", title: "RAG 检索评估", detail: "Precision · Recall · MRR", href: "rag.html" }
+  ];
+}
+
+export function searchEntries(query: string, entries: SearchEntry[]): SearchEntry[] {
+  const normalized = query.trim().toLocaleLowerCase();
+  if (!normalized) return [];
+  return entries.filter((entry) =>
+    (entry.kind + " " + entry.title + " " + entry.detail).toLocaleLowerCase().includes(normalized)
+  ).slice(0, 12);
+}

@@ -1,0 +1,1241 @@
+{
+  "classes": {
+    "CS106A": [
+      "编程方法",
+      "Programming Methodology",
+      "https://web.stanford.edu/class/cs106a/schedule",
+      "2026"
+    ],
+    "CS45": [
+      "程序员的软件工具",
+      "Software Tools Every Programmer Should Know",
+      "https://web.stanford.edu/class/cs45/",
+      ""
+    ],
+    "CS106L": [
+      "现代 C++ 编程",
+      "Standard C++ Programming",
+      "https://web.stanford.edu/class/cs106l/",
+      ""
+    ],
+    "CS107": [
+      "计算机组成与系统",
+      "Computer Organization & Systems",
+      "https://web.stanford.edu/class/cs107/",
+      ""
+    ],
+    "CS111": [
+      "操作系统原理",
+      "Operating Systems Principles",
+      "https://cs111.stanford.edu/",
+      "2026"
+    ],
+    "CS142": [
+      "Web 应用开发",
+      "Web Applications",
+      "https://web.stanford.edu/class/cs142/lectures.html",
+      "2023"
+    ],
+    "CS109": [
+      "计算机科学中的概率",
+      "Probability for Computer Scientists",
+      "https://web.stanford.edu/class/cs109/",
+      "2026"
+    ],
+    "CS229": [
+      "机器学习",
+      "Machine Learning",
+      "https://see.stanford.edu/Course/CS229",
+      "SEE"
+    ],
+    "CS231N": [
+      "计算机视觉与深度学习",
+      "Deep Learning for Computer Vision",
+      "https://cs231n.stanford.edu/2026/schedule.html",
+      "2026"
+    ],
+    "CS329Z": [
+      "AI 智能体工程",
+      "Engineering AI Agents",
+      "https://cs329z.stanford.edu/",
+      "2026"
+    ],
+    "CS329S": [
+      "机器学习系统设计",
+      "Machine Learning Systems Design",
+      "https://stanford-cs329s.github.io/syllabus.html",
+      ""
+    ],
+    "CS336": [
+      "从零构建语言模型",
+      "Language Modeling from Scratch",
+      "https://cs336.stanford.edu/spring2025/",
+      "2025"
+    ],
+    "CS221": [
+      "人工智能原理与方法",
+      "Artificial Intelligence: Principles and Techniques",
+      "https://stanford-cs221.github.io/autumn2026/",
+      "2026"
+    ],
+    "CS223A": [
+      "机器人学导论",
+      "Introduction to Robotics",
+      "https://web.stanford.edu/class/cs223a/",
+      "2026"
+    ],
+    "CS237A": [
+      "机器人自主系统原理 I",
+      "Principles of Robot Autonomy I",
+      "https://stanfordasl.github.io/PoRA-I/aa274a_aut2324/",
+      "2023"
+    ],
+    "CS224R": [
+      "深度强化学习",
+      "Deep Reinforcement Learning",
+      "https://cs224r.stanford.edu/",
+      "2026"
+    ]
+  },
+  "guide": {
+    "prompt-context": {
+      "code": "CS329Z",
+      "unit": "2",
+      "zh": "上下文与模型输入",
+      "english": "LLMs for Builders",
+      "related": false,
+      "links": [
+        [
+          "视频",
+          "Video",
+          "https://www.youtube.com/watch?v=Vr1NzH8bT44"
+        ],
+        [
+          "课件",
+          "Slides",
+          "https://web.stanford.edu/class/cs329z/slides/lecture02.pdf"
+        ]
+      ]
+    },
+    "icl-cot": {
+      "code": "CS329Z",
+      "unit": "2",
+      "zh": "提示与上下文工程",
+      "english": "LLMs for Builders",
+      "related": true,
+      "links": [
+        [
+          "视频",
+          "Video",
+          "https://www.youtube.com/watch?v=Vr1NzH8bT44"
+        ],
+        [
+          "课件",
+          "Slides",
+          "https://web.stanford.edu/class/cs329z/slides/lecture02.pdf"
+        ]
+      ]
+    },
+    "rag": {
+      "code": "CS329Z",
+      "unit": "3",
+      "zh": "检索、混合召回与重排",
+      "english": "Retrieval-Augmented Generation",
+      "related": false,
+      "links": [
+        [
+          "视频",
+          "Video",
+          "https://www.youtube.com/watch?v=psLc-46GqY0"
+        ],
+        [
+          "课件",
+          "Slides",
+          "https://web.stanford.edu/class/cs329z/slides/lecture03.pdf"
+        ]
+      ]
+    },
+    "embedding-bm25": {
+      "code": "CS329Z",
+      "unit": "3",
+      "zh": "检索、混合召回与重排",
+      "english": "Retrieval-Augmented Generation",
+      "related": false,
+      "links": [
+        [
+          "视频",
+          "Video",
+          "https://www.youtube.com/watch?v=psLc-46GqY0"
+        ],
+        [
+          "课件",
+          "Slides",
+          "https://web.stanford.edu/class/cs329z/slides/lecture03.pdf"
+        ]
+      ]
+    },
+    "reranker-ann": {
+      "code": "CS329Z",
+      "unit": "3",
+      "zh": "检索、混合召回与重排",
+      "english": "Retrieval-Augmented Generation",
+      "related": false,
+      "links": [
+        [
+          "视频",
+          "Video",
+          "https://www.youtube.com/watch?v=psLc-46GqY0"
+        ],
+        [
+          "课件",
+          "Slides",
+          "https://web.stanford.edu/class/cs329z/slides/lecture03.pdf"
+        ]
+      ]
+    },
+    "rag-eval": {
+      "code": "CS329Z",
+      "unit": "3",
+      "zh": "检索流程与常见失败",
+      "english": "Retrieval-Augmented Generation",
+      "related": true,
+      "links": [
+        [
+          "视频",
+          "Video",
+          "https://www.youtube.com/watch?v=psLc-46GqY0"
+        ],
+        [
+          "课件",
+          "Slides",
+          "https://web.stanford.edu/class/cs329z/slides/lecture03.pdf"
+        ]
+      ]
+    },
+    "tool-calling": {
+      "code": "CS329Z",
+      "unit": "4",
+      "zh": "工具调用与 MCP",
+      "english": "Tool Use & Function Calling",
+      "related": false,
+      "links": [
+        [
+          "视频",
+          "Video",
+          "https://www.youtube.com/watch?v=s0S38lz6O7M"
+        ],
+        [
+          "课件",
+          "Slides",
+          "https://web.stanford.edu/class/cs329z/slides/lecture04.pdf"
+        ]
+      ]
+    },
+    "agent-runtime": {
+      "code": "CS329Z",
+      "unit": "5",
+      "zh": "执行框架、持久化编排与观测",
+      "english": "Frameworks & Orchestration",
+      "related": false,
+      "links": [
+        [
+          "视频",
+          "Video",
+          "https://www.youtube.com/watch?v=q0Q-Hy8TTps"
+        ],
+        [
+          "课件",
+          "Slides",
+          "https://web.stanford.edu/class/cs329z/slides/lecture05.pdf"
+        ]
+      ]
+    },
+    "telemetry": {
+      "code": "CS329Z",
+      "unit": "5",
+      "zh": "执行框架、持久化编排与观测",
+      "english": "Frameworks & Orchestration",
+      "related": false,
+      "links": [
+        [
+          "视频",
+          "Video",
+          "https://www.youtube.com/watch?v=q0Q-Hy8TTps"
+        ],
+        [
+          "课件",
+          "Slides",
+          "https://web.stanford.edu/class/cs329z/slides/lecture05.pdf"
+        ]
+      ]
+    },
+    "architecture": {
+      "code": "CS329Z",
+      "unit": "5",
+      "zh": "框架与编排",
+      "english": "Frameworks & Orchestration",
+      "related": true,
+      "links": [
+        [
+          "视频",
+          "Video",
+          "https://www.youtube.com/watch?v=q0Q-Hy8TTps"
+        ],
+        [
+          "课件",
+          "Slides",
+          "https://web.stanford.edu/class/cs329z/slides/lecture05.pdf"
+        ]
+      ]
+    },
+    "agent-loop": {
+      "code": "CS329Z",
+      "unit": "6",
+      "zh": "工作流与智能体设计模式",
+      "english": "Agent Design Patterns & Scaffolds",
+      "related": false,
+      "links": [
+        [
+          "视频",
+          "Video",
+          "https://www.youtube.com/watch?v=JC_pLC5EX_w"
+        ],
+        [
+          "课件",
+          "Slides",
+          "https://web.stanford.edu/class/cs329z/slides/lecture06.pdf"
+        ]
+      ]
+    },
+    "agent-eval": {
+      "code": "CS329Z",
+      "unit": "12",
+      "zh": "评估与基准设计",
+      "english": "Evaluation & Benchmark Design",
+      "related": false,
+      "links": [
+        [
+          "视频",
+          "Video",
+          "https://www.youtube.com/watch?v=_iVIugwpiUI"
+        ],
+        [
+          "课件",
+          "Slides",
+          "https://web.stanford.edu/class/cs329z/slides/lecture13.pdf"
+        ]
+      ]
+    },
+    "testing": {
+      "code": "CS329Z",
+      "unit": "13",
+      "zh": "评估基础设施与评分器",
+      "english": "Evaluation Infrastructure",
+      "related": true,
+      "links": [
+        [
+          "视频",
+          "Video",
+          "https://www.youtube.com/watch?v=J61-q-mk9y0"
+        ],
+        [
+          "课件",
+          "Slides",
+          "https://web.stanford.edu/class/cs329z/slides/lecture15.pdf"
+        ]
+      ]
+    },
+    "agent-security": {
+      "code": "CS329Z",
+      "unit": "",
+      "zh": "智能体安全、权限与沙箱",
+      "english": "Agent Safety & Guardrails",
+      "related": false,
+      "links": [
+        [
+          "视频",
+          "Video",
+          "https://www.youtube.com/watch?v=svGRZtwuUs4"
+        ],
+        [
+          "课件",
+          "Slides",
+          "https://web.stanford.edu/class/cs329z/slides/lecture17.pdf"
+        ]
+      ]
+    },
+    "isolation": {
+      "code": "CS329Z",
+      "unit": "",
+      "zh": "智能体安全、权限与沙箱",
+      "english": "Agent Safety & Guardrails",
+      "related": false,
+      "links": [
+        [
+          "视频",
+          "Video",
+          "https://www.youtube.com/watch?v=svGRZtwuUs4"
+        ],
+        [
+          "课件",
+          "Slides",
+          "https://web.stanford.edu/class/cs329z/slides/lecture17.pdf"
+        ]
+      ]
+    },
+    "python": {
+      "code": "CS106A",
+      "unit": "3 / 7 / 15",
+      "zh": "函数拆分、函数与文件读写",
+      "english": "Decomposition, functions and files",
+      "related": false,
+      "links": [
+        [
+          "模块文档",
+          "Modules",
+          "https://docs.python.org/3/tutorial/modules.html"
+        ]
+      ]
+    },
+    "git-linux": {
+      "code": "CS45",
+      "unit": "2 / 6 / 9–10",
+      "zh": "Shell、运行环境与版本控制",
+      "english": "Shell, environment and version control",
+      "related": false,
+      "links": []
+    },
+    "cpp": {
+      "code": "CS106L",
+      "unit": "3 / 14",
+      "zh": "引用与移动语义",
+      "english": "References and move semantics",
+      "related": false,
+      "links": []
+    },
+    "delivery": {
+      "code": "CS45",
+      "unit": "11 / 15",
+      "zh": "构建、DevOps 与容器",
+      "english": "DevOps and containers",
+      "related": true,
+      "links": []
+    },
+    "backend": {
+      "code": "CS142",
+      "unit": "",
+      "zh": "Web 服务器与数据存储",
+      "english": "Web Servers & Storage Tier",
+      "related": true,
+      "links": []
+    },
+    "protocols": {
+      "code": "CS142",
+      "unit": "",
+      "zh": "浏览器与服务器通信、HTTP",
+      "english": "Browser/Server Communication",
+      "related": true,
+      "links": []
+    },
+    "async": {
+      "code": "CS111",
+      "unit": "12–14",
+      "zh": "线程、锁与条件变量",
+      "english": "Threads, locks and condition variables",
+      "related": true,
+      "links": [
+        [
+          "协程文档",
+          "Coroutines",
+          "https://docs.python.org/3/library/asyncio-task.html"
+        ]
+      ]
+    },
+    "persistence": {
+      "code": "CS142",
+      "unit": "",
+      "zh": "存储层与数据库",
+      "english": "Storage Tier",
+      "related": true,
+      "links": []
+    },
+    "probability": {
+      "code": "CS109",
+      "unit": "2",
+      "zh": "条件概率与贝叶斯公式",
+      "english": "Conditioning and Bayes",
+      "related": false,
+      "links": []
+    },
+    "statistics": {
+      "code": "CS109",
+      "unit": "6",
+      "zh": "分布的矩与统计量",
+      "english": "Moments",
+      "related": true,
+      "links": []
+    },
+    "vectors": {
+      "code": "CS229",
+      "unit": "",
+      "zh": "线性代数复习讲义",
+      "english": "Linear Algebra Review",
+      "related": false,
+      "links": [
+        [
+          "讲义",
+          "Notes",
+          "https://cs229.stanford.edu/section/cs229-linalg.pdf"
+        ]
+      ]
+    },
+    "matrices": {
+      "code": "CS229",
+      "unit": "",
+      "zh": "线性代数复习讲义",
+      "english": "Linear Algebra Review",
+      "related": false,
+      "links": [
+        [
+          "讲义",
+          "Notes",
+          "https://cs229.stanford.edu/section/cs229-linalg.pdf"
+        ]
+      ]
+    },
+    "calculus": {
+      "code": "CS229",
+      "unit": "",
+      "zh": "线性代数复习讲义第 4 节 · 矩阵求导",
+      "english": "Linear Algebra Review §4 · Matrix calculus",
+      "related": true,
+      "links": [
+        [
+          "讲义",
+          "Notes",
+          "https://cs229.stanford.edu/section/cs229-linalg.pdf"
+        ]
+      ]
+    },
+    "ml-basics": {
+      "code": "CS229",
+      "unit": "1",
+      "zh": "监督与无监督学习",
+      "english": "Supervised and unsupervised learning",
+      "related": false,
+      "links": [
+        [
+          "原课",
+          "Lecture",
+          "https://see.stanford.edu/Course/CS229/47"
+        ]
+      ]
+    },
+    "linear": {
+      "code": "CS229",
+      "unit": "2",
+      "zh": "线性回归与梯度下降",
+      "english": "Linear regression and gradient descent",
+      "related": false,
+      "links": [
+        [
+          "原课",
+          "Lecture",
+          "https://see.stanford.edu/Course/CS229/54"
+        ]
+      ]
+    },
+    "gradient-descent": {
+      "code": "CS229",
+      "unit": "2",
+      "zh": "线性回归与梯度下降",
+      "english": "Linear regression and gradient descent",
+      "related": false,
+      "links": [
+        [
+          "原课",
+          "Lecture",
+          "https://see.stanford.edu/Course/CS229/54"
+        ]
+      ]
+    },
+    "logistic": {
+      "code": "CS229",
+      "unit": "3",
+      "zh": "过拟合与逻辑回归",
+      "english": "Overfitting and logistic regression",
+      "related": false,
+      "links": [
+        [
+          "原课",
+          "Lecture",
+          "https://see.stanford.edu/Course/CS229/42"
+        ]
+      ]
+    },
+    "loss-generalization": {
+      "code": "CS229",
+      "unit": "3",
+      "zh": "过拟合与逻辑回归",
+      "english": "Overfitting and logistic regression",
+      "related": false,
+      "links": [
+        [
+          "原课",
+          "Lecture",
+          "https://see.stanford.edu/Course/CS229/42"
+        ]
+      ]
+    },
+    "reinforcement-learning": {
+      "code": "CS229",
+      "unit": "16",
+      "zh": "马尔可夫决策过程与价值函数",
+      "english": "MDPs and value functions",
+      "related": false,
+      "links": [
+        [
+          "原课",
+          "Lecture",
+          "https://see.stanford.edu/Course/CS229/38"
+        ]
+      ]
+    },
+    "numpy": {
+      "code": "CS231N",
+      "unit": "",
+      "zh": "Python 与 NumPy 复习课",
+      "english": "Python / NumPy Review",
+      "related": false,
+      "links": [
+        [
+          "广播文档",
+          "Broadcasting",
+          "https://numpy.org/doc/stable/user/basics.broadcasting.html"
+        ]
+      ]
+    },
+    "optimization": {
+      "code": "CS231N",
+      "unit": "3",
+      "zh": "正则化与优化",
+      "english": "Regularization and optimization",
+      "related": false,
+      "links": []
+    },
+    "chain-rule": {
+      "code": "CS231N",
+      "unit": "4",
+      "zh": "神经网络与反向传播",
+      "english": "Neural networks and backpropagation",
+      "related": false,
+      "links": []
+    },
+    "neural-net": {
+      "code": "CS231N",
+      "unit": "4",
+      "zh": "神经网络与反向传播",
+      "english": "Neural networks and backpropagation",
+      "related": false,
+      "links": []
+    },
+    "cnn": {
+      "code": "CS231N",
+      "unit": "5–6",
+      "zh": "卷积网络与图像分类",
+      "english": "Convolutional networks",
+      "related": false,
+      "links": []
+    },
+    "transformer": {
+      "code": "CS231N",
+      "unit": "8",
+      "zh": "注意力与 Transformer",
+      "english": "Attention and Transformers",
+      "related": false,
+      "links": [
+        [
+          "论文",
+          "Paper",
+          "https://arxiv.org/abs/1706.03762"
+        ]
+      ]
+    },
+    "computer-vision": {
+      "code": "CS231N",
+      "unit": "9",
+      "zh": "目标检测与图像分割",
+      "english": "Detection and segmentation",
+      "related": false,
+      "links": []
+    },
+    "vlm": {
+      "code": "CS231N",
+      "unit": "16",
+      "zh": "视觉与语言",
+      "english": "Vision and Language",
+      "related": false,
+      "links": []
+    },
+    "world-models": {
+      "code": "CS231N",
+      "unit": "17",
+      "zh": "世界模型",
+      "english": "World Modeling",
+      "related": false,
+      "links": []
+    },
+    "pytorch": {
+      "code": "CS336",
+      "unit": "2",
+      "zh": "PyTorch 与资源估算",
+      "english": "PyTorch and resource accounting",
+      "related": false,
+      "links": [
+        [
+          "课堂代码",
+          "Class code",
+          "https://cs336.stanford.edu/spring2025-lectures/?trace=var%2Ftraces%2Flecture_02.json"
+        ]
+      ]
+    },
+    "precision": {
+      "code": "CS336",
+      "unit": "2",
+      "zh": "模型资源估算",
+      "english": "Resource accounting",
+      "related": true,
+      "links": [
+        [
+          "课堂代码",
+          "Class code",
+          "https://cs336.stanford.edu/spring2025-lectures/?trace=var%2Ftraces%2Flecture_02.json"
+        ]
+      ]
+    },
+    "training-stages": {
+      "code": "CS336",
+      "unit": "15–17",
+      "zh": "监督微调与强化学习",
+      "english": "SFT and reinforcement learning",
+      "related": false,
+      "links": []
+    },
+    "gpu": {
+      "code": "CS336",
+      "unit": "5",
+      "zh": "GPU 架构与性能",
+      "english": "GPUs",
+      "related": false,
+      "links": [
+        [
+          "课件",
+          "Slides",
+          "https://github.com/stanford-cs336/spring2025-lectures/blob/main/nonexecutable/2025%20Lecture%205%20-%20GPUs.pdf"
+        ]
+      ]
+    },
+    "hbm": {
+      "code": "CS336",
+      "unit": "5",
+      "zh": "GPU 架构与性能",
+      "english": "GPUs",
+      "related": false,
+      "links": [
+        [
+          "课件",
+          "Slides",
+          "https://github.com/stanford-cs336/spring2025-lectures/blob/main/nonexecutable/2025%20Lecture%205%20-%20GPUs.pdf"
+        ]
+      ]
+    },
+    "roofline": {
+      "code": "CS336",
+      "unit": "5",
+      "zh": "GPU 架构与性能",
+      "english": "GPUs",
+      "related": false,
+      "links": [
+        [
+          "课件",
+          "Slides",
+          "https://github.com/stanford-cs336/spring2025-lectures/blob/main/nonexecutable/2025%20Lecture%205%20-%20GPUs.pdf"
+        ]
+      ]
+    },
+    "collectives": {
+      "code": "CS336",
+      "unit": "7–8",
+      "zh": "模型并行与数据并行",
+      "english": "Parallelism",
+      "related": false,
+      "links": [
+        [
+          "课堂代码",
+          "Class code",
+          "https://cs336.stanford.edu/spring2025-lectures/?trace=var%2Ftraces%2Flecture_08.json"
+        ]
+      ]
+    },
+    "ddp": {
+      "code": "CS336",
+      "unit": "7–8",
+      "zh": "模型并行与数据并行",
+      "english": "Parallelism",
+      "related": false,
+      "links": [
+        [
+          "课堂代码",
+          "Class code",
+          "https://cs336.stanford.edu/spring2025-lectures/?trace=var%2Ftraces%2Flecture_08.json"
+        ]
+      ]
+    },
+    "fsdp": {
+      "code": "CS336",
+      "unit": "7–8",
+      "zh": "模型并行与数据并行",
+      "english": "Parallelism",
+      "related": false,
+      "links": [
+        [
+          "课堂代码",
+          "Class code",
+          "https://cs336.stanford.edu/spring2025-lectures/?trace=var%2Ftraces%2Flecture_08.json"
+        ]
+      ]
+    },
+    "parallel": {
+      "code": "CS336",
+      "unit": "7–8",
+      "zh": "模型并行与数据并行",
+      "english": "Parallelism",
+      "related": false,
+      "links": [
+        [
+          "课堂代码",
+          "Class code",
+          "https://cs336.stanford.edu/spring2025-lectures/?trace=var%2Ftraces%2Flecture_08.json"
+        ]
+      ]
+    },
+    "prefill": {
+      "code": "CS336",
+      "unit": "10",
+      "zh": "语言模型推理",
+      "english": "Inference",
+      "related": false,
+      "links": [
+        [
+          "课堂代码",
+          "Class code",
+          "https://cs336.stanford.edu/spring2025-lectures/?trace=var%2Ftraces%2Flecture_10.json"
+        ]
+      ]
+    },
+    "kv-cache": {
+      "code": "CS336",
+      "unit": "10",
+      "zh": "语言模型推理",
+      "english": "Inference",
+      "related": false,
+      "links": [
+        [
+          "课堂代码",
+          "Class code",
+          "https://cs336.stanford.edu/spring2025-lectures/?trace=var%2Ftraces%2Flecture_10.json"
+        ]
+      ]
+    },
+    "batch": {
+      "code": "CS336",
+      "unit": "10",
+      "zh": "语言模型推理",
+      "english": "Inference",
+      "related": false,
+      "links": [
+        [
+          "课堂代码",
+          "Class code",
+          "https://cs336.stanford.edu/spring2025-lectures/?trace=var%2Ftraces%2Flecture_10.json"
+        ]
+      ]
+    },
+    "prefix": {
+      "code": "CS336",
+      "unit": "10",
+      "zh": "推理性能与调度",
+      "english": "Inference",
+      "related": true,
+      "links": [
+        [
+          "课堂代码",
+          "Class code",
+          "https://cs336.stanford.edu/spring2025-lectures/?trace=var%2Ftraces%2Flecture_10.json"
+        ]
+      ]
+    },
+    "paged": {
+      "code": "CS336",
+      "unit": "10",
+      "zh": "推理性能与调度",
+      "english": "Inference",
+      "related": true,
+      "links": [
+        [
+          "课堂代码",
+          "Class code",
+          "https://cs336.stanford.edu/spring2025-lectures/?trace=var%2Ftraces%2Flecture_10.json"
+        ]
+      ]
+    },
+    "latency": {
+      "code": "CS336",
+      "unit": "10",
+      "zh": "推理性能与调度",
+      "english": "Inference",
+      "related": true,
+      "links": [
+        [
+          "课堂代码",
+          "Class code",
+          "https://cs336.stanford.edu/spring2025-lectures/?trace=var%2Ftraces%2Flecture_10.json"
+        ]
+      ]
+    },
+    "cost": {
+      "code": "CS336",
+      "unit": "10",
+      "zh": "推理性能与调度",
+      "english": "Inference",
+      "related": true,
+      "links": [
+        [
+          "课堂代码",
+          "Class code",
+          "https://cs336.stanford.edu/spring2025-lectures/?trace=var%2Ftraces%2Flecture_10.json"
+        ]
+      ]
+    },
+    "gateway": {
+      "code": "CS329S",
+      "unit": "",
+      "zh": "模型部署与服务",
+      "english": "Deployment",
+      "related": true,
+      "links": []
+    },
+    "scale": {
+      "code": "CS329S",
+      "unit": "",
+      "zh": "模型部署与服务",
+      "english": "Deployment",
+      "related": true,
+      "links": []
+    },
+    "k8s": {
+      "code": "CS329S",
+      "unit": "",
+      "zh": "机器学习基础设施",
+      "english": "ML Infrastructure and Platform",
+      "related": true,
+      "links": [
+        [
+          "Pod 文档",
+          "Pod lifecycle",
+          "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/"
+        ]
+      ]
+    },
+    "astar": {
+      "code": "CS221",
+      "unit": "5–6",
+      "zh": "搜索算法",
+      "english": "Search I & II",
+      "related": false,
+      "links": []
+    },
+    "pose": {
+      "code": "CS223A",
+      "unit": "",
+      "zh": "空间描述与变换",
+      "english": "Spatial Descriptions",
+      "related": false,
+      "links": []
+    },
+    "3d-geometry": {
+      "code": "CS223A",
+      "unit": "",
+      "zh": "空间描述与变换",
+      "english": "Spatial Descriptions",
+      "related": false,
+      "links": []
+    },
+    "robot-state": {
+      "code": "CS223A",
+      "unit": "",
+      "zh": "多关节系统",
+      "english": "Articulated Body Systems",
+      "related": false,
+      "links": []
+    },
+    "forward-kinematics": {
+      "code": "CS223A",
+      "unit": "",
+      "zh": "正运动学",
+      "english": "Forward Kinematics",
+      "related": false,
+      "links": []
+    },
+    "inverse-kinematics": {
+      "code": "CS223A",
+      "unit": "",
+      "zh": "逆运动学与工作空间",
+      "english": "Inverse Kinematics and Workspace",
+      "related": false,
+      "links": []
+    },
+    "dynamics": {
+      "code": "CS223A",
+      "unit": "",
+      "zh": "加速度与惯性",
+      "english": "Dynamics: Acceleration and Inertia",
+      "related": false,
+      "links": []
+    },
+    "control": {
+      "code": "CS223A",
+      "unit": "",
+      "zh": "关节空间控制",
+      "english": "Joint Space Control",
+      "related": false,
+      "links": []
+    },
+    "mujoco": {
+      "code": "CS223A",
+      "unit": "",
+      "zh": "机器人建模与动力学",
+      "english": "Modeling and dynamics",
+      "related": true,
+      "links": []
+    },
+    "motion-planning": {
+      "code": "CS237A",
+      "unit": "",
+      "zh": "运动规划与轨迹优化",
+      "english": "Planning and trajectory optimization",
+      "related": false,
+      "links": []
+    },
+    "state-estimation": {
+      "code": "CS237A",
+      "unit": "",
+      "zh": "定位与建图",
+      "english": "Localization and SLAM",
+      "related": false,
+      "links": []
+    },
+    "slam": {
+      "code": "CS237A",
+      "unit": "",
+      "zh": "定位与建图",
+      "english": "Localization and SLAM",
+      "related": false,
+      "links": []
+    },
+    "sensors": {
+      "code": "CS237A",
+      "unit": "",
+      "zh": "机器人感知与 ROS",
+      "english": "Robot perception and ROS",
+      "related": true,
+      "links": []
+    },
+    "ros2": {
+      "code": "CS237A",
+      "unit": "",
+      "zh": "机器人感知与 ROS",
+      "english": "Robot perception and ROS",
+      "related": true,
+      "links": []
+    },
+    "tf2": {
+      "code": "CS237A",
+      "unit": "",
+      "zh": "机器人感知与 ROS",
+      "english": "Robot perception and ROS",
+      "related": true,
+      "links": []
+    },
+    "imitation-learning": {
+      "code": "CS224R",
+      "unit": "",
+      "zh": "模仿学习",
+      "english": "Imitation Learning",
+      "related": false,
+      "links": []
+    },
+    "sim2real": {
+      "code": "CS224R",
+      "unit": "",
+      "zh": "从仿真到现实",
+      "english": "Sim-to-Real Transfer",
+      "related": false,
+      "links": []
+    },
+    "vla": {
+      "code": "CS224R",
+      "unit": "",
+      "zh": "视觉语言动作模型中的强化学习",
+      "english": "RL for VLAs",
+      "related": false,
+      "links": []
+    },
+    "robot-rl": {
+      "code": "CS224R",
+      "unit": "",
+      "zh": "机器人强化学习",
+      "english": "RL for Robots",
+      "related": false,
+      "links": []
+    },
+    "foundation-models": {
+      "code": "CS224R",
+      "unit": "",
+      "zh": "机器人学习与 VLA",
+      "english": "Robot learning and VLAs",
+      "related": true,
+      "links": []
+    },
+    "safety": {
+      "code": "CS237A",
+      "unit": "",
+      "zh": "运动规划与决策约束",
+      "english": "Planning and decision-making",
+      "related": true,
+      "links": []
+    },
+    "os-process-thread": {
+      "code": "CS111",
+      "unit": "",
+      "zh": "进程、调度、同步、内存与系统调用",
+      "english": "Processes, scheduling, synchronization, memory and system calls",
+      "related": true,
+      "links": [
+        [
+          "Python asyncio 文档",
+          "Python asyncio docs",
+          "https://docs.python.org/3/library/asyncio.html"
+        ]
+      ]
+    },
+    "os-cpu-context": {
+      "code": "CS111",
+      "unit": "",
+      "zh": "进程、调度、同步、内存与系统调用",
+      "english": "Processes, scheduling, synchronization, memory and system calls",
+      "related": true,
+      "links": [
+        [
+          "Python asyncio 文档",
+          "Python asyncio docs",
+          "https://docs.python.org/3/library/asyncio.html"
+        ]
+      ]
+    },
+    "os-concurrency-sync": {
+      "code": "CS111",
+      "unit": "",
+      "zh": "进程、调度、同步、内存与系统调用",
+      "english": "Processes, scheduling, synchronization, memory and system calls",
+      "related": true,
+      "links": [
+        [
+          "Python asyncio 文档",
+          "Python asyncio docs",
+          "https://docs.python.org/3/library/asyncio.html"
+        ]
+      ]
+    },
+    "os-virtual-memory-syscall": {
+      "code": "CS111",
+      "unit": "",
+      "zh": "进程、调度、同步、内存与系统调用",
+      "english": "Processes, scheduling, synchronization, memory and system calls",
+      "related": true,
+      "links": [
+        [
+          "Python asyncio 文档",
+          "Python asyncio docs",
+          "https://docs.python.org/3/library/asyncio.html"
+        ]
+      ]
+    },
+    "os-io-async": {
+      "code": "CS111",
+      "unit": "",
+      "zh": "进程、调度、同步、内存与系统调用",
+      "english": "Processes, scheduling, synchronization, memory and system calls",
+      "related": true,
+      "links": [
+        [
+          "Python asyncio 文档",
+          "Python asyncio docs",
+          "https://docs.python.org/3/library/asyncio.html"
+        ]
+      ]
+    },
+    "os-cache-lifecycle": {
+      "code": "CS111",
+      "unit": "",
+      "zh": "缓存生命周期与淘汰策略",
+      "english": "Cache lifecycle and eviction",
+      "related": true,
+      "links": [
+        [
+          "Python 缓存工具文档",
+          "Python functools cache docs",
+          "https://docs.python.org/3/library/functools.html"
+        ]
+      ]
+    },
+    "os-python-memory": {
+      "code": "CS111",
+      "unit": "",
+      "zh": "Python 对象生命周期与垃圾回收",
+      "english": "Python object lifetime and garbage collection",
+      "related": true,
+      "links": [
+        [
+          "垃圾回收文档",
+          "Garbage collector docs",
+          "https://docs.python.org/3/library/gc.html"
+        ],
+        [
+          "内存追踪文档",
+          "tracemalloc docs",
+          "https://docs.python.org/3/library/tracemalloc.html"
+        ]
+      ]
+    },
+    "os-linux-diagnostics": {
+      "code": "CS45",
+      "unit": "",
+      "zh": "Linux 进程与资源排查",
+      "english": "Linux process and resource diagnostics",
+      "related": true,
+      "links": [
+        [
+          "ps 手册",
+          "ps manual",
+          "https://man7.org/linux/man-pages/man1/ps.1.html"
+        ],
+        [
+          "top 手册",
+          "top manual",
+          "https://man7.org/linux/man-pages/man1/top.1.html"
+        ]
+      ]
+    }
+  }
+}

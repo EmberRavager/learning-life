@@ -1,0 +1,29 @@
+
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 14px; min-height: 48px; padding: 0 22px; border: 1px solid var(--line); font-size: 13px; font-weight: 700; }
+.button--primary { background: var(--accent); border-color: var(--accent); color: white; clip-path: var(--cut); }
+.button--primary:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.button--ghost { background: #0b151e88; }
+.button--complete { background: #173e37; border-color: var(--mint); color: var(--mint); }
+.button--full { width: 100%; margin-top: 24px; }
+.text-link { display: inline-flex; align-items: center; gap: 8px; color: var(--mint); font-size: 13px; font-weight: 700; }
+.eyebrow { display: flex; align-items: center; gap: 13px; color: var(--mint); }
+.eyebrow-line { width: 35px; height: 7px; transform: skewX(-28deg); background: repeating-linear-gradient(90deg, var(--accent) 0 8px, transparent 8px 12px); }
+.page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; margin-bottom: 38px; }
+.page-heading h1 { margin: 14px 0 10px; }
+.page-heading p { max-width: 690px; margin: 0; }
+.page-heading__aside { flex: 0 0 auto; }
+.status-badge { display: inline-flex; align-items: center; padding: 5px 9px; border: 1px solid var(--line); color: var(--muted); font: 600 10px "SFMono-Regular", Consolas, monospace; letter-spacing: .06em; }
+.status-mastered { color: var(--mint); border-color: #387c6c; }
+.status-learning { color: var(--blue); border-color: #426a8a; }
+.status-exposed { color: var(--amber); border-color: #806a3b; }
+.term-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.term-chip { display: inline-flex; align-items: center; min-height: 27px; padding: 4px 9px; border: 1px solid #3c5b63; color: #b7d6d2; background: #10232d; font-size: 11px; line-height: 1.4; }
+.term-chips--compact .term-chip { min-height: 22px; padding: 2px 7px; font-size: 10px; }
+.section-kicker { color: var(--mint); margin-bottom: 10px; }
+.section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 18px; }
+.section-heading small { color: var(--mint); }
+.section-heading h2 { margin: 5px 0 0; font-size: 24px; }
+.empty-state { padding: 28px; border: 1px dashed var(--line); color: var(--muted); }
+.fatal-state { width: min(760px, 90%); margin: 10vh auto; padding: 32px; border: 1px solid var(--accent); background: var(--panel); }
+.fatal-state small { color: var(--accent); }
+.fatal-state pre { white-space: pre-wrap; color: var(--muted); }

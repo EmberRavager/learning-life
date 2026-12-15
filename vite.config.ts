@@ -1,0 +1,24 @@
+
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL(".", import.meta.url));
+
+export default defineConfig({
+  base: "/learning-life/",
+  plugins: [react()],
+  build: {
+    outDir: "dist",
+    emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        home: root + "index.html",
+        graph: root + "physical-ai.html",
+        study: root + "cs107.html",
+        blog: root + "blog.html",
+        rag: root + "rag.html"
+      }
+    }
+  }
+});
