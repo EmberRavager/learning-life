@@ -317,6 +317,54 @@
       "git-linux",
       "os-process-thread",
       "os-python-memory"
+    ],
+    "net-addressing-tcp": [
+      "backend",
+      "os-io-async"
+    ],
+    "net-http-timeout-idempotency": [
+      "net-addressing-tcp",
+      "backend"
+    ],
+    "net-connection-pool": [
+      "net-addressing-tcp",
+      "net-http-timeout-idempotency"
+    ],
+    "net-dns-tls": [
+      "net-addressing-tcp"
+    ],
+    "polardb-architecture": [
+      "backend",
+      "persistence"
+    ],
+    "mysql-index": [
+      "polardb-architecture"
+    ],
+    "mysql-explain-slow-query": [
+      "mysql-index"
+    ],
+    "mysql-transaction-concurrency": [
+      "polardb-architecture",
+      "persistence"
+    ],
+    "mysql-connection-pool": [
+      "polardb-architecture",
+      "net-connection-pool"
+    ],
+    "mysql-ai-slow-query": [
+      "mysql-explain-slow-query",
+      "mysql-connection-pool"
+    ],
+    "hologres-olap-mpp": [
+      "polardb-architecture",
+      "mysql-explain-slow-query"
+    ],
+    "hologres-pg-vector": [
+      "hologres-olap-mpp",
+      "rag"
+    ],
+    "hologres-data-layout": [
+      "hologres-olap-mpp"
     ]
   },
   "prerequisites": [
@@ -887,6 +935,94 @@
     [
       "os-python-memory",
       "os-linux-diagnostics"
+    ],
+    [
+      "backend",
+      "net-addressing-tcp"
+    ],
+    [
+      "os-io-async",
+      "net-addressing-tcp"
+    ],
+    [
+      "net-addressing-tcp",
+      "net-http-timeout-idempotency"
+    ],
+    [
+      "backend",
+      "net-http-timeout-idempotency"
+    ],
+    [
+      "net-addressing-tcp",
+      "net-connection-pool"
+    ],
+    [
+      "net-http-timeout-idempotency",
+      "net-connection-pool"
+    ],
+    [
+      "net-addressing-tcp",
+      "net-dns-tls"
+    ],
+    [
+      "backend",
+      "polardb-architecture"
+    ],
+    [
+      "persistence",
+      "polardb-architecture"
+    ],
+    [
+      "polardb-architecture",
+      "mysql-index"
+    ],
+    [
+      "mysql-index",
+      "mysql-explain-slow-query"
+    ],
+    [
+      "polardb-architecture",
+      "mysql-transaction-concurrency"
+    ],
+    [
+      "persistence",
+      "mysql-transaction-concurrency"
+    ],
+    [
+      "polardb-architecture",
+      "mysql-connection-pool"
+    ],
+    [
+      "net-connection-pool",
+      "mysql-connection-pool"
+    ],
+    [
+      "mysql-explain-slow-query",
+      "mysql-ai-slow-query"
+    ],
+    [
+      "mysql-connection-pool",
+      "mysql-ai-slow-query"
+    ],
+    [
+      "polardb-architecture",
+      "hologres-olap-mpp"
+    ],
+    [
+      "mysql-explain-slow-query",
+      "hologres-olap-mpp"
+    ],
+    [
+      "hologres-olap-mpp",
+      "hologres-pg-vector"
+    ],
+    [
+      "rag",
+      "hologres-pg-vector"
+    ],
+    [
+      "hologres-olap-mpp",
+      "hologres-data-layout"
     ]
   ],
   "chapters": [
@@ -944,6 +1080,11 @@
       "具身学习",
       "Embodied learning",
       "reinforcement-learning imitation-learning world-models vla foundation-models robot-rl sim2real"
+    ],
+    [
+      "网络、数据库与分布式系统",
+      "Networking, Databases & Distributed Systems",
+      "net-addressing-tcp net-http-timeout-idempotency net-connection-pool net-dns-tls polardb-architecture mysql-index mysql-explain-slow-query mysql-transaction-concurrency mysql-connection-pool mysql-ai-slow-query hologres-olap-mpp hologres-pg-vector hologres-data-layout"
     ]
   ]
 }

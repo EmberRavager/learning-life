@@ -1717,6 +1717,11 @@
           "联系 Agent Runtime",
           "Session 缓存 TTL 为 30 分钟，第 40 分钟再次访问时，惰性清理才发现它已过期；如果一直没人访问，过期条目可能留在容器里。",
           "TTL 管失效时间，Cleanup 负责删除过期条目，Max Capacity 限制总量，LRU 在容量不足时优先淘汰最近最长时间未访问的数据。"
+        ],
+        [
+          "这轮学习形成的工程判断",
+          "TTL 为 30 分钟，不代表第 30 分钟就一定有后台任务把条目从内存中删除。惰性清理是在下一次访问时发现过期；主动清理由后台任务扫描。扫描太频繁或每次全量扫描会浪费资源，所以要控制频率、分批处理并设置清理预算。容量达到上限时，再按淘汰策略腾空间。",
+          "先分清三个动作：标记失效、实际删除、容量不足时淘汰。LRU 看最近访问时间，不是创建时间；FIFO 才看进入顺序。"
         ]
       ]
     },
@@ -1739,18 +1744,23 @@
           "联系 Agent Runtime",
           "Cache 和 Worker 都引用同一个 Session。Cache 删除后，Worker 仍可访问；Worker 也释放最后一个引用后，对象才具备释放条件。",
           "它们虽然互相引用、引用计数不为零，但从外部根对象不可达；循环 GC 可以识别并回收这类不可达循环。"
+        ],
+        [
+          "为什么 Worker 还在用，Cache 不能直接回收对象",
+          "Cache 删除的是自己持有的引用。如果 Worker 的局部变量、正在运行的协程或其他容器仍然引用这个 Session，对象就仍然可达，不能被当作垃圾回收。等最后一个外部引用释放后，对象才具备回收条件。循环引用也要看对象是否还能从外部根对象到达。",
+          "判断对象能不能回收，关键不是 Cache 是否删除，而是是否还有外部引用路径。"
         ]
       ]
     },
     "os-linux-diagnostics": {
       "intro": "线上服务变慢或内存上涨时，先观察进程和整机指标，再决定是否深入到线程、Python 分配和原生内存。",
       "section": "核心概念",
-      "idea": "ps 提供进程快照；top 持续刷新资源指标；RSS 表示进程当前驻留在物理内存中的页面。tracemalloc 能追踪一部分 Python 内存分配，但不覆盖所有原生扩展分配。",
+      "idea": "ps 提供进程快照，top 观察实时资源变化；RSS 表示当前驻留在物理内存中的页面，VMS 表示进程虚拟地址空间规模。tracemalloc 追踪一部分 Python 内存分配，但不覆盖所有原生扩展分配。",
       "example": "一个进程 CPU 接近 100%，可能只是接近占满一个核心；还要结合整机 Idle、核心数量和其他进程判断是否整体饱和。",
       "heading": "工程联系与易混点",
-      "extension": "ps 提供进程快照；top 持续刷新资源指标；RSS 表示进程当前驻留在物理内存中的页面。tracemalloc 能追踪一部分 Python 内存分配，但不覆盖所有原生扩展分配。",
+      "extension": "对象被释放不代表 RSS 会立刻下降。Python 内存分配器可能保留释放后的内存供后续复用；因此要区分对象回收、分配器复用和操作系统回收页面。",
       "quiz": "为什么 Python 对象已经释放，进程 RSS 仍可能保持较高？",
-      "answer": "因为 Python 内存分配器可能保留已释放的内存块供后续复用，不一定立即归还操作系统。",
+      "answer": "对象释放后，Python 分配器可能保留内存块供后续分配复用，不一定马上归还操作系统，所以 RSS 可以保持较高。",
       "walk": [
         [
           "先建立直觉",
@@ -1761,6 +1771,342 @@
           "联系 Agent Runtime",
           "一个进程 CPU 接近 100%，可能只是接近占满一个核心；还要结合整机 Idle、核心数量和其他进程判断是否整体饱和。",
           "因为 Python 内存分配器可能保留已释放的内存块供后续复用，不一定立即归还操作系统。"
+        ],
+        [
+          "对象回收后，为什么 RSS 可能不下降",
+          "Python 对象释放后，Python 分配器可能把内存块留在自己的管理区域里，供后续对象继续使用；它不一定马上把整块内存归还操作系统。因此对象数量减少、Python 分配器可复用空间增加、进程 RSS 下降，是三个不同层次的现象。",
+          "排查内存要区分活对象、Python 分配器、进程 RSS / VMS 和操作系统内存；tracemalloc 也不覆盖所有原生扩展分配。"
+        ]
+      ]
+    },
+    "net-addressing-tcp": {
+      "intro": "Agent Worker 要调用远程模型 API，首先要找到目标主机和服务，然后建立一条能区分开的 TCP 连接。",
+      "section": "从找到服务器到建立连接",
+      "idea": "IP 地址定位主机，端口定位主机上的网络服务。TCP 连接通常用四元组区分：源 IP、源端口、目标 IP、目标端口。三次握手不是验证用户身份，而是确认双方收发能力并同步初始序列号。",
+      "example": "Worker A 和 Worker B 都访问 47.1.2.3:443，但它们的源端口可能分别是 51001 和 51002。目标地址相同，四元组不同，所以服务器可以区分两条连接。",
+      "heading": "数据如何可靠地传过去",
+      "extension": "TCP 序列号按字节定位数据，ACK 表示接收方下一步期望收到的字节位置。丢包时可以重传；滑动窗口允许发送方在等待确认期间继续发送一定范围的数据，不必每段都停下来等。",
+      "quiz": "两个 Worker 访问同一个 IP 和端口，服务器为什么仍然能区分它们？",
+      "answer": "因为每条 TCP 连接还有源 IP 和源端口。四元组组合起来标识连接；服务器通过对应连接返回数据，不依赖 HTTP 请求头里的 Worker 名称。",
+      "walk": [
+        [
+          "IP 和端口分别解决什么问题",
+          "Worker 需要访问 api.example.com。DNS 先把域名解析为 IP，IP 帮它找到哪台主机；端口再告诉操作系统，数据应该交给这台主机上的哪个网络服务。",
+          "IP 找主机，端口找服务。DNS 解析成功，只说明拿到了地址，不代表 TCP 一定能连通。"
+        ],
+        [
+          "四元组和三次握手",
+          "多个 Worker 可以同时访问同一个服务器端口。操作系统结合源 IP、源端口、目标 IP、目标端口区分 TCP 连接。三次握手确认双向通信路径并同步序列号，不负责验证 API 用户身份。",
+          "四元组区分连接；TLS 证书验证服务器身份；API Key / Token 验证调用权限。"
+        ],
+        [
+          "序列号、ACK 和滑动窗口",
+          "TCP 把数据看成有序字节流。序列号标记数据从哪个字节开始，ACK 告诉发送方下一步期待哪个字节。滑动窗口让多段数据可以连续发送；丢包时通过重传恢复。",
+          "理解它们解决什么问题即可，不需要手算 TCP 内核状态机或拥塞控制公式。"
+        ]
+      ]
+    },
+    "net-http-timeout-idempotency": {
+      "intro": "TCP 负责传输字节，但业务服务还需要约定请求做什么、参数放哪里、成功或失败怎么表达，这就是 HTTP 的工作。",
+      "section": "HTTP 请求与响应",
+      "idea": "请求通常包含 Method、Path、Headers 和 Body；响应包含状态码、响应头和响应体。429 表示触发限流，502 常指网关收到异常上游响应，504 常指等待上游超时。超时后客户端不一定知道服务端是否已经完成操作。",
+      "example": "Agent 发送达人邀约，服务端其实已经发送成功，但响应在网络中丢失。Worker 看到 Read Timeout 后不能直接断定发送失败；重试必须沿用同一个 Idempotency Key，服务端用唯一约束或原子记录防止重复发送。",
+      "heading": "重试之前先确认结果是否可能已经产生",
+      "extension": "Connect Timeout 发生在建立连接阶段；Read Timeout 通常表示等待响应数据超出限制；Total Timeout 限制整个请求生命周期。对于有副作用的操作，重试要使用同一个业务幂等键，服务端原子地创建执行记录并保存结果。超时不等于服务端没执行。",
+      "quiz": "第一次请求超时后，如果重试时生成了一个新的 Idempotency Key，服务端还能仅凭这个键判断它是同一次业务操作吗？",
+      "answer": "不能。新键会被当作另一个操作。相同业务操作的所有重试必须复用同一个键，服务端还要用唯一约束或原子操作处理并发重复请求。",
+      "walk": [
+        [
+          "先看懂 HTTP 请求",
+          "Worker 用 POST 调用模型 API。Method 表示操作类型，Path 指向接口，Headers 携带认证和内容类型，Body 携带模型名和消息。响应状态码告诉调用方大致发生了什么。",
+          "429 通常要检查限流和配额；502 / 504 要沿网关到上游的链路排查，不能都当成参数错误。"
+        ],
+        [
+          "超时发生在哪一段",
+          "连接超时说明连接没有在预算内建立；读取超时说明请求可能已经送达，但响应数据没有及时到达；总超时限制整个请求耗时。不同 HTTP 客户端对 Read Timeout 的具体定义可能不同，流式场景尤其要确认。",
+          "客户端超时只能说明客户端没在期限内拿到结果，不能证明服务端没有执行。"
+        ],
+        [
+          "幂等键如何避免重复副作用",
+          "第一次发送邀约时生成业务操作键，例如 invite_001。请求超时后，重试继续使用 invite_001；服务端查到该操作已成功，就返回已保存的结果，而不是再发一次。",
+          "幂等不是只在客户端检查。服务端需要原子地占有这个键、记录执行状态，并处理并发重复请求。"
+        ]
+      ]
+    },
+    "net-connection-pool": {
+      "intro": "每次请求都重新建立 TCP / TLS 连接会产生额外开销。连接池把已经建立的连接保留下来，供后续请求复用。",
+      "section": "连接如何被复用",
+      "idea": "Keep-Alive 允许一条连接在一次 HTTP 请求结束后继续保持可用；连接池负责管理多条连接，分配给并发请求。连接池达到上限时，新请求通常先等待空闲连接，而不是必然立即创建新连接。",
+      "example": "连接池最多 20 条，20 条都在使用时，第 21 个请求等待。某个请求结束并归还连接后，等待中的请求可以拿到这条空闲连接继续工作。若等待超过 Pool Timeout，就会获取连接超时。",
+      "heading": "生产中为什么会耗尽",
+      "extension": "连接池大小需要按整个服务集群计算：实例数 × 每实例进程数 × 每进程池上限。盲目增大池子可能把更多并发压力推给数据库或上游服务；连接泄漏、长事务和慢请求也会让连接长期无法归还。",
+      "quiz": "连接池满了，一个请求等到空闲连接后，通常是重新建立 TCP 连接，还是复用归还的连接？",
+      "answer": "通常复用已经建立且仍然健康的空闲连接。只有连接失效、被关闭或池子需要扩容时才重新建立连接。",
+      "walk": [
+        [
+          "Keep-Alive 和连接池不是一回事",
+          "Keep-Alive 让连接可以在请求结束后继续保持；连接池则负责维护多条连接、分配和回收。前者是连接复用能力，后者是连接管理机制。",
+          "请求结束后归还连接不等于关闭连接。可复用的连接会留在池里。"
+        ],
+        [
+          "池子满了会怎样",
+          "假设池子最多 20 条连接，20 条都被占用时，第 21 个请求通常要等待。已有请求结束并归还连接后，等待者再获取这条连接；等太久就可能出现 PoolTimeout。",
+          "PoolTimeout 表示拿不到可用连接，不等于 SQL 本身执行超时。"
+        ],
+        [
+          "连接数要看整个服务",
+          "如果有多个服务实例、每个实例又有多个进程，每个进程各自维护连接池，总连接数会相乘。连接池越大不一定越快，数据库可能因过多并发连接而变慢。",
+          "排查时同时看连接获取耗时、连接占用时长、长事务、连接泄漏和数据库最大连接数。"
+        ]
+      ]
+    },
+    "net-dns-tls": {
+      "intro": "用户写的是域名，网络连接需要目标 IP。找到 IP 后，HTTPS 还要验证对方服务器并保护传输内容。",
+      "section": "DNS 负责找到地址",
+      "idea": "DNS 把域名解析为 IP。A 记录对应 IPv4，AAAA 对应 IPv6，CNAME 指向另一个域名。TTL 控制解析结果可缓存多久。NXDOMAIN 表示域名不存在，SERVFAIL 表示解析服务处理失败，DNS Timeout 表示查询没有及时得到响应。",
+      "example": "Pod 内访问模型域名失败，但本地电脑正常。应在发生问题的 Pod 内执行 nslookup，并查看 /etc/resolv.conf，因为 Pod 和本机可能使用不同的 DNS Resolver。",
+      "heading": "TLS 负责保护 HTTPS 通信",
+      "extension": "TLS 为 HTTP 提供加密、完整性保护和服务器身份验证。证书要检查有效期、域名匹配和可信证书链。DNS 成功但 TCP 超时，应转查网络连接；TCP 成功但 Certificate Expired，应检查 TLS 证书。不要为了绕过报错而关闭证书校验。",
+      "quiz": "域名已经解析出 IP，但连接目标 443 端口超时，应该优先排查 DNS 还是 TCP 网络？",
+      "answer": "优先排查 TCP 网络连接，例如 Pod 出口、路由、防火墙、安全组和目标端口。DNS 已经返回地址，但仍要确认该 IP 是否为预期地址。",
+      "walk": [
+        [
+          "DNS 解决找地址的问题",
+          "应用访问 api.example.com，先查本地或 DNS Resolver 缓存；没有可用结果时再查询 DNS，获得 IP。TTL 让解析结果能被缓存，避免每次请求都重新查询。",
+          "在 Pod 里解析和在笔记本上解析可能不同，排障要进入真正发生故障的运行环境。"
+        ],
+        [
+          "TLS 解决通信安全问题",
+          "HTTPS = HTTP over TLS。TLS 加密传输内容、检测数据篡改，并通过证书验证服务器身份。API Key 认证的是调用方权限，不是服务器证书的替代品。",
+          "Certificate has expired 指向证书有效期；Hostname mismatch 指向域名不匹配；Unknown CA 指向证书链不被信任。"
+        ]
+      ]
+    },
+    "polardb-architecture": {
+      "intro": "PolarDB for MySQL 主要承担业务事务：创建任务、更新状态、分配员工和保存执行记录。理解它的节点分工，才能知道读写请求应该去哪里。",
+      "section": "Proxy、RW、RO 和共享存储",
+      "idea": "常见 PolarDB 集群由数据库代理、读写计算节点、只读计算节点和共享存储组成。RW 处理写入并可处理读取；RO 主要分担读取。多个计算节点共享集群存储，节点不是各自维护一套完全独立的数据副本。",
+      "example": "Agent Worker 更新 Goal 状态时由 Proxy 路由到 RW；查询历史任务列表时，可以按配置路由到 RO。增加 RO 是增加读取计算能力，不会直接增加写入能力。",
+      "heading": "RO 节点怎么配置，以及代价是什么",
+      "extension": "通常先在 PolarDB 控制台增加只读节点，再为支持自动读写分离的集群地址配置读写模式和参与服务的节点，应用使用该集群地址。新增 RO 不代表所有 SELECT 自动走 RO；还要看代理配置。RO 存在同步延迟，跨连接、跨 Worker 不能默认读到刚刚提交的数据，关键查询要选择合适的一致性策略或走 RW。",
+      "quiz": "增加 RO 节点能否直接解决大量 UPDATE 带来的写入压力？为什么？",
+      "answer": "不能。RO 主要分担读取请求，写入仍由 RW 处理。写入压力需要检查 RW 资源、SQL、锁和事务。",
+      "walk": [
+        [
+          "为什么要分开读和写",
+          "大量 SELECT 与 UPDATE 如果都挤在同一个计算节点，会争抢 CPU、内存和 I/O。读写分离把可接受延迟的查询分配给 RO，让 RW 保留更多资源处理业务修改。",
+          "读写分离主要扩展读取能力，不是让单条 SQL 自动变快，也不是扩展写入能力。"
+        ],
+        [
+          "实际怎么配置",
+          "在控制台给集群增加 RO 节点，再配置支持自动读写分离的集群地址，选择读写模式、服务节点和一致性策略。应用使用集群地址，而不是把某台计算节点 IP 写死。",
+          "只增加 RO 不等于自动路由；代理地址和读写配置也要正确。调整连接地址或路由策略后，应用可能需要重建连接池连接。"
+        ],
+        [
+          "为什么可能读到旧数据",
+          "RW 提交更新后，RO 需要应用对应的数据变更。同步完成前，查询如果被路由到 RO，可能暂时读到旧状态。",
+          "历史列表和统计通常能容忍短暂延迟；刚修改完就要确认的关键状态，必须保证读写一致性。"
+        ]
+      ]
+    },
+    "mysql-index": {
+      "intro": "一张任务表有 100 万行，查询某个 task_id 时，如果没有索引，数据库可能逐行检查。索引就是数据库额外维护的查找结构，用空间和写入维护成本换查询时少读数据。",
+      "section": "B+ Tree 为什么能让查询更快",
+      "idea": "InnoDB 普通索引主要使用 B+ Tree。索引键按顺序组织，每个节点能保存多个键和子节点范围。查找时从根节点逐层选择分支，缩小范围，减少需要读取的索引页；不是把 100 万行重新排序，也不是每次从头扫描。",
+      "example": "查询 task_id='task_900000' 时，没有索引可能扫描很多数据行；有索引时，数据库从根节点比较键值，进入对应子节点，最后到叶子节点定位记录。SELECT * 如果使用二级索引，通常还要拿到主键再回主键索引取完整行，这叫回表。",
+      "heading": "主键、二级索引和联合索引",
+      "extension": "InnoDB 主键索引是聚簇索引，叶子节点保存完整行；二级索引叶子节点保存索引键和主键值。查询字段都在索引里时可能形成覆盖索引，避免回表。联合索引按字段顺序组织，例如 (creator,status,environment)，通常能利用最左前缀。字符串字段也能建索引；LIKE 'ali%' 通常能按前缀定位，LIKE '%ali%' 通常不能用普通 B+ Tree 做有效前缀定位。",
+      "quiz": "为什么 (creator,status) 联合索引通常能帮助查询 creator='alice'，却不能有效帮助只按 status 查询？",
+      "answer": "因为索引先按 creator 排序，再在相同 creator 范围内按 status 排序。只给 status 时，整个索引并没有按 status 全局有序，无法直接定位一个连续范围。",
+      "walk": [
+        [
+          "没有索引和有索引，查找过程差在哪里",
+          "没有合适索引时，数据库可能逐行检查数据页，直到找到匹配记录。有索引时，先读取根页，根据有序键选择一个子范围，再继续到叶子页。",
+          "B+ Tree 的优势不只是比较次数少，更重要的是每个节点包含很多键，减少磁盘页读取。"
+        ],
+        [
+          "为什么不是普通二分查找",
+          "二分查找通常在一个有序数组里每次把范围分成两半。B+ Tree 节点可以容纳许多键，一次读取一个节点就能在很多范围中选一个分支，更适合按页组织的磁盘数据。",
+          "节点分支多、树层数低，通常能减少索引页访问；实际效果还受缓存命中和数据分布影响。"
+        ],
+        [
+          "联合索引要按查询方式设计",
+          "(creator,status) 先按 creator 排序，再在同一个 creator 下按 status 排序。因此 creator、creator+status 可以利用；只按 status 查询通常不能有效利用最左前缀。",
+          "索引字段顺序要看高频查询组合、区分度和范围条件，不能只按字段名字或类型决定。"
+        ]
+      ]
+    },
+    "mysql-explain-slow-query": {
+      "intro": "建立索引后，查询仍然可能慢。原因可能是优化器判断全表扫描更便宜、扫描的数据太多、排序开销大，或者查询其实在等待锁和连接。",
+      "section": "EXPLAIN 让数据库解释执行计划",
+      "idea": "EXPLAIN 显示优化器准备如何执行 SQL。先看 type（访问方式）、possible_keys（可能使用的索引）、key（实际选择的索引）和 rows（估算检查行数）。ALL 通常表示全表扫描；但全表扫描不必然是错误，匹配绝大多数数据时它可能更划算。",
+      "example": "对 WHERE task_id='task_10086' 执行 EXPLAIN，如果 key 为 NULL、type 为 ALL、rows 接近全表行数，就要检查索引是否存在、字段类型是否匹配、查询是否写法不利于索引，以及优化器为什么没有选择它。",
+      "heading": "从发现到验证",
+      "extension": "不要只凭 SQL 文本猜。先拿到真实慢 SQL、执行计划、表结构、索引、数据量和实际耗时。函数包住索引字段（如 DATE(created_at)=...）可能让普通索引难以做范围定位，通常可以改为时间范围条件。EXPLAIN 是计划；EXPLAIN ANALYZE 会实际执行，使用前要考虑查询成本。",
+      "quiz": "EXPLAIN 显示 type=ALL、key=NULL、rows=1000000，说明什么？下一步该看什么？",
+      "answer": "优化器选择了全表扫描，预计检查约 100 万行。下一步要结合 SQL 条件、表结构、现有索引、数据分布和查询返回比例判断是否缺索引或扫描本身就是合理选择。",
+      "walk": [
+        [
+          "先确认数据库到底做了什么",
+          "EXPLAIN 可以看访问方式、可能索引、实际选择的索引和估算扫描行数。key 为 NULL 不等于一定有 bug；如果查询要返回大部分数据，扫描全表可能更便宜。",
+          "索引存在不等于优化器一定会使用。优化器按估算成本选择计划。"
+        ],
+        [
+          "慢查询不只是一种问题",
+          "慢可能来自缺索引、索引选择性差、回表过多、排序、数据倾斜、锁等待，也可能是应用等待连接池。要把 SQL 执行耗时与获取连接耗时分开看。",
+          "先分层定位瓶颈，再决定改 SQL、索引、事务还是连接池。"
+        ],
+        [
+          "函数条件和范围查询",
+          "WHERE DATE(created_at)='2026-12-17' 对索引字段做了函数计算，普通索引可能难以直接定位范围。改成 created_at >= 当天零点 AND created_at < 次日零点，通常更容易利用索引。",
+          "优化后要再次看执行计划，并在相同数据和负载条件下测量实际耗时。"
+        ]
+      ]
+    },
+    "mysql-transaction-concurrency": {
+      "intro": "Goal 分配可能需要更新员工任务数、创建执行记录、更新负责人。这几步属于一个业务动作，不能只成功一半。",
+      "section": "事务把相关修改作为一个整体",
+      "idea": "事务通过 COMMIT 提交、ROLLBACK 回滚。ACID 中原子性保证事务内的数据库修改要么一起提交、要么一起撤销；一致性依赖约束和业务规则；隔离性控制并发事务如何互相观察；持久性保证提交后的数据持久保存。",
+      "example": "更新员工任务数、插入执行记录、更新 Goal 负责人放在一个短事务里。如果第三步失败，ROLLBACK 撤销前两步尚未提交的修改。但数据库事务不能撤回已经发送出去的达人消息或已经完成的大模型调用。",
+      "heading": "锁、MVCC 和隔离级别",
+      "extension": "UPDATE 会自动获取相应排他锁；两个 Worker 先读同一个旧值再写回，可能出现 Lost Update。一个事务持锁、另一个等待是 Lock Wait；多个事务形成循环等待才是 Deadlock。普通 SELECT 通常通过 MVCC 的 Read View 读取可见版本；Undo Log 保存旧版本。InnoDB 默认通常是 RR：同一事务中的普通一致性读复用快照；RC 则每次一致性读通常创建新的 Read View。SELECT ... FOR UPDATE 是当前读，会加锁。",
+      "quiz": "A 持有一条记录的锁而一直不提交，B 等待。这一定是死锁吗？为什么？",
+      "answer": "不一定。只有一个事务等待另一个事务是锁等待；死锁需要多个事务形成循环等待。长时间持锁会让其他请求排队、占用连接并可能触发锁等待超时。",
+      "walk": [
+        [
+          "事务解决什么问题",
+          "多条数据库修改属于一个业务动作时，不能留下只成功一半的状态。短事务把相关 SQL 放在一起，成功就 COMMIT，失败就 ROLLBACK。",
+          "事务只能回滚事务内的数据库修改，不能撤回外部 API 已经产生的副作用。不要把耗时的 LLM 调用放进数据库事务。"
+        ],
+        [
+          "锁解决并发修改冲突",
+          "两个 Worker 同时读取 retry_count=3，各自加一后写回 4，就会丢失一次更新。UPDATE 会自动获取相应行锁；需要先读再决定怎么写时，可以用 SELECT ... FOR UPDATE。简单计数器通常可以直接用 retry_count=retry_count+1 原子更新。",
+          "锁等待是等待别人释放锁；死锁是多个事务互相等待形成环。A 长时间不提交会造成阻塞，但不必然是死锁。"
+        ],
+        [
+          "MVCC 让普通读取不必总等写锁",
+          "InnoDB 用 Undo Log 保存旧版本，Read View 决定当前事务能看到哪些版本。普通 SELECT 通常可以读取符合可见性规则的已提交旧版本；这不代表所有读写都没有锁。",
+          "RC 通常每次一致性读创建新 Read View；RR 的普通一致性读通常复用事务快照。FOR UPDATE 是当前读，规则不同。"
+        ]
+      ]
+    },
+    "mysql-connection-pool": {
+      "intro": "数据库连接不是每条 SQL 都重新建立。应用通常用连接池提前维护一批连接，Worker 需要查询时借出，完成后归还复用。",
+      "section": "连接池如何影响请求耗时",
+      "idea": "连接池限制应用同时占用的数据库连接数量。池满时，新请求会等待空闲连接；超过等待预算会出现获取连接超时。连接池上限是每个进程或实例的配置，整个集群的潜在连接数需要把实例数、进程数和每池上限相乘。",
+      "example": "4 个服务实例，每实例 5 个 Worker 进程，每个进程池最大 10 条，理论连接上限可达 4×5×10=200 条。只看一个实例的池大小，会低估数据库可能看到的总连接数。",
+      "heading": "排查与配置原则",
+      "extension": "PoolTimeout 不一定表示 SQL 慢；可能是连接池已满、连接未归还、事务太长或并发超过预算。盲目增大池子可能让更多 SQL 同时压到 PolarDB，导致 CPU、锁竞争和内存压力上升。要结合数据库最大连接数、实际活跃连接、连接获取耗时和 SQL 执行耗时配置。",
+      "quiz": "为什么把每个进程的连接池从 10 增加到 100，不一定让系统更快？",
+      "answer": "因为整个服务的连接数会乘以实例数和进程数，过多并发连接可能压垮数据库并增加锁竞争。应该先确认瓶颈是否在连接池，再结合数据库承载能力调整。",
+      "walk": [
+        [
+          "连接池满时不是无限创建连接",
+          "连接池有最大连接数。所有连接被占用时，新请求通常排队等空闲连接；某条请求结束并归还后，等待者复用这条连接。",
+          "等待到达 Pool Timeout 时，报错发生在获取连接阶段，SQL 可能还没开始执行。"
+        ],
+        [
+          "总连接数要按集群计算",
+          "每个进程可能维护自己的连接池。总上限约等于服务实例数 × 每实例进程数 × 每进程池上限。还要给管理连接、迁移任务和其他应用留余量。",
+          "连接池是并发控制手段，不是越大越好。先看连接获取耗时、连接占用时间和数据库资源。"
+        ]
+      ]
+    },
+    "mysql-ai-slow-query": {
+      "intro": "AI 可以把慢查询诊断流程自动化，但不能只看一条 SQL 就猜索引。它需要数据库提供真实证据，再提出可验证的优化假设。",
+      "section": "AI 慢查询优化闭环",
+      "idea": "先收集慢 SQL、执行计划、表结构、索引、数据量、字段区分度、锁等待、连接池耗时和 CPU / I/O 指标；再让 AI 归纳根因并生成候选 SQL 或索引；随后在测试环境比较结果正确性、执行计划、耗时和写入成本。",
+      "example": "一条 SQL 总耗时 3 秒，但连接池等待 2.5 秒、SQL 执行 100ms。AI 如果只改 SQL 就找错了方向；应先判断连接池耗尽、长事务或连接未归还。",
+      "heading": "AI 可以做什么，不能做什么",
+      "extension": "AI 适合做证据汇总、根因假设、SQL 改写候选、索引建议、测试用例和优化前后报告。它不能把自己的解释当成性能证明。DDL、索引变更和生产 SQL 修改应经过只读采集、权限校验、测试验证和人工审批，必要时准备回滚方案。",
+      "quiz": "AI 建议新增一个索引，为什么不能直接在生产库执行？",
+      "answer": "索引会占用空间并增加 INSERT、UPDATE、DELETE 的维护成本；还可能影响锁、资源和线上负载。需要先验证查询收益、写入代价、执行计划和变更风险，再审批上线。",
+      "walk": [
+        [
+          "AI 需要哪些证据",
+          "慢 SQL 本身不够。还需要 EXPLAIN、表结构、索引、数据分布、慢查询日志、连接池等待和数据库 CPU / I/O 指标。",
+          "把请求总耗时拆成连接等待、SQL 执行和网络传输，避免优化错层。"
+        ],
+        [
+          "让 AI 生成候选，而不是直接改生产",
+          "AI 可以提出索引或 SQL 改写方案，并解释预期收益和副作用。候选方案要在测试环境验证结果一致、扫描量和执行时间变化。",
+          "索引会增加写入维护成本；验证通过后再走审批和发布。"
+        ],
+        [
+          "持续观察优化是否真的有效",
+          "上线后比较 P50 / P95 / P99、扫描行数、CPU、锁等待、连接数和写入延迟。收益不符合预期时，撤销或回滚变更。",
+          "AI 的输出是优化假设，数据库实测才是证据。"
+        ]
+      ]
+    },
+    "hologres-olap-mpp": {
+      "intro": "PolarDB 适合高频业务读写；当问题变成统计上千万条历史执行记录时，查询会扫描、分组和聚合大量数据，需要更适合分析的系统。",
+      "section": "Hologres 为什么采用 MPP",
+      "idea": "Hologres 是实时数据仓库，偏向 OLAP 分析场景。MPP 把一个大型查询拆成多个子任务，让多个计算节点并行扫描和计算，最后汇总结果。并行不保证线性加速，数据分布、网络交换和汇总都会影响耗时。",
+      "example": "统计 1000 万条 Agent 执行记录的员工任务量和 Token 消耗时，可以把数据分给多个计算节点，各自聚合后再汇总；这与按 task_id 查一条记录的 OLTP 查询不同。",
+      "heading": "并行查询的代价",
+      "extension": "如果数据分布不均，一个节点拿到的数据远多于其他节点，就会形成 Data Skew，整体查询要等最慢的节点。节点之间为了 JOIN 或 GROUP BY 交换数据会产生 Shuffle，网络传输和结果汇总也会成为瓶颈。",
+      "quiz": "为什么多个 Hologres 计算节点都能并行处理数据，查询仍然可能被一个慢节点拖住？",
+      "answer": "查询通常要等所有必要子任务完成并汇总；如果数据倾斜让某个节点承担远多于其他节点的数据，它就会成为整个查询的瓶颈。",
+      "walk": [
+        [
+          "为什么 PolarDB 不一定适合所有统计任务",
+          "查单个 Goal、更新任务状态属于事务型操作；统计 30 天所有员工的任务完成率需要扫描、分组和聚合大量记录。两种查询的工作量完全不同。",
+          "OLTP 关注业务事务和单条记录；OLAP 关注大规模扫描、聚合和分析。"
+        ],
+        [
+          "MPP 如何分工",
+          "查询引擎生成执行计划，把扫描、过滤、聚合等工作拆给多个计算节点并行执行，最后汇总中间结果。",
+          "多个节点一起做的是同一个查询任务的不同部分，不是简单地把同一条 SQL 重复执行四次。"
+        ],
+        [
+          "并行也会遇到瓶颈",
+          "数据倾斜会让某个节点拿到过多数据；Shuffle 会让节点之间传输中间结果；最后还需要汇总。",
+          "并行节点数量增加不等于查询必然更快，数据分布和网络交换同样重要。"
+        ]
+      ]
+    },
+    "hologres-pg-vector": {
+      "intro": "Hologres 的 SQL 和客户端使用方式与 PostgreSQL 生态有较强兼容性，也能做向量检索；但它的产品定位不是 PostgreSQL 的简单托管版，也不是只为向量检索设计的数据库。",
+      "section": "它是什么，不是什么",
+      "idea": "Hologres 兼容 PostgreSQL Wire Protocol 和一部分 PostgreSQL SQL / 工具生态，但有自己的查询执行和分布式分析架构。它是实时数据仓库，支持结构化分析、全文和向量检索等能力。能做向量检索，不等于它就是专用向量数据库。",
+      "example": "RAG 场景可以把文本转换为 Embedding，在 Hologres 中存储并做相似度检索；同一个系统还可以结合结构化过滤和 SQL 分析。具体能力、索引类型和版本支持要以当前实例版本文档为准。",
+      "heading": "对工程师意味着什么",
+      "extension": "会 PostgreSQL 的 SQL、连接工具和驱动有助于上手 Hologres，但不能把 PostgreSQL 的底层执行、索引和事务行为完全套用到 Hologres。学习重点应转向 MPP、数据分布、存储布局和查询优化。",
+      "quiz": "Hologres 支持向量检索，是否就意味着它是一款专用向量数据库？",
+      "answer": "不是。它的核心定位是实时数据仓库，向量检索是它支持的能力之一；它还承担 SQL 分析和分布式查询。",
+      "walk": [
+        [
+          "为什么说它兼容 PostgreSQL，但不等于 PostgreSQL",
+          "连接协议和许多 SQL 使用方式兼容 PostgreSQL 生态，开发者可以复用不少客户端和工具；但 Hologres 有自己的分布式查询执行架构。",
+          "兼容协议和 SQL 不代表底层存储、执行计划、索引和事务实现完全相同。"
+        ],
+        [
+          "向量检索是能力，不是全部定位",
+          "文本先经过 Embedding 模型转换成向量，数据库可以按相似度找 Top-K 相关内容。Hologres 支持向量检索，也能结合结构化条件和分析 SQL。",
+          "它可以用于 RAG，但核心产品仍是实时数据仓库，不应只把它理解成向量数据库。"
+        ]
+      ]
+    },
+    "hologres-data-layout": {
+      "intro": "这是 Hologres 下一阶段的预习入口，目前还没有系统学习。它们共同回答一个问题：数据怎样存、怎样分布，才能让分析查询少读数据、少交换数据。",
+      "section": "下一阶段要解决的问题",
+      "idea": "行存更适合一次读取一整行；列存更适合分析时只读取少数几列。Distribution Key 影响数据分布到哪些计算节点；Clustering Key 影响数据在节点内的组织；分区帮助按时间或业务范围管理数据。",
+      "example": "统计所有执行记录的 token_usage 时，如果只需要 employee_id、created_at 和 token_usage，列存可以避免读取无关的大量列。数据分布合理，也能减少节点间的数据交换。",
+      "heading": "学习状态",
+      "extension": "本条目先作为知识图谱占位，尚未完成实际教学。后续会用一条真实的 Hologres 查询，逐步理解行列存、分布键、聚簇键和分区对执行计划的影响。",
+      "quiz": "为什么只读取三列做聚合时，列存通常比行存更有优势？",
+      "answer": "因为列存可以主要读取查询涉及的列，减少无关列的数据扫描和 I/O。这个知识点目前仍待系统学习。",
+      "walk": [
+        [
+          "待学习：行存与列存",
+          "先从同一张执行记录表比较：读取一条完整任务详情和统计大量记录的 token_usage，所需的数据形态不同。",
+          "这部分尚未正式学习，先不要把预习理解当成掌握。"
+        ],
+        [
+          "待学习：数据如何分布和组织",
+          "Distribution Key 影响数据落在哪个计算节点；Clustering Key 影响节点内的排序和组织；分区帮助按范围管理数据。",
+          "下一阶段会结合 EXPLAIN 和真实 SQL 验证，而不是只背定义。"
         ]
       ]
     }
@@ -1775,6 +2121,18 @@
     "gradient-descent": "for rate in (0.1, 1.0):\n    w = 1.0\n    for step in range(4):\n        print(rate, step, round(w, 3), round((w - 3)**2, 3))\n        w -= rate * 2 * (w - 3)",
     "linear": "import numpy as np\n\nx = np.array([1, 2])\ny = np.array([3, 6])\nfor w in (2, 3):\n    print(w, np.mean((w * x - y) ** 2))  # 2.5, 0.0",
     "async": "import asyncio\n\nasync def main():\n    a = asyncio.sleep(1, result=\"A\")\n    b = asyncio.sleep(1, result=\"B\")\n    print(await asyncio.gather(a, b))  # 约一秒后输出 ['A', 'B']\n\nasyncio.run(main())",
-    "kv-cache": "bytes_per_token = 2 * 32 * 8 * 128 * 2\ntokens = 4096\nsequences = 8\nprint(bytes_per_token * tokens * sequences / 1024**3)  # 4.0 GiB"
+    "kv-cache": "bytes_per_token = 2 * 32 * 8 * 128 * 2\ntokens = 4096\nsequences = 8\nprint(bytes_per_token * tokens * sequences / 1024**3)  # 4.0 GiB",
+    "os-linux-diagnostics": "ps -o pid,ppid,%cpu,%mem,rss,vsz,command -p <PID>\ntop -p <PID>\n# Python allocation snapshot (covers Python-tracked allocations)\npython -X tracemalloc=25 app.py",
+    "net-addressing-tcp": "Worker A: 10.0.0.5:51001 -> 47.1.2.3:443\nWorker B: 10.0.0.6:51002 -> 47.1.2.3:443\n\nTCP connection identity:\n(source IP, source port, destination IP, destination port)",
+    "net-http-timeout-idempotency": "POST /creator-invitations\nIdempotency-Key: invite_001\n\n# If the response times out, retry with the SAME key.\n# The server returns the saved result instead of sending twice.",
+    "polardb-architecture": "-- Add a read-only node in the PolarDB console.\n-- Configure a cluster endpoint for automatic read/write splitting.\n-- The application connects to the cluster endpoint.\n-- Critical read-after-write paths must use an appropriate consistency policy.",
+    "mysql-index": "CREATE INDEX idx_creator_status\nON agent_tasks(creator, status);\n\n-- Can use the leftmost prefix:\nWHERE creator = 'alice'\nWHERE creator = 'alice' AND status = 'running'\n\n-- Usually cannot efficiently use this index alone:\nWHERE status = 'running'",
+    "mysql-explain-slow-query": "EXPLAIN\nSELECT *\nFROM agent_tasks\nWHERE task_id = 'task_10086';\n\n-- Inspect: type, possible_keys, key, rows\n-- Then compare the actual runtime and the amount of data read.",
+    "mysql-transaction-concurrency": "START TRANSACTION;\nUPDATE goals SET status = 'running' WHERE id = 1001;\nINSERT INTO goal_executions(goal_id, employee_id) VALUES (1001, 2001);\nCOMMIT;\n\n-- If a database step fails before COMMIT:\nROLLBACK;",
+    "mysql-connection-pool": "Potential total connections\n= service instances × worker processes per instance × pool max size\n\n4 instances × 5 processes × 10 connections = 200",
+    "mysql-ai-slow-query": "Slow SQL + EXPLAIN + schema/indexes + data distribution\n                  + pool wait + DB CPU / I/O / lock metrics\n                                  ↓\n                         AI root-cause hypotheses\n                                  ↓\n                       candidate SQL / indexes\n                                  ↓\n                    test correctness and benchmark\n                                  ↓\n                       human approval and rollout",
+    "hologres-olap-mpp": "SELECT employee_id,\n       COUNT(*) AS task_count,\n       SUM(token_usage) AS total_tokens\nFROM agent_execution_logs\nWHERE created_at >= '2026-11-17'\nGROUP BY employee_id;",
+    "hologres-pg-vector": "Text -> Embedding model -> Vector\n                          ↓\n                Hologres vector search\n                          ↓\n                 Top-K relevant chunks\n                          ↓\n                LLM uses retrieved context",
+    "hologres-data-layout": "Next topics (not yet learned):\n- Row Store vs Column Store\n- Distribution Key\n- Clustering Key\n- Partitioning\n- Data skew and scan pruning"
   }
 }

@@ -414,6 +414,62 @@
     "cnn": [
       "手算小卷积核的输出",
       "改变步长并验证特征图尺寸"
+    ],
+    "net-addressing-tcp": [
+      "IP 地址和端口分别解决什么问题？",
+      "两个 Worker 访问同一个目标 IP:Port，TCP 如何区分连接？",
+      "三次握手是在验证用户身份吗？"
+    ],
+    "net-http-timeout-idempotency": [
+      "HTTP 请求的 Method、Headers、Body 分别承担什么信息？",
+      "为什么客户端 Read Timeout 不能证明服务端没有执行？",
+      "同一次业务操作重试时，为什么必须复用同一个幂等键？"
+    ],
+    "net-connection-pool": [
+      "连接池满时新请求通常会发生什么？",
+      "请求结束后为什么通常是归还并复用连接，而不是关闭连接？"
+    ],
+    "net-dns-tls": [
+      "DNS 已解析出 IP，但 TCP 连接超时，应该优先排查哪一层？",
+      "Certificate has expired 指向 DNS、TCP 还是 TLS？"
+    ],
+    "polardb-architecture": [
+      "RW 和 RO 节点分别承担什么工作？",
+      "增加 RO 节点能不能直接解决 UPDATE 写入压力？",
+      "为什么读写分离可能读到旧数据？"
+    ],
+    "mysql-index": [
+      "B+ Tree 为什么不需要逐行检查整张表？",
+      "主键索引和二级索引叶子节点保存的内容有什么区别？",
+      "为什么联合索引 (creator,status) 通常不能有效支持 status 单独查询？"
+    ],
+    "mysql-explain-slow-query": [
+      "EXPLAIN 的 key 和 rows 分别告诉你什么？",
+      "type=ALL、key=NULL 一定代表索引设计错误吗？"
+    ],
+    "mysql-transaction-concurrency": [
+      "事务的原子性解决什么问题？",
+      "一个事务持锁、另一个事务等待，为什么不一定是死锁？",
+      "RR 下普通 SELECT 为什么可能继续看到旧快照？"
+    ],
+    "mysql-connection-pool": [
+      "为什么总连接数要按实例数、进程数和每池上限相乘？",
+      "PoolTimeout 和 SQL 执行超时有什么区别？"
+    ],
+    "mysql-ai-slow-query": [
+      "AI 优化慢 SQL 需要收集哪些证据？",
+      "为什么 AI 生成的索引不能直接在生产库执行？"
+    ],
+    "hologres-olap-mpp": [
+      "OLTP 和 OLAP 分别更擅长处理什么问题？",
+      "为什么 MPP 查询可能被一个数据倾斜的节点拖慢？"
+    ],
+    "hologres-pg-vector": [
+      "Hologres 兼容 PostgreSQL 是否代表底层就是 PostgreSQL？",
+      "支持向量检索是否代表 Hologres 是专用向量数据库？"
+    ],
+    "hologres-data-layout": [
+      "为什么分析任务只读取少数几列时，列存可能更有优势？"
     ]
   },
   "practiceHints": {
@@ -505,6 +561,62 @@
     "os-linux-diagnostics": [
       "一个进程的百分比要结合核心数和整机 Idle 一起看。",
       "RSS 与 tracemalloc 的统计范围不同；释放对象后不要只看一次 RSS。"
+    ],
+    "net-addressing-tcp": [
+      "IP 找主机，端口找服务；想想四元组还包含哪两个来源信息。",
+      "把 TCP 连接和 HTTP 请求头分开理解。",
+      "握手关注通信能力和序列号同步，不是账号认证。"
+    ],
+    "net-http-timeout-idempotency": [
+      "Method 说明操作，Headers 放元信息，Body 放业务数据。",
+      "服务器可能已经执行，只是响应没到客户端。",
+      "新 key 会被服务端当作新操作。"
+    ],
+    "net-connection-pool": [
+      "池子到上限后，先等空闲连接或等待超时。",
+      "复用可以省掉重复建连和认证开销。"
+    ],
+    "net-dns-tls": [
+      "DNS 已经给出 IP，下一步检查网络连通性和端口。",
+      "证书有效期属于 TLS 证书校验。"
+    ],
+    "polardb-architecture": [
+      "RW 处理写入；RO 主要分担读取。",
+      "RO 不承担主写入路径。",
+      "数据变更要从 RW 同步到 RO。"
+    ],
+    "mysql-index": [
+      "每个 B+ Tree 节点有多个键和子分支，可以一次排除大量范围。",
+      "InnoDB 二级索引叶子节点包含主键值。",
+      "联合索引先按最左字段排序。"
+    ],
+    "mysql-explain-slow-query": [
+      "key 是实际选择的索引，rows 是估算检查行数。",
+      "如果要返回大部分记录，全表扫描可能更便宜。"
+    ],
+    "mysql-transaction-concurrency": [
+      "把多条业务修改放在一个事务里。",
+      "死锁需要循环等待，不是单向等待。",
+      "RR 的普通一致性读会复用事务快照。"
+    ],
+    "mysql-connection-pool": [
+      "连接池通常是进程级配置，多个实例和进程会叠加。",
+      "一个是获取连接阶段，一个是 SQL 已经执行后的耗时。"
+    ],
+    "mysql-ai-slow-query": [
+      "SQL 只是开始，还要看执行计划、表结构、数据量、锁和连接池。",
+      "索引会增加存储和写入维护成本。"
+    ],
+    "hologres-olap-mpp": [
+      "业务单条读写与海量聚合统计是不同负载。",
+      "整个查询通常要等待所有必要子任务并汇总。"
+    ],
+    "hologres-pg-vector": [
+      "协议和 SQL 兼容不等于底层执行引擎相同。",
+      "向量检索只是 Hologres 支持的能力之一。"
+    ],
+    "hologres-data-layout": [
+      "只读少数列时，行存可能需要读取整行，列存可以减少无关列读取。"
     ]
   }
 }

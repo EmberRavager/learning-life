@@ -1236,6 +1236,110 @@
           "https://man7.org/linux/man-pages/man1/top.1.html"
         ]
       ]
+    },
+    "net-addressing-tcp": {
+      "code": "",
+      "unit": "模块02",
+      "zh": "IP、端口与 TCP 连接",
+      "english": "IP、端口与 TCP 连接",
+      "related": false,
+      "links": []
+    },
+    "net-http-timeout-idempotency": {
+      "code": "",
+      "unit": "模块02",
+      "zh": "HTTP、超时与幂等重试",
+      "english": "HTTP、超时与幂等重试",
+      "related": false,
+      "links": []
+    },
+    "net-connection-pool": {
+      "code": "",
+      "unit": "模块02",
+      "zh": "Keep-Alive 与连接池",
+      "english": "Keep-Alive 与连接池",
+      "related": false,
+      "links": []
+    },
+    "net-dns-tls": {
+      "code": "",
+      "unit": "模块02",
+      "zh": "DNS 与 TLS / HTTPS",
+      "english": "DNS 与 TLS / HTTPS",
+      "related": false,
+      "links": []
+    },
+    "polardb-architecture": {
+      "code": "",
+      "unit": "模块02",
+      "zh": "PolarDB 架构与读写分离",
+      "english": "PolarDB 架构与读写分离",
+      "related": false,
+      "links": []
+    },
+    "mysql-index": {
+      "code": "",
+      "unit": "模块02",
+      "zh": "InnoDB 索引与 B+ Tree",
+      "english": "InnoDB 索引与 B+ Tree",
+      "related": false,
+      "links": []
+    },
+    "mysql-explain-slow-query": {
+      "code": "",
+      "unit": "模块02",
+      "zh": "EXPLAIN 与慢查询排查",
+      "english": "EXPLAIN 与慢查询排查",
+      "related": false,
+      "links": []
+    },
+    "mysql-transaction-concurrency": {
+      "code": "",
+      "unit": "模块02",
+      "zh": "事务、锁与 MVCC",
+      "english": "事务、锁与 MVCC",
+      "related": false,
+      "links": []
+    },
+    "mysql-connection-pool": {
+      "code": "",
+      "unit": "模块02",
+      "zh": "PolarDB 连接池与连接耗尽",
+      "english": "PolarDB 连接池与连接耗尽",
+      "related": false,
+      "links": []
+    },
+    "mysql-ai-slow-query": {
+      "code": "",
+      "unit": "模块02",
+      "zh": "AI 辅助慢查询优化",
+      "english": "AI 辅助慢查询优化",
+      "related": false,
+      "links": []
+    },
+    "hologres-olap-mpp": {
+      "code": "",
+      "unit": "模块02",
+      "zh": "Hologres、OLAP 与 MPP",
+      "english": "Hologres、OLAP 与 MPP",
+      "related": false,
+      "links": []
+    },
+    "hologres-pg-vector": {
+      "code": "",
+      "unit": "模块02",
+      "zh": "Hologres 与 PostgreSQL、向量检索",
+      "english": "Hologres 与 PostgreSQL、向量检索",
+      "related": false,
+      "links": []
+    },
+    "hologres-data-layout": {
+      "code": "",
+      "unit": "模块02",
+      "zh": "Hologres 行列存储与数据分布",
+      "english": "Hologres 行列存储与数据分布",
+      "related": false,
+      "links": []
     }
   }
 }
