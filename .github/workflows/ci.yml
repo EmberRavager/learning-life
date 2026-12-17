@@ -27,8 +27,6 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Validate content data
         run: npm run data:validate
-      - name: Verify generated content snapshots
-        run: npm run data:verify
       - name: Type check
         run: npm run typecheck
       - name: Unit tests

@@ -46,7 +46,7 @@ src/
     state/              Browser-compatible progress and preference stores
     utils/              Search, i18n and evaluation metrics
   styles/               Tokens, global, layout, component and page styles
-scripts/                Data migration and integrity validation
+scripts/                Content integrity validation
 tests/                  Unit and data-integrity tests
 legacy/                 Read-only snapshot of the previous static implementation
 ```
@@ -64,11 +64,4 @@ No migration step clears these keys. The new stores read and write the same form
 
 ## Content updates
 
-Edit the JSON files under `src/data/`. The one-time import command can regenerate them from the preserved source files under `legacy/`:
-
-```bash
-npm run data:migrate
-npm run data:validate
-```
-
-The `legacy/` directory is retained for provenance and rollback; it is not included in the deployed Vite bundle.
+Edit the JSON files under `src/data/`; they are the canonical, actively maintained learning content. The original static data and implementation are preserved under `legacy/` for provenance and rollback. Do not regenerate `src/data/` from `legacy/`, because the current learning notes and knowledge graph have evolved beyond that original snapshot. Run `npm run data:validate` after content changes.
