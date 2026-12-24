@@ -1,4 +1,5 @@
 
+import { labs } from "../visual-lab/models";
 import type { Language, Topic } from "../../types";
 import { topicTitle, topicDescription } from "../../data";
 import { StatusBadge } from "../../components/StatusBadge";
@@ -37,6 +38,7 @@ export function TopicInspector({ topic, status, prerequisites, dependents, langu
           <button type="button" key={item.id} onClick={() => onSelect(item.id)}>{topicTitle(item, language)} ↗</button>
         )) : <span>—</span>}
       </div>
+      {labs.filter(lab=>lab.topics.includes(topic.id)).map(lab=><a key={lab.id} className="note-lab-link" href={"lab.html#"+lab.id+"/1"}><span>◇ INTERACTIVE LAB</span><strong>{lab.title}</strong><small>打开交互实验 ↗</small></a>)}
       <a className="button button--primary button--full" href={"cs107.html#note:" + topic.id}>打开学习手记 ↗</a>
     </aside>
   );

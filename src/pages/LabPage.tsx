@@ -1,0 +1,91 @@
+import { useEffect, useState } from "react";
+import { labs, resolveLab } from "../features/visual-lab/models";
+import { Stage } from "../features/visual-lab/Stage";
+import { topicById,topicTitle } from "../data";
+import { usePreferencesStore } from "../shared/state/preferences";
+
+const types={setup:"基线",problem:"问题",solution:"改进",compare:"对比"};
+const categoryNames=[...new Set(labs.map(lab=>lab.category))];
+const readSeen=():string[]=>{try{const x:unknown=JSON.parse(localStorage.getItem("ember-visual-lab-visited-v1")||"[]");return Array.isArray(x)?x.filter(v=>typeof v==="string"):[];}catch{return[];}};
+export function LabPage(){
+ const language=usePreferencesStore(s=>s.language), en=language==="en";
+ const [target,setTarget]=useState(()=>resolveLab(window.location.hash));
+ const lab=labs.find(l=>l.id===target.id)??labs[0];
+ const [value,setValue]=useState(lab.control.defaultValue),[paused,setPaused]=useState(false),[stamp,setStamp]=useState(0),[visited,setVisited]=useState(readSeen),[directory,setDirectory]=useState(false);
+ const step=lab.steps[target.step],scene=lab.scene(target.step,value);
+ const previous=target.step>0?lab.scene(target.step-1,value):null;
+ const changed=previous?scene.metrics.flatMap(metric=>{const prior=previous.metrics.find(m=>m.label===metric.label);return prior&&prior.value!==metric.value?[{label:metric.label,before:prior.value,after:metric.value}]:[]}):[];
+ const choose=(id:string,index:number)=>{
+  const dest=labs.find(l=>l.id===id)??labs[0],next=Math.max(0,Math.min(dest.steps.length-1,index));
+  if(id!==target.id){setValue(dest.control.defaultValue);setDirectory(false);}
+  setTarget({id:dest.id,step:next});
+  window.location.hash=dest.id+"/"+(next+1);
+ };
+ useEffect(()=>{
+  const update=()=>{const resolved=resolveLab(window.location.hash);setTarget(old=>old.id===resolved.id&&old.step===resolved.step?old:resolved);};
+  window.addEventListener("hashchange",update);return()=>window.removeEventListener("hashchange",update);
+ },[]);
+ useEffect(()=>{setValue(lab.control.defaultValue);},[lab.id]);
+ useEffect(()=>{
+  const key=target.id+"/"+target.step;
+  setVisited(old=>old.includes(key)?old:[...old,key]);
+ },[target.id,target.step]);
+ useEffect(()=>{try{localStorage.setItem("ember-visual-lab-visited-v1",JSON.stringify(visited));}catch{}},[visited]);
+ useEffect(()=>{
+  const keydown=(event:KeyboardEvent)=>{
+   const tag=(event.target as HTMLElement|null)?.tagName||"";
+   if(event.metaKey||event.ctrlKey||event.altKey||["INPUT","TEXTAREA","BUTTON","A","SELECT"].includes(tag))return;
+   if(event.key==="ArrowRight"&&target.step<lab.steps.length-1){event.preventDefault();choose(lab.id,target.step+1);}
+   else if(event.key==="ArrowLeft"&&target.step>0){event.preventDefault();choose(lab.id,target.step-1);}
+   else if(event.key===" "){event.preventDefault();setPaused(p=>!p);}
+   else if(event.key.toLowerCase()==="r"){setStamp(x=>x+1);setPaused(false);}
+  };
+  window.addEventListener("keydown",keydown);return()=>window.removeEventListener("keydown",keydown);
+ },[lab.id,target.step]);
+ const total=labs.reduce((a,l)=>a+l.steps.length,0),count=visited.filter(key=>labs.some(l=>l.steps.some((_,i)=>key===l.id+"/"+i))).length;
+ const nextLab=labs[labs.indexOf(lab)+1];
+ return <div className="lab-shell">
+  <aside className={"lab-sidebar"+(directory?" is-open":"")}>
+   <div className="lab-sidebar-header"><div className="lab-mark"><span className="lab-eyebrow">FIELD MANUAL  ·  01</span><strong>{en?"Learning Lab":"知识实验室"}</strong></div><button className="lab-mobile-open" onClick={()=>setDirectory(x=>!x)} aria-expanded={directory}>{directory?"收起":"课程"}</button></div>
+   <div className="lab-directory">
+    <p>{en?"A visual field guide":"从原理，到真实的问题。"}<br/><span>{labs.length} {en?"labs":"个交互实验"} · {total} {en?"steps":"个步骤"}</span></p>
+    {categoryNames.map((category,i)=><div key={category} className="lab-category"><div className="lab-category-title"><span className={"category-dot cat-"+i}/><small>{String(i+1).padStart(2,"0")}</small>{category}</div>
+     {labs.filter(l=>l.category===category).map(l=><a key={l.id} href={"#"+l.id+"/1"} className={l.id===lab.id?"is-selected":""} aria-current={l.id===lab.id?"page":undefined} onClick={event=>{event.preventDefault();choose(l.id,0);}}><span className="lab-tree-icon">{visited.filter(k=>k.startsWith(l.id+"/")).length===l.steps.length?"✓":"◇"}</span><span>{en?l.english:l.title}</span><small>{visited.filter(k=>k.startsWith(l.id+"/")).length}/{l.steps.length}</small></a>)}
+    </div>)}
+    <div className="lab-side-links"><a href="physical-ai.html">完整知识图谱 ↗</a><a href="cs107.html#course-map">原有课程与笔记 ↗</a></div>
+   </div>
+   <div className="lab-progress"><div><span>{en?"Steps explored":"已探索步骤（不等于掌握）"}</span><b>{count}/{total}</b></div><div className="lab-progress-bar"><span style={{width:(count/total*100)+"%"}}/></div></div>
+  </aside>
+  <section className="lab-workspace" aria-label="Learning experiment">
+    <div className="lab-heading"><div><div className="lab-eyebrow">{lab.category} <span> / </span> {String(labs.indexOf(lab)+1).padStart(2,"0")}</div><h1>{en?lab.english:lab.title}</h1><p>{lab.description}</p></div><div className="lab-tags"><span>◎ {lab.steps.length} 步</span><span>◇ 可调参数</span><span>SVG 模型</span></div></div>
+    <div className="lab-canvas">
+      <div className="lab-hud">{scene.metrics.map(metric=><div className={"lab-metric tone-"+(metric.tone??"muted")} key={metric.label}><span>{metric.label}</span><strong>{metric.value}</strong></div>)}</div>
+      <div className="lab-stage-top"><div><span className="live-pulse"/> <b>{paused?"PAUSED":"LIVE MODEL"}</b><small> · 教学模拟 / 非生产测量</small></div><div className="lab-stage-buttons"><button data-testid="lab-replay" onClick={()=>{setStamp(x=>x+1);setPaused(false);}} title="R">↻ {en?"Replay":"重播"}</button><button data-testid="lab-pause" aria-pressed={paused} onClick={()=>setPaused(x=>!x)} title="Space">{paused?"▶":"Ⅱ"} {paused?(en?"Resume":"继续"):(en?"Pause":"暂停")}</button></div></div>
+      <Stage scene={scene} paused={paused} stamp={stamp} label={lab.title+"："+step.title}/>
+      <div className="lab-legend"><span><i/> 请求 / 事件</span><span><i/> 等待或风险</span><span><i/> 未激活连接</span></div>
+      <div className="lab-mobile-nodes" aria-label="场景状态文字版">{scene.nodes.map(node=><div key={node.id}><b>{node.label}</b><span>{node.sub}</span></div>)}</div>
+      <div className="lab-control">
+       <div><label htmlFor="lab-var">{lab.control.label}</label><strong>{value.toFixed(lab.control.step<1?2:0)} <small>{lab.control.unit}</small></strong></div>
+       <input id="lab-var" type="range" min={lab.control.min} max={lab.control.max} step={lab.control.step} value={value} onChange={e=>setValue(Number(e.target.value))} aria-label={lab.control.label}/>
+       <button onClick={()=>setValue(lab.control.defaultValue)}>{en?"Reset":"恢复默认"}</button>
+      </div>
+      <p className="lab-caption">{scene.caption}</p>
+    </div>
+    <div className="lab-timeline">
+      <div><b>{en?"Experiment timeline":"实验时间线"}</b><span>STEP {target.step+1} / {lab.steps.length}</span></div>
+      <ol>{lab.steps.map((item,i)=><li key={item.title}><button className={target.step===i?"active":i<target.step?"done":""} aria-current={target.step===i?"step":undefined} onClick={()=>choose(lab.id,i)}><span>{i<target.step?"✓":i+1}</span><small>{item.title}</small></button></li>)}</ol>
+    </div>
+  </section>
+  <aside className="lab-guide">
+    <div className="lab-guide-card">
+      <div className="lab-guide-top"><span>STEP {String(target.step+1).padStart(2,"0")} / {String(lab.steps.length).padStart(2,"0")}</span><span className={"lab-step-type "+step.type}>{types[step.type]}</span></div>
+      <div key={lab.id+target.step} className="lab-guide-copy"><h2>{step.title}</h2><p>{step.body}</p><div className={"lab-insight "+step.type}><span>◇ {step.type==="problem"?"注意":"核心原理"}</span><p>{step.insight}</p></div></div>
+      {changed.length>0&&<div className="lab-step-changes"><div className="lab-eyebrow">这一阶段发生了什么 / WHAT CHANGED</div>{changed.slice(0,4).map(change=><div key={change.label}><span>{change.label}</span><b><del>{change.before}</del> → {change.after}</b></div>)}</div>}
+      <div className="lab-guide-actions"><button disabled={target.step===0} onClick={()=>choose(lab.id,target.step-1)}>← 上一步</button><button className="lab-next" data-testid="lab-next" disabled={target.step===lab.steps.length-1&&!nextLab} onClick={()=>target.step<lab.steps.length-1?choose(lab.id,target.step+1):nextLab&&choose(nextLab.id,0)}>{target.step<lab.steps.length-1?"下一步":nextLab?"下一实验":"全部完成"} →</button></div>
+      <div className="lab-shortcuts">← → 步骤　 R 重播　 Space 暂停</div>
+    </div>
+    <div className="lab-guide-card lab-guide-outline"><div className="lab-eyebrow">你将理解 / OUTCOMES</div><ul>{lab.steps.map((s,i)=><li key={s.title} className={visited.includes(lab.id+"/"+i)?"seen":""}><span>{visited.includes(lab.id+"/"+i)?"✓":"○"}</span>{s.title}</li>)}</ul></div>
+    <div className="lab-guide-card lab-related"><div className="lab-eyebrow">连接原有课程</div>{lab.topics.map(id=>{const topic=topicById.get(id);return topic?<a key={id} href={"cs107.html#note:"+id}>{topicTitle(topic,language)} <span>↗</span></a>:null;})}</div>
+  </aside>
+ </div>;
+}

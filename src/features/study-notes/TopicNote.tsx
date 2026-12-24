@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { labs } from "../visual-lab/models";
 import { guide, classes, parents, shortNotes, workedExamples, checks, practiceHints, allTopics, topicTitle } from "../../data";
 import { useProgressStore } from "../../shared/state/progress";
 import { usePreferencesStore } from "../../shared/state/preferences";
@@ -46,6 +47,7 @@ export function TopicNote({ topic }: { topic: Topic }) {
         </a>
       )}
 
+      {labs.filter(lab=>lab.topics.includes(topic.id)).map(lab=><a className="note-lab-link" key={lab.id} href={"lab.html#"+lab.id+"/1"}><span>◇ INTERACTIVE LAB</span><strong>{lab.title}</strong><small>动手改变参数，观察状态和结果 ↗</small></a>)}
       <div className="note-body">
         <h2>{note.section}</h2>
         <p className="note-lead">{note.idea}</p>

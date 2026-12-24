@@ -14,6 +14,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         home: root + "index.html",
+        lab: root + "lab.html",
         graph: root + "physical-ai.html",
         study: root + "cs107.html",
         blog: root + "blog.html",

@@ -1,5 +1,6 @@
 
 import { allTopics, course, posts, topicTitle } from "../../data";
+import { labs } from "../../features/visual-lab/models";
 import type { Language } from "../../types";
 
 export interface SearchEntry {
@@ -39,7 +40,10 @@ export function buildSearchIndex(language: Language): SearchEntry[] {
     href: "blog.html#" + post.id
   }));
 
+  const labEntries = labs.map(lab => ({kind: language === "zh" ? "互动实验" : "Lab", title: language === "zh" ? lab.title : lab.english, detail: lab.description + " · " + lab.english, href: "lab.html#" + lab.id + "/1"}));
+
   return [
+    ...labEntries,
     ...topicEntries,
     ...lessonEntries,
     ...postEntries,

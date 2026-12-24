@@ -39,7 +39,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
         </div>
         <div className="search-results">
           {results.length ? results.map((entry) => (
-            <a href={entry.href} className="search-result" key={entry.kind + entry.href} onClick={onClose}>
+            <a href={entry.href} className="search-result" key={entry.kind + entry.href + entry.title} onClick={onClose}>
               <span className="search-result__kind">{entry.kind}</span>
               <span className="search-result__body">
                 <strong>{entry.title}</strong>
