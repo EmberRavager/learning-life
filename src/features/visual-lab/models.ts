@@ -1,6 +1,6 @@
 export type Tone = "teal" | "blue" | "amber" | "violet" | "red" | "muted";
-export type VisualNode = { id: string; label: string; sub: string; x: number; y: number; tone: Tone; kind?: "user" | "server" | "queue" | "database" | "file" | "agent" | "plain"; level?: number };
-export type Edge = { from: string; to: string; tone?: Tone; active?: boolean; label?: string; dashed?: boolean };
+export type VisualNode = { id: string; label: string; sub: string; x: number; y: number; tone: Tone; kind?: "user" | "server" | "queue" | "database" | "file" | "agent" | "plain"; level?: number; units?: number; capacity?: number };
+export type Edge = { from: string; to: string; tone?: Tone; active?: boolean; label?: string; dashed?: boolean; failed?: boolean; volume?: number };
 export type Metric = { label: string; value: string; tone?: Tone };
 export type Scene = { nodes: VisualNode[]; edges: Edge[]; metrics: Metric[]; caption: string; chart?: { points: number[]; rate: number }; grid?: { width: number; height: number; blocked: number[]; path: number[] | null; start: number; end: number } };
 export type Step = { title: string; body: string; insight: string; type: "setup" | "problem" | "solution" | "compare" };
@@ -59,12 +59,12 @@ const queueLab:Lab={
   const workers=step>=3?4:2,rate=step===2?5:3, demand=step===0?Math.min(value,4):value;
   const accepted=step===4?Math.min(demand,workers*rate):demand;
   const q=buildQueue(accepted,workers,rate);
-  const nodes=[n("users","用户",demand+" 个任务",115,320,"blue","user"),n("queue","调度队列",q.queued+" 等待",310,260,q.queued?"amber":"teal","queue")];
-  const edges=[e("users","queue","blue",true,"提交")];
+  const nodes=[{...n("users","用户",demand+" 个任务",125,330,"blue","user"),units:demand},{...n("queue","调度队列",q.queued+" 等待",330,265,q.queued?"amber":"teal","queue"),units:q.queued}];
+  const edges=[{...e("users","queue","blue",true,step===4?"准入":"提交"),volume:accepted}];
   for(let i=0;i<workers;i++){
-   const id="w"+i,x=workers===2?575:525+(i%2)*180,y=workers===2?145+i*180:125+Math.floor(i/2)*195;
+   const id="w"+i,x=workers===2?575:525+(i%2)*180,y=workers===2?112+i*245:105+Math.floor(i/2)*245;
    const count=Math.min(rate,Math.max(0,q.completed-i*rate));
-   nodes.push(n(id,"Worker "+(i+1),count+" / "+rate+" 槽",x,y,count===rate?"amber":"teal","server",count/rate*100));edges.push(e("queue",id,"teal",count>0));
+   nodes.push({...n(id,"Worker "+(i+1),count+" / "+rate+" 槽",x,y,count===rate?"amber":"teal","server",count/rate*100),units:count,capacity:rate});edges.push({...e("queue",id,"teal",count>0),volume:count});
   }
   return {nodes,edges,metrics:[m("到达",demand),m("容量",q.capacity),m("完成",q.completed,"teal"),m("积压",q.queued,q.queued?"amber":"teal"),m("上游等待",demand-accepted)],caption:"离散时间片教学模型；基线最多4件，后续使用设定峰值。容量 = Worker 数 × 单轮处理量。"};
  }
@@ -97,7 +97,7 @@ const requestLab:Lab={
  scene(step,v){
   const writes=step===0?0:step===3?2:1,failed=step===2;
   const nodes=[n("client","客户端",step===2?"超时":step===4?"复用 K-01":"请求 K-01",110,320,"blue","user"),n("gateway","网关",step===3?"新键 K-02":step===4?"幂等键 K-01":"转发",320,230,"violet","server"),n("api","业务服务",step===0?"校验请求":step===4?"查询既有回执":"执行写入",565,145,"teal","server"),n("db","持久化记录",writes+" 条",675,345,writes>1?"red":"teal","database")];
-  return {nodes,edges:[e("client","gateway","blue",true),e("gateway","api","teal",true),e("api","db",writes>1?"red":"teal",step!==0,"写入"),{...e("api","client",failed?"red":"teal",step!==0),dashed:failed,label:failed?"回执丢失":"回执"}],metrics:[m("延迟",80+v+" ms"),m("业务写入",writes,writes>1?"red":"teal"),m("HTTP 结果",failed?"未知":"可见"),m("幂等",step===4?"命中":"—")],caption:"示例故意模拟回执丢失；写入与响应、重试与业务幂等分别观察。"};
+  return {nodes,edges:[e("client","gateway","blue",true),e("gateway","api","teal",true),e("api","db",writes>1?"red":"teal",step!==0,step===4?"查询回执":"写入"),{...e("api","client",failed?"red":"teal",step!==0),dashed:failed,failed,label:failed?"回执丢失":"回执"}],metrics:[m("延迟",80+v+" ms"),m("业务写入",writes,writes>1?"red":"teal"),m("HTTP 结果",failed?"未知":"可见"),m("幂等",step===4?"命中":"—")],caption:"示例故意模拟回执丢失；写入与响应、重试与业务幂等分别观察。"};
  }
 };
 const cacheLab:Lab={
@@ -112,7 +112,7 @@ const cacheLab:Lab={
  control:control("正常缓存命中率",0,100,80,"%",5),
  scene(step,v){
   const hit=step===0||step===2||step===3?0:v,c=cacheMetrics(100,hit);
-  return {nodes:[n("users","请求", "100 次读取",110,310,"blue","user"),n("redis","Redis",step===0?"未接入":step===2?"热点失效":step===3?"多键失效":hit+" 命中",375,185,step===2||step===3?"amber":"teal","database",hit),n("origin","数据库",c.misses+" 次回源",680,310,c.misses>60?"red":"blue","database",c.misses)],edges:[e("users",step===0?"origin":"redis","blue",true),e("redis","origin",c.misses>60?"red":"amber",step!==0&&c.misses>0,"miss"),e("redis","users","teal",c.hits>0,"hit")],metrics:[m("请求",100),m("命中",c.hits,"teal"),m("回源",c.misses,c.misses>60?"red":"amber"),m("平均延迟",c.average+" ms"),m("命中率",hit+"%")],caption:"100 请求；正常命中率由滑条决定，失效场景固定为 0。命中 5 ms，回源 110 ms，非真实压测。"};
+  return {nodes:[{...n("users","请求", "100 次读取",110,310,"blue","user"),units:100},n("redis","Redis",step===0?"未接入":step===2?"热点失效":step===3?"多键失效":hit+" 命中",375,185,step===2||step===3?"amber":"teal","database",hit),n("origin","数据库",c.misses+" 次回源",680,310,c.misses>60?"red":"blue","database",c.misses)],edges:[{...e("users",step===0?"origin":"redis","blue",true),volume:100},{...e("redis","origin",c.misses>60?"red":"amber",step!==0&&c.misses>0,"miss"),volume:c.misses},{...e("redis","users","teal",c.hits>0,"hit"),volume:c.hits}],metrics:[m("请求",100),m("命中",c.hits,"teal"),m("回源",c.misses,c.misses>60?"red":"amber"),m("平均延迟",c.average+" ms"),m("命中率",hit+"%")],caption:"100 请求；正常命中率由滑条决定，失效场景固定为 0。命中 5 ms，回源 110 ms，非真实压测。"};
  }
 };
 const indexLab:Lab={
@@ -145,7 +145,7 @@ const agentLab:Lab={
   const calls=[1,1,2,5,3][step],toolCalls=[0,1,1,4,2][step],base=1800;
   const inputTotals=calls*base+v*(calls*(calls-1)/2);
   const nodes=[n("user","用户","任务",100,335,"blue","user"),n("runtime","Runtime","上下文 + 状态",300,260,"violet","queue"),n("model","LLM",calls+" 次决策",535,135,step===3?"amber":"teal","agent"),n("tool","MCP / 工具",toolCalls+" 次调用",720,290,step===3?"amber":"blue","server"),n("result","结果记录",step===4?"最终交付":step>=2?"可核对反馈":"等待",500,390,step===4?"teal":"muted","file")];
-  return {nodes,edges:[e("user","runtime","blue",true),e("runtime","model","violet",true),e("model","tool","teal",step>=1&&step<4),e("tool","result","blue",step>=2),e("result","runtime","amber",step===2||step===3,"反馈")],metrics:[m("模型调用",calls),m("工具调用",toolCalls),m("输入 token（估）",inputTotals.toLocaleString(),step===3?"red":"teal"),m("状态",step===4?"完成":step===3?"循环":"处理中")],caption:"简化示例：基准上下文 1,800 tokens，每轮累加上一轮工具结果；不含输出和缓存账单。"};
+  return {nodes,edges:[e("user","runtime","blue",true),{...e("runtime","model","violet",true),volume:calls},{...e("model","tool","teal",step>=1&&step<4),volume:toolCalls},{...e("tool","result","blue",step>=2),volume:toolCalls},e("result","runtime","amber",step===2||step===3,"反馈")],metrics:[m("模型调用",calls),m("工具调用",toolCalls),m("输入 token（估）",inputTotals.toLocaleString(),step===3?"red":"teal"),m("状态",step===4?"完成":step===3?"循环":"处理中")],caption:"简化示例：基准上下文 1,800 tokens，每轮累加上一轮工具结果；不含输出和缓存账单。"};
  }
 };
 const prefixLab:Lab={
@@ -159,7 +159,7 @@ const prefixLab:Lab={
  control:control("动态上下文",500,12000,3000,"tok",500),
  scene(step,v){
   const stable=6000,dynamic=step===3?Math.round(v/3):v,total=stable+dynamic,cached=step===1||step===3?stable:0;
-  return {nodes:[n("stable","稳定前缀",stable.toLocaleString()+" tok",130,160,"teal","file"),n("dynamic","动态上下文",dynamic.toLocaleString()+" tok",130,350,"blue","file"),n("gateway","请求组装",total.toLocaleString()+" tok",410,250,"violet","server"),n("cache","KV Cache",cached.toLocaleString()+" tok 命中",665,125,cached?"teal":"muted","database"),n("model","模型", (total-cached).toLocaleString()+" tok 需新算",665,365,"amber","agent")],edges:[e("stable","gateway","teal"),e("dynamic","gateway","blue"),e("gateway","cache","teal",cached>0),e("gateway","model","amber"),e("cache","model","teal",cached>0)],metrics:[m("总输入",total.toLocaleString()),m("命中 tokens",cached.toLocaleString(),"teal"),m("新算 tokens",(total-cached).toLocaleString()),m("命中率",pct(cached/total))],caption:"这里只按 token 数演示缓存比例；真实命中还受模型供应商、最短前缀、TTL 等约束。"};
+  return {nodes:[n("stable","稳定前缀",stable.toLocaleString()+" tok",130,160,"teal","file"),n("dynamic","动态上下文",dynamic.toLocaleString()+" tok",130,350,"blue","file"),n("gateway","请求组装",total.toLocaleString()+" tok",410,250,"violet","server"),n("cache","KV Cache",cached.toLocaleString()+" tok 命中",665,125,cached?"teal":"muted","database"),n("model","模型", (total-cached).toLocaleString()+" tok 需新算",665,365,"amber","agent")],edges:[{...e("stable","gateway","teal"),volume:stable/500},{...e("dynamic","gateway","blue"),volume:dynamic/500},{...e("gateway","cache","teal",cached>0),volume:cached/500},{...e("gateway","model","amber"),volume:(total-cached)/500},{...e("cache","model","teal",cached>0),volume:cached/500}],metrics:[m("总输入",total.toLocaleString()),m("命中 tokens",cached.toLocaleString(),"teal"),m("新算 tokens",(total-cached).toLocaleString()),m("命中率",pct(cached/total))],caption:"这里只按 token 数演示缓存比例；真实命中还受模型供应商、最短前缀、TTL 等约束。"};
  }
 };
 const ragLab:Lab={
@@ -174,7 +174,7 @@ const ragLab:Lab={
  scene(step,v){
   const arr=step>=2?[true,true,true,false,false,false]:[true,false,false,true,false,true],r=retrieve(arr,v);
   const nodes=[n("q","问题","查找证据",105,245,"blue","user"),n("retr","检索器", "Top "+v,300,245,"violet","agent")],edges=[e("q","retr","blue")];
-  for(let i=0;i<6;i++){const id="d"+i;nodes.push(n(id,"文档 "+(i+1),arr[i]?"相关":"不相关",490+(i%2)*190,95+Math.floor(i/2)*155,i<v?(arr[i]?"teal":"amber"):"muted","file"));edges.push(e("retr",id,arr[i]?"teal":"amber",i<v));}
+  for(let i=0;i<6;i++){const id="d"+i;nodes.push(n(id,"文档 "+(i+1),arr[i]?"相关":"不相关",490+(i%2)*190,95+Math.floor(i/2)*155,i<v?(arr[i]?"teal":"amber"):"muted","file"));edges.push({...e("retr",id,arr[i]?"teal":"amber",i<v),volume:1});}
   return {nodes,edges,metrics:[m("取出",v),m("命中",r.hits,"teal"),m("Precision",pct(r.precision)),m("Recall",pct(r.recall))],caption:"有6条候选，其中3条真实相关。重排用一个理想化顺序演示，非真实模型 benchmark。"};
  }
 };

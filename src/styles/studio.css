@@ -151,3 +151,49 @@ body{font-family:Inter,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-s
 .cat-5{background:#d6c6e8;border-color:#9e86be}.cat-6{background:#c9dfc8;border-color:#79a477}
 
 .lab-category-title{width:100%;border:0;background:transparent;text-align:left;cursor:pointer}.lab-category-title:hover{color:#276d59}.category-chevron{margin-left:auto;color:#728073;font:700 14px monospace}.lab-category-title[aria-expanded=true]{font-weight:800}
+
+/* Motion studio: stage-first layout, one continuous camera and scene clock. */
+.lab-shell{grid-template-columns:218px minmax(0,1fr) 280px;gap:12px;max-width:1800px;margin-top:12px}
+.lab-heading{padding:5px 6px 12px}.lab-heading h1{font-weight:800;letter-spacing:-.045em}
+.lab-canvas{background:radial-gradient(ellipse at center,#fdfaf1 3%,#f5efe4 90%)}
+.lab-scene-frame{position:relative;overflow:hidden;isolation:isolate}
+.lab-scene-frame .visual-stage{height:clamp(320px,calc(100dvh - 365px),690px);min-height:320px;max-height:none;width:100%;display:block}
+.lab-hud{padding:10px 10px 0;gap:6px}
+.lab-metric{background:#fcf8ec;border-color:#cec7b8;box-shadow:0 1px 0 #b3aa9920;min-height:52px;font-variant-numeric:tabular-nums}
+.lab-metric strong{font-size:clamp(14px,1.45vw,20px);font-variant-numeric:tabular-nums}
+.lab-stage-top{padding:8px 11px 0}.lab-stage-buttons{align-items:center;gap:5px}
+.lab-stage-buttons select,.scene-zoom button{border:1px solid #c7c0b2;border-radius:6px;background:#fffaf0;color:#363c34;padding:5px 7px;font:700 11px Consolas,monospace;cursor:pointer}
+.lab-stage-buttons button{border-color:#aaa597;box-shadow:0 1px 0 #b6ae9a;background:#fffaf0}
+.lab-stage-buttons button[aria-pressed=true]{background:#e5ecd8;border-color:#95ad84}
+.scene-zoom{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;gap:4px;padding:4px;background:#fbf6e8e8;border:1px solid #bdb4a3;border-radius:8px;font:700 11px Consolas,monospace;color:#51574e;box-shadow:0 2px 5px #57473512}
+.scene-zoom button{font-size:15px;display:grid;place-items:center;width:27px;height:27px;padding:0}.scene-zoom button:disabled{opacity:.35;cursor:default}
+.scene-zoom span{min-width:40px;text-align:center}.scene-inspector{position:absolute;left:12px;top:12px;max-width:180px;display:grid;gap:5px;background:#fffaf0f5;border:1px solid #aab9a1;padding:12px 14px;border-radius:8px;box-shadow:0 9px 20px #443b2516;font-size:12px}
+.scene-inspector b{font-size:15px;color:#303b30}.scene-inspector-close{position:absolute;top:4px;right:6px;border:0;background:transparent;font-size:17px;cursor:pointer}.scene-inspector>div{display:flex;justify-content:space-between;position:relative;padding-bottom:7px;font-size:11px}.scene-inspector>div i{position:absolute;bottom:0;left:0;height:3px;border-radius:2px;background:#6d9d72}
+.viz-node.live-node{transition:none;animation:none}
+.viz-node.is-inspectable{cursor:pointer}.viz-node.is-inspectable:focus-visible{outline:none;filter:drop-shadow(0 0 5px #2a8062)}
+.viz-node.is-inspectable:hover{filter:drop-shadow(0 0 5px #83a68a)}
+.viz-title{font-size:13px;letter-spacing:-.025em;font-weight:790}.viz-sub{font-size:12px}
+.lab-legend{padding:0 12px 10px;align-items:center}.scene-help{margin-left:auto;font-size:10px;color:#777668}
+.lab-control{padding:9px 13px;gap:12px}.lab-control strong{font-size:18px}.lab-caption{padding:6px 13px 9px}
+.lab-guide-card:first-child{min-height:clamp(385px,calc(100dvh - 250px),650px)}
+.lab-guide-copy h2{font-size:21px;line-height:1.4}
+.lab-guide-actions button{padding:10px 6px;white-space:normal}.lab-guide-actions .lab-next{flex:2.1}
+.lab-transition-meter{height:3px;background:#e1ded2;margin-top:7px;overflow:hidden;border-radius:3px}.lab-transition-meter i{display:block;height:3px;background:#85ad83;border-radius:3px}
+.lab-timeline{margin-top:9px;padding:11px 10px 12px}
+@media(max-width:1300px){.lab-shell{grid-template-columns:195px minmax(0,1fr) 242px;gap:9px}.lab-stage-top small{display:none}}
+@media(max-width:1050px){.lab-shell{grid-template-columns:170px minmax(0,1fr)}.lab-guide-card:first-child{min-height:0}.lab-scene-frame .visual-stage{height:clamp(300px,48vh,510px)}}
+@media(max-width:700px){.lab-shell{display:flex;flex-direction:column}.lab-scene-frame .visual-stage{height:auto;min-height:250px;aspect-ratio:1.45}.lab-stage-top{align-items:start;flex-wrap:wrap}.lab-stage-buttons{width:100%;justify-content:space-between}.scene-help{display:none!important}.scene-zoom{right:8px;bottom:7px}.lab-hud{grid-template-columns:repeat(2,minmax(0,1fr))}.lab-guide-card:first-child{min-height:0}.lab-stage-buttons button,.lab-stage-buttons select{padding:6px 7px}}
+@media(prefers-reduced-motion:reduce){.live-pulse,.lab-guide-copy,.viz-last-dot{animation:none!important}.lab-timeline button{transition:none!important}}
+@media(min-width:1051px){
+ body[data-page="lab"] .site-header__inner{height:50px}
+ .lab-shell .lab-heading{padding:2px 6px 8px}
+ .lab-shell .lab-heading h1{font-size:clamp(23px,2.35vw,34px);margin:2px 0}
+ .lab-scene-frame .visual-stage{height:clamp(300px,calc(100dvh - 430px),650px)}
+ .lab-guide-card:first-child{min-height:clamp(360px,calc(100dvh - 235px),620px)}
+ .lab-shell .lab-caption{font-size:10px;padding:4px 13px 6px}
+ .lab-control{padding-block:7px}
+}
+/* Keep the whole learning loop (controls, stage and step selector) visible on common desktop screens. */
+@media(min-width:1051px){
+ .lab-scene-frame .visual-stage{height:clamp(300px,calc(100dvh - 505px),650px)}
+}
