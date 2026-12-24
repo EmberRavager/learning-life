@@ -11,7 +11,7 @@ export function LabPage(){
  const language=usePreferencesStore(s=>s.language), en=language==="en";
  const [target,setTarget]=useState(()=>resolveLab(window.location.hash));
  const lab=labs.find(l=>l.id===target.id)??labs[0];
- const [value,setValue]=useState(lab.control.defaultValue),[paused,setPaused]=useState(false),[stamp,setStamp]=useState(0),[visited,setVisited]=useState(readSeen),[directory,setDirectory]=useState(false);
+ const [value,setValue]=useState(lab.control.defaultValue),[paused,setPaused]=useState(false),[stamp,setStamp]=useState(0),[visited,setVisited]=useState(readSeen),[directory,setDirectory]=useState(false),[expanded,setExpanded]=useState<string[]>(()=>[lab.category]);
  const step=lab.steps[target.step],scene=lab.scene(target.step,value);
  const previous=target.step>0?lab.scene(target.step-1,value):null;
  const changed=previous?scene.metrics.flatMap(metric=>{const prior=previous.metrics.find(m=>m.label===metric.label);return prior&&prior.value!==metric.value?[{label:metric.label,before:prior.value,after:metric.value}]:[]}):[];
@@ -25,7 +25,7 @@ export function LabPage(){
   const update=()=>{const resolved=resolveLab(window.location.hash);setTarget(old=>old.id===resolved.id&&old.step===resolved.step?old:resolved);};
   window.addEventListener("hashchange",update);return()=>window.removeEventListener("hashchange",update);
  },[]);
- useEffect(()=>{setValue(lab.control.defaultValue);},[lab.id]);
+ useEffect(()=>{setValue(lab.control.defaultValue);setExpanded(old=>old.includes(lab.category)?old:[...old,lab.category]);},[lab.id]);
  useEffect(()=>{
   const key=target.id+"/"+target.step;
   setVisited(old=>old.includes(key)?old:[...old,key]);
@@ -34,10 +34,10 @@ export function LabPage(){
  useEffect(()=>{
   const keydown=(event:KeyboardEvent)=>{
    const tag=(event.target as HTMLElement|null)?.tagName||"";
-   if(event.metaKey||event.ctrlKey||event.altKey||["INPUT","TEXTAREA","BUTTON","A","SELECT"].includes(tag))return;
+   if(event.metaKey||event.ctrlKey||event.altKey||["INPUT","TEXTAREA","SELECT"].includes(tag))return;
    if(event.key==="ArrowRight"&&target.step<lab.steps.length-1){event.preventDefault();choose(lab.id,target.step+1);}
    else if(event.key==="ArrowLeft"&&target.step>0){event.preventDefault();choose(lab.id,target.step-1);}
-   else if(event.key===" "){event.preventDefault();setPaused(p=>!p);}
+   else if(event.key===" "&&!["BUTTON","A"].includes(tag)){event.preventDefault();setPaused(p=>!p);}
    else if(event.key.toLowerCase()==="r"){setStamp(x=>x+1);setPaused(false);}
   };
   window.addEventListener("keydown",keydown);return()=>window.removeEventListener("keydown",keydown);
@@ -49,8 +49,8 @@ export function LabPage(){
    <div className="lab-sidebar-header"><div className="lab-mark"><span className="lab-eyebrow">FIELD MANUAL  ·  01</span><strong>{en?"Learning Lab":"知识实验室"}</strong></div><button className="lab-mobile-open" onClick={()=>setDirectory(x=>!x)} aria-expanded={directory}>{directory?"收起":"课程"}</button></div>
    <div className="lab-directory">
     <p>{en?"A visual field guide":"从原理，到真实的问题。"}<br/><span>{labs.length} {en?"labs":"个交互实验"} · {total} {en?"steps":"个步骤"}</span></p>
-    {categoryNames.map((category,i)=><div key={category} className="lab-category"><div className="lab-category-title"><span className={"category-dot cat-"+i}/><small>{String(i+1).padStart(2,"0")}</small>{category}</div>
-     {labs.filter(l=>l.category===category).map(l=><a key={l.id} href={"#"+l.id+"/1"} className={l.id===lab.id?"is-selected":""} aria-current={l.id===lab.id?"page":undefined} onClick={event=>{event.preventDefault();choose(l.id,0);}}><span className="lab-tree-icon">{visited.filter(k=>k.startsWith(l.id+"/")).length===l.steps.length?"✓":"◇"}</span><span>{en?l.english:l.title}</span><small>{visited.filter(k=>k.startsWith(l.id+"/")).length}/{l.steps.length}</small></a>)}
+    {categoryNames.map((category,i)=><div key={category} className="lab-category"><button className="lab-category-title" aria-expanded={expanded.includes(category)} onClick={()=>setExpanded(old=>old.includes(category)?old.filter(item=>item!==category):[...old,category])}><span className={"category-dot cat-"+i}/><small>{String(i+1).padStart(2,"0")}</small><span>{category}</span><span className="category-chevron">{expanded.includes(category)?"−":"+"}</span></button>
+     {expanded.includes(category)&&labs.filter(l=>l.category===category).map(l=><a key={l.id} href={"#"+l.id+"/1"} className={l.id===lab.id?"is-selected":""} aria-current={l.id===lab.id?"page":undefined} onClick={event=>{event.preventDefault();choose(l.id,0);}}><span className="lab-tree-icon">{visited.filter(k=>k.startsWith(l.id+"/")).length===l.steps.length?"✓":"◇"}</span><span>{en?l.english:l.title}</span><small>{visited.filter(k=>k.startsWith(l.id+"/")).length}/{l.steps.length}</small></a>)}
     </div>)}
     <div className="lab-side-links"><a href="physical-ai.html">完整知识图谱 ↗</a><a href="cs107.html#course-map">原有课程与笔记 ↗</a></div>
    </div>

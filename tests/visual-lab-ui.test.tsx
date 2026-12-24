@@ -18,5 +18,11 @@ describe("interactive learning studio",()=>{
    expect(localStorage.getItem("physical-ai-knowledge-map-v1")).toBe('{"sentinel":true}');
    const pause=mount.querySelector<HTMLButtonElement>('[data-testid="lab-pause"]')!;
    act(()=>pause.click());expect(pause.getAttribute("aria-pressed")).toBe("true");
+   const categories=[...mount.querySelectorAll<HTMLButtonElement>(".lab-category-title")];
+   const retrieval=categories.find(button=>button.textContent?.includes("数据与检索"))!;
+   expect(retrieval.getAttribute("aria-expanded")).toBe("false");
+   act(()=>retrieval.click());
+   expect(retrieval.getAttribute("aria-expanded")).toBe("true");
+   expect(mount.querySelector('a[href="#retrieval/1"]')).not.toBeNull();
  });
 });
