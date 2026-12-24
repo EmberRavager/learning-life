@@ -3,9 +3,10 @@ import { PageHeading } from "../components/PageHeading";
 import { allTopics, branches, course, posts, shortNotes } from "../data";
 import { useProgressStore } from "../shared/state/progress";
 import { usePreferencesStore } from "../shared/state/preferences";
+import { Stage } from "../features/visual-lab/Stage";
+import { labs } from "../features/visual-lab/models";
 import { t } from "../shared/utils/i18n";
 
-const base = import.meta.env.BASE_URL;
 
 export function HomePage() {
   const language = usePreferencesStore((state) => state.language);
@@ -15,18 +16,29 @@ export function HomePage() {
 
   return (
     <>
-      <section className="hero">
-        <div className="hero__image" style={{ backgroundImage: "linear-gradient(90deg, rgba(5,15,23,.88), rgba(5,15,23,.18)), url(" + base + "images/ember.webp)" }} />
-        <div className="hero__content wrap">
-          <div className="eyebrow"><span className="eyebrow-line" /> PERSONAL KNOWLEDGE SYSTEM / 2026</div>
-          <h1>EMBER</h1>
-          <p>{language === "zh" ? "把知识连接起来，让学习留下可追踪的痕迹。" : "Connect ideas. Keep the learning traceable."}</p>
-          <div className="hero__actions">
-            <a className="button button--primary" href="physical-ai.html">{t("openGraph", language)} <span>↗</span></a>
-            <a className="button button--ghost" href="cs107.html">{t("openStudy", language)} <span>↗</span></a>
+      <section className="studio-hero wrap">
+        <div className="studio-hero__copy">
+          <div className="eyebrow"><span className="eyebrow-line" /> EMBER / LEARN LIFE</div>
+          <h1>{language === "zh" ? <>让知识<br/> <em>动起来。</em></> : <>Learn by<br/><em>seeing.</em></>}</h1>
+          <p>{language === "zh" ? "动手改变一个参数，看见系统如何反应。把抽象概念拆成可以探索、复现和记住的实验。这里也是我的个人知识档案。" : "Change a parameter, watch the system react. Explore ideas as experiments you can replay and understand."}</p>
+          <div className="studio-hero__actions">
+            <a className="button button--primary" href="lab.html">{language === "zh" ? "进入互动实验室" : "Open interactive lab"} <span>→</span></a>
+            <a className="button button--ghost" href="cs107.html#course-map">{t("openStudy", language)} ↗</a>
           </div>
+          <div className="studio-hero__foot"><span className="live-pulse"/> {labs.length} {language === "zh" ? "个可操作教学模型" : "interactive models"} · {labs.reduce((sum,l)=>sum+l.steps.length,0)} {language === "zh" ? "个步骤" : "steps"}</div>
         </div>
-        <div className="hero__index">01 / 08　SYSTEMS · AGENTS · ROBOTICS</div>
+        <a href="lab.html#worker-queue/4" className="studio-preview" aria-label="打开并发排队实验">
+          <div className="studio-preview__header"><span>01 / WORKER SYSTEM</span><span>● LIVE</span></div>
+          <Stage scene={labs[0].scene(3,16)} label="横向扩展调度示例"/>
+          <div className="studio-preview__footer"><span>把并发从数字变成看得见的任务。</span><b>试一试 ↗</b></div>
+        </a>
+      </section>
+
+      <section className="wrap studio-labs">
+        <PageHeading eyebrow="01 / INTERACTIVE LABS" title={language === "zh" ? "从一个问题开始" : "Start with a question"} description={language === "zh" ? "每节实验都有状态变化与可调参数。改变条件，再解释你看到了什么。" : "Every lab has live states and an adjustable variable."} />
+        <div className="studio-lab-grid">
+        {labs.map((lab,index)=><a key={lab.id} href={"lab.html#"+lab.id+"/1"} className="studio-lab-card"><span className="studio-lab-number">{String(index+1).padStart(2,"0")} / {lab.category}</span><strong>{language==="zh"?lab.title:lab.english}</strong><p>{lab.description}</p><span>{lab.steps.length} 步 <b>↗</b></span></a>)}
+        </div>
       </section>
 
       <section className="wrap stat-strip">

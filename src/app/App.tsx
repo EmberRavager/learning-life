@@ -6,6 +6,7 @@ import { HomePage } from "../pages/HomePage";
 import { KnowledgeGraphPage } from "../pages/KnowledgeGraphPage";
 import { StudyPage } from "../pages/StudyPage";
 import { BlogPage } from "../pages/BlogPage";
+import { LabPage } from "../pages/LabPage";
 import { RagPage } from "../pages/RagPage";
 import { usePreferencesStore } from "../shared/state/preferences";
 
@@ -19,6 +20,9 @@ export function App() {
   }, [language]);
 
   switch (page) {
+    case "lab":
+      content = <LabPage />;
+      break;
     case "map":
       content = <KnowledgeGraphPage />;
       break;

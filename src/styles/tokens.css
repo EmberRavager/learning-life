@@ -1,18 +1,17 @@
-
 :root {
-  color-scheme: dark;
-  --paper: #0b151e;
-  --paper-deep: #07111a;
-  --panel: #132330;
-  --panel-raised: #182d3b;
-  --line: #304350;
-  --ink: #f6f2e9;
-  --muted: #aab9c2;
-  --accent: #ff4355;
-  --mint: #6bf6d0;
-  --blue: #8dc7ff;
-  --amber: #fed27e;
-  --radius: 4px;
-  --cut: polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%);
-  font-family: Inter, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  color-scheme: light;
+  --paper: #f7f5ed;
+  --paper-deep: #ede9de;
+  --panel: #fffdf7;
+  --panel-raised: #efede2;
+  --line: #d8d3c7;
+  --ink: #272e2a;
+  --muted: #626961;
+  --accent: #ad5639;
+  --mint: #236d60;
+  --blue: #426f9e;
+  --amber: #8c5e25;
+  --radius: 12px;
+  --cut: none;
+  font-family: "Inter", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
 }

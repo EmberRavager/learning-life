@@ -3,7 +3,7 @@
 
 A personal learning and knowledge platform, rebuilt with React, TypeScript and Vite.
 
-[Home](https://emberravager.github.io/learning-life/) · [Knowledge graph](https://emberravager.github.io/learning-life/physical-ai.html) · [Study notes](https://emberravager.github.io/learning-life/cs107.html) · [Blog](https://emberravager.github.io/learning-life/blog.html)
+[Home](https://emberravager.github.io/learning-life/) · [Interactive lab](https://emberravager.github.io/learning-life/lab.html) · [Knowledge graph](https://emberravager.github.io/learning-life/physical-ai.html) · [Study notes](https://emberravager.github.io/learning-life/cs107.html) · [Blog](https://emberravager.github.io/learning-life/blog.html)
 
 ## Stack
 
@@ -65,3 +65,14 @@ No migration step clears these keys. The new stores read and write the same form
 ## Content updates
 
 Edit the JSON files under `src/data/`; they are the canonical, actively maintained learning content. The original static data and implementation are preserved under `legacy/` for provenance and rollback. Do not regenerate `src/data/` from `legacy/`, because the current learning notes and knowledge graph have evolved beyond that original snapshot. Run `npm run data:validate` after content changes.
+
+
+## Interactive learning studio
+
+The visual lab uses original isometric SVG scenes, step-by-step explanations and adjustable parameters for 16 teaching models. Metrics are illustrative or computed from the stated toy model, not production benchmarks. The 105 canonical topics/notes and 27 CS107 lessons are unchanged. Relevant topic notes and the graph link to their matching labs; other topics retain the original reading experience.
+
+Lab progress (visited steps, not mastery) is stored separately under `ember-visual-lab-visited-v1`. Existing progress data and preferences remain compatible.
+
+- Arrow keys: step backward/forward when focus is outside an interactive control.
+- R / Space: replay/pause animations; prefers-reduced-motion is respected.
+- Direct links: `lab.html#agent-loop/3` opens the third step of Agent Loop.
