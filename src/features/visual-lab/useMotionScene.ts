@@ -5,14 +5,14 @@ import type {Scene} from "./models";
 type Playback={frame:MotionScene; elapsed:number; stepElapsed:number; progress:number};
 /** One clock drives both scene geometry and packet/metric motion. Target changes
  * start from the last displayed frame, so rapid navigation never jumps backwards. */
-export function useMotionScene(scene:Scene,paused=false,stamp=0,speed=1,replayFrom?:Scene):Playback{
+export function useMotionScene(scene:Scene,paused=false,stamp=0,speed=1,replayFrom?:Scene,explicitMotion=false):Playback{
  const signature=JSON.stringify(scene);
  const [playback,setPlayback]=useState<Playback>(()=>({frame:settledFrame(scene),elapsed:0,stepElapsed:0,progress:1}));
  const current=useRef(playback),lastStamp=useRef(stamp),lastSignature=useRef(signature);
  useEffect(()=>{
   const media=window.matchMedia?.("(prefers-reduced-motion: reduce)");
   let raf=0,prev=0,age=0,elapsed=current.current.elapsed,stepElapsed=current.current.stepElapsed,from=current.current.frame;
-  if(lastStamp.current!==stamp){from=settledFrame(replayFrom??scene);elapsed=0;stepElapsed=0;lastStamp.current=stamp;}
+  if(lastStamp.current!==stamp){from=settledFrame(replayFrom??{...scene,edges:scene.edges.map(edge=>({...edge,active:false})),bars:scene.bars?.map(bar=>({...bar,value:0,display:undefined})),vector:scene.vector?{...scene.vector,angles:scene.vector.angles.map(()=>0)}:undefined});elapsed=0;stepElapsed=0;lastStamp.current=stamp;}
   const targetChanged=lastSignature.current!==signature;
   if(targetChanged)stepElapsed=0;
   const changed=targetChanged||current.current.progress<1||from!==current.current.frame;
@@ -30,7 +30,7 @@ export function useMotionScene(scene:Scene,paused=false,stamp=0,speed=1,replayFr
   }
   function sync(){
    stop();prev=0;
-   if(media?.matches||paused&&targetChanged){push({frame:final,elapsed,stepElapsed,progress:1});}
+   if((media?.matches&&!explicitMotion)||paused&&targetChanged){push({frame:final,elapsed,stepElapsed,progress:1});}
    else if(paused){push(current.current);}
    else raf=requestAnimationFrame(tick);
   }
@@ -38,6 +38,6 @@ export function useMotionScene(scene:Scene,paused=false,stamp=0,speed=1,replayFr
   return()=>{stop();media?.removeEventListener?.("change",sync);};
  // signature prevents unrelated renders resetting the clock; replayFrom is the prior step's deterministic scene.
  // eslint-disable-next-line react-hooks/exhaustive-deps
- },[signature,paused,stamp,speed]);
+ },[signature,paused,stamp,speed,explicitMotion]);
  return playback;
 }

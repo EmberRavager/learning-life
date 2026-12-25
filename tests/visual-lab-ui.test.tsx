@@ -65,3 +65,47 @@ describe("interactive learning studio",()=>{
    expect(Number(stage().dataset.motionProgress)).toBeLessThan(1);
  });
 });
+
+describe("AI experiment playback",()=>{
+ it("starts the AI roadmap and exposes 21 experiment links",()=>{
+   window.location.hash="#ai-roadmap";
+   act(()=>root.render(<App/>));
+   expect(mount.querySelectorAll('[data-ai-station]')).toHaveLength(21);
+   expect(mount.querySelector('h1')?.textContent).toContain('Attention');
+ });
+ it("can explicitly play after the final step, restarting at step one",()=>{
+   window.location.hash="#attention/4";
+   act(()=>root.render(<App/>));
+   act(()=>mount.querySelector<HTMLButtonElement>('[data-testid="lab-auto"]')!.click());
+   expect(window.location.hash).toBe('#attention/1');
+   expect(mount.querySelector('[data-testid="lab-auto"]')?.getAttribute('aria-pressed')).toBe('true');
+ });
+});
+
+describe('AI live controls',()=>{
+ it('changes actual probability bars on the first step when adjusting the parameter',()=>{
+  const frames=new Map<number,FrameRequestCallback>();let id=0,now=1;
+  vi.stubGlobal('requestAnimationFrame',(cb:FrameRequestCallback)=>{frames.set(++id,cb);return id;});
+  vi.stubGlobal('cancelAnimationFrame',(key:number)=>{frames.delete(key)});
+  const tick=()=>{now+=60;const pending=[...frames.values()];frames.clear();act(()=>pending.forEach(cb=>cb(now)));};
+  window.location.hash='#ai-gpt2/1';act(()=>root.render(<App/>));
+  const bar=()=>Number(mount.querySelector('[data-bar="Token A"]')?.getAttribute('data-value'));
+  const initial=bar();expect(initial).toBeGreaterThan(60);
+  act(()=>mount.querySelector<HTMLButtonElement>('[data-testid="lab-high"]')!.click());
+  for(let i=0;i<25;i++)tick();
+  expect(bar()).toBeLessThan(initial);expect(bar()).toBeGreaterThan(50);
+  expect(mount.querySelector('[data-metric="温度"]')?.textContent).toBe('2.0');
+ });
+ it('honors reduced motion by default but responds to explicit replay',()=>{
+  const frames=new Map<number,FrameRequestCallback>();let id=0,now=1;
+  vi.stubGlobal('requestAnimationFrame',(cb:FrameRequestCallback)=>{frames.set(++id,cb);return id;});
+  vi.stubGlobal('cancelAnimationFrame',(key:number)=>{frames.delete(key)});
+  vi.stubGlobal('matchMedia',()=>({matches:true,addEventListener:()=>{},removeEventListener:()=>{}}));
+  const tick=()=>{now+=60;const pending=[...frames.values()];frames.clear();act(()=>pending.forEach(cb=>cb(now)));};
+  window.location.hash='#ai-gpt2/1';act(()=>root.render(<App/>));tick();
+  expect(mount.querySelector('.visual-stage')?.getAttribute('data-scene-clock')).toBe('0');
+  act(()=>mount.querySelector<HTMLButtonElement>('[data-testid="lab-replay"]')!.click());tick();tick();
+  expect(Number(mount.querySelector('.visual-stage')?.getAttribute('data-scene-clock'))).toBeGreaterThan(0);
+  expect(Number(mount.querySelector('.visual-stage')?.getAttribute('data-motion-progress'))).toBeLessThan(1);
+ });
+});

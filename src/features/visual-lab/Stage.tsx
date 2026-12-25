@@ -157,6 +157,29 @@ function PathGrid({grid,elapsed,transition}:{grid:NonNullable<Scene["grid"]>;ela
   <text x="420" y="432" textAnchor="middle" className="viz-title">A 起点 · B 终点 · {grid.path?"绿色为实际 A* 路径":"无可行路径"}</text>
  </g>;
 }
+function DataBars({bars,selected,onSelect,rangeBars}:{bars:NonNullable<Scene["bars"]>;rangeBars:NonNullable<Scene["bars"]>;selected?:string;onSelect?:(id:string)=>void}) {
+ const all=[...bars,...rangeBars],lo=Math.min(0,...all.map(b=>b.value)),hi=Math.max(1,...all.map(b=>b.value)),span=hi-lo||1;
+ const X=(v:number)=>207+(v-lo)/span*495,zero=X(0),row=Math.min(88,370/Math.max(1,bars.length)),ys=bars.map((_,i)=>70+i*row);
+ return <g data-chart="bars">
+  <text x="35" y="29" className="viz-title">LIVE DATA / 实时计算结果</text>
+  <line x1={zero} x2={zero} y1="53" y2="440" stroke="#7d8176" strokeWidth="1.4"/>
+  {bars.map((bar,i)=>{const ink=getTone(bar.tone)[3],fill=getTone(bar.tone)[1],val=bar.display??String(Number(bar.value.toFixed(3))),w=Math.abs(X(bar.value)-zero);return <g key={bar.label} role={onSelect?"button":undefined} tabIndex={onSelect?0:undefined} onClick={()=>onSelect?.('b'+i)} onKeyDown={evt=>{if(evt.key==="Enter"||evt.key===" "){evt.preventDefault();evt.stopPropagation();onSelect?.('b'+i)}}} data-bar={bar.label} data-value={bar.value} aria-label={bar.label+" "+val}>
+    <rect x="20" y={ys[i]-13} width="800" height={row-7} rx="8" fill={selected==='b'+i?'#e2eddf':'transparent'} stroke="none"/>
+    <text x="190" y={ys[i]+23} textAnchor="end" fontSize="15" fill="#384537" fontWeight="650">{bar.label}</text>
+    <rect x={Math.min(zero,X(bar.value))} y={ys[i]} width={Math.max(2,w)} height="39" rx="5" fill={fill} stroke={ink} strokeWidth="1.5"/>
+    <text x="809" y={ys[i]+25} textAnchor="end" fontSize="16" fill={ink} fontWeight="700">{val}</text>
+   </g>})}
+  <text x={zero} y="465" className="viz-sub" textAnchor="middle">0</text>
+  <text x="35" y="490" className="viz-sub">改变下方参数，观察数值与图形同步变化；量纲见指标。</text>
+ </g>;
+}
+function VectorPlot({vector}:{vector:NonNullable<Scene["vector"]>}){
+ const c=[420,245],r=150;
+ return <g data-chart="vector"><circle cx={c[0]} cy={c[1]} r={r} fill="#f8f5e8" stroke="#b8b2a2" strokeWidth="2"/>
+  <line x1="210" x2="630" y1={c[1]} y2={c[1]} stroke="#aaa497" strokeDasharray="5 5"/><line x1={c[0]} x2={c[0]} y1="35" y2="455" stroke="#aaa497" strokeDasharray="5 5"/>
+  {vector.angles.map((angle,i)=>{const rad=angle*Math.PI/180,x=c[0]+r*Math.cos(rad),y=c[1]-r*Math.sin(rad),ink=getTone(i?'teal':'blue')[3];return <g key={i} data-vector={vector.labels[i]} data-angle={angle}><line x1={c[0]} y1={c[1]} x2={x} y2={y} stroke={ink} strokeWidth={i?5:8} strokeLinecap="round"/><circle cx={x} cy={y} r="8" fill={ink}/><text x={x+(i?14:-14)} y={y-14-(i?0:16)} fontSize="18" fill={ink} fontWeight="700" textAnchor={i?'start':'end'}>{vector.labels[i]} {Math.round(angle)}°</text></g>})}
+  <circle cx={c[0]} cy={c[1]} r="6" fill="#615c4e"/><text x="420" y="486" className="viz-title" textAnchor="middle">相对旋转进入 Q · K 的点积</text></g>;
+}
 type StageProps={scene:Scene;paused?:boolean;stamp?:number;label?:string;playback?:{frame:MotionScene;elapsed:number;stepElapsed:number;progress:number};zoom?:number;selected?:string;onNodeSelect?:(id:string)=>void};
 function StandaloneStage(props:StageProps){
  const playback=useMotionScene(props.scene,props.paused,props.stamp);
@@ -174,7 +197,7 @@ function StageCanvas({scene,playback,label="系统交互示意图",zoom=1,select
     <marker id={marker} orient="auto" viewBox="0 0 10 10" markerWidth="4" markerHeight="4" refX="6" refY="5"><path d="M0 1L9 5 0 9Z" fill="#484c42"/></marker>
    </defs>
    <rect x="-400" y="-300" width="1640" height="1100" fill={`url(#${pattern})`} mask={`url(#mask-${id})`} opacity=".42"/>
-   {scene.chart?<LossChart points={frame.chart?.points??scene.chart.points} progress={progress}/>:scene.grid?<PathGrid grid={frame.grid??scene.grid} elapsed={playback.stepElapsed} transition={progress}/>:<>
+   {scene.bars?<DataBars bars={frame.bars??scene.bars} rangeBars={scene.bars} selected={selected} onSelect={onNodeSelect}/>:scene.vector?<VectorPlot vector={frame.vector??scene.vector}/>:scene.chart?<LossChart points={frame.chart?.points??scene.chart.points} progress={progress}/>:scene.grid?<PathGrid grid={frame.grid??scene.grid} elapsed={playback.stepElapsed} transition={progress}/>:<>
     {frame.edges.map((edge,index)=><Flow key={edge.from+"-"+edge.to+"-"+index} edge={edge} nodes={frame.nodes} index={index} elapsed={elapsed} marker={marker}/>)}
     {[...frame.nodes].sort((a,b)=>a.y-b.y).map(node=><Block key={node.id} node={node} selected={selected===node.id} onSelect={onNodeSelect?()=>onNodeSelect(node.id):undefined}/>)}
    </>}

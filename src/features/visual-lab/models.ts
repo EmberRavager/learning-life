@@ -1,8 +1,10 @@
+import {newAiLabs} from "./aiLabs";
+import {aiRoadmap} from "../../data";
 export type Tone = "teal" | "blue" | "amber" | "violet" | "red" | "muted";
 export type VisualNode = { id: string; label: string; sub: string; x: number; y: number; tone: Tone; kind?: "user" | "server" | "queue" | "database" | "file" | "agent" | "plain"; level?: number; units?: number; capacity?: number };
 export type Edge = { from: string; to: string; tone?: Tone; active?: boolean; label?: string; dashed?: boolean; failed?: boolean; volume?: number };
 export type Metric = { label: string; value: string; tone?: Tone };
-export type Scene = { nodes: VisualNode[]; edges: Edge[]; metrics: Metric[]; caption: string; chart?: { points: number[]; rate: number }; grid?: { width: number; height: number; blocked: number[]; path: number[] | null; start: number; end: number } };
+export type Scene = { nodes: VisualNode[]; edges: Edge[]; metrics: Metric[]; caption: string; bars?: {label:string;value:number;display?:string;tone?:Tone}[]; vector?: {angles:number[];labels:string[]}; chart?: { points: number[]; rate: number }; grid?: { width: number; height: number; blocked: number[]; path: number[] | null; start: number; end: number } };
 export type Step = { title: string; body: string; insight: string; type: "setup" | "problem" | "solution" | "compare" };
 export type Lab = { id: string; title: string; english: string; category: string; description: string; topics: string[]; steps: Step[]; control: { label: string; min: number; max: number; defaultValue: number; step: number; unit: string }; scene: (step: number, value: number) => Scene };
 export const buildQueue = (jobs: number, workers: number, rate: number) => {
@@ -250,15 +252,15 @@ const mvccLab:Lab={
 const attentionLab:Lab={
  id:"attention",title:"Attention 如何分配注意力",english:"Attention & softmax",category:"Agent 与模型",description:"同一个 Query 为什么对不同 Token 有不同权重？",topics:["transformer","vectors","probability","prompt-context"],
  steps:[
-  s("三个 Token","假设三个 Key 的相似得分分别为 1、0.5、−1。Query 对每个 Key 打分。","Transformer 的真实打分一般来自缩放点积 QKᵀ/√d。"),
+  s("三个 Token","假设 Key 1 和 Key 3 的相似得分为 1、−1。Key 2 的得分由你实时设置，Query 对三个 Key 打分。","Transformer 的真实打分一般来自缩放点积 QKᵀ/√d。"),
   s("Softmax 变成权重","用 exp 后归一化，权重都非负，和为1。","权重体现相对偏好，而不是真实世界的因果解释。","solution"),
   s("改变第二个分数","滑动 Query 对第二个 Key 的得分，第二路权重会发生变化。","多个相关项会竞争总权重；softmax 不等于简单地只选一个词。","compare"),
   s("加权 Value","用这组权重对 Value 做加权和。这里 Value 是 1、3、5 的教学标量。","实际是在多维向量上运算，之后还有多头、残差与 FFN。","solution")
  ],
- control:control("变更后 Key 2 得分",-3,4,2,"",.25),
+ control:control("Key 2 相似度得分",-3,4,.5,"",.25),
  scene(step,v){
-  const scores=[1,step<2?.5:v,-1],weights=attentionWeights(scores),values=[1,3,5],sum=weights.reduce((a,w,i)=>a+w*values[i],0);
-  const nodes=[n("q","Query","问题向量",105,260,"blue","agent"),n("k1","Key 1",step===0?"得分 1":pct(weights[0]),345,115,"teal","file",step===0?undefined:weights[0]*100),n("k2","Key 2",step===0?"得分 0.5":pct(weights[1]),345,270,"violet","file",step===0?undefined:weights[1]*100),n("k3","Key 3",step===0?"得分 −1":pct(weights[2]),345,397,"amber","file",step===0?undefined:weights[2]*100),n("out","加权输出",step===3?sum.toFixed(3):"等待",660,260,"teal","agent")];
+  const scores=[1,v,-1],weights=attentionWeights(scores),values=[1,3,5],sum=weights.reduce((a,w,i)=>a+w*values[i],0);
+  const nodes=[n("q","Query","问题向量",105,260,"blue","agent"),n("k1","Key 1",step===0?"得分 1":pct(weights[0]),345,115,"teal","file",step===0?undefined:weights[0]*100),n("k2","Key 2",step===0?"得分 "+v:pct(weights[1]),345,270,"violet","file",step===0?undefined:weights[1]*100),n("k3","Key 3",step===0?"得分 −1":pct(weights[2]),345,397,"amber","file",step===0?undefined:weights[2]*100),n("out","加权输出",step===3?sum.toFixed(3):"等待",660,260,"teal","agent")];
   return {nodes,edges:[e("q","k1","teal"),e("q","k2","violet"),e("q","k3","amber"),e("k1","out","teal",step===3),e("k2","out","violet",step===3),e("k3","out","amber",step===3)],metrics:[m("Key 1",step===0?scores[0]:pct(weights[0])),m("Key 2",step===0?scores[1]:pct(weights[1])),m("Key 3",step===0?scores[2]:pct(weights[2])),m("Value 加权",step===3?sum.toFixed(3):"—")],caption:"示例得分手工构造；Softmax 和 Value 加权和为真实计算，非实际模型注意力可视化。"};
  }
 };
@@ -270,12 +272,12 @@ const kvLab:Lab={
   s("批处理与并发","同时保留4个等长请求的缓存。","真实连续批处理长度不同，应对每个活跃序列分别求和。","compare"),
   s("使用更小的缓存精度","将示例缓存从2字节改为1字节，缓存大小减半。","真实部署还有量化元数据、块分配碎片与精度权衡，不能把理论值当峰值。","solution")
  ],
- control:control("后续长上下文",1024,32768,4096,"tok",1024),
+ control:control("上下文长度",1024,32768,4096,"tok",1024),
  scene(step,v){
-  const tokens=step===0?1024:v,batch=step>=2?4:1,dtype=step===3?1:2,bytes=estimateKVBytes(32,8,128,dtype,tokens,batch);
+  const tokens=v,batch=step>=2?4:1,dtype=step===3?1:2,bytes=estimateKVBytes(32,8,128,dtype,tokens,batch);
   const fmt=(x:number)=>(x/1024/1024).toLocaleString(undefined,{maximumFractionDigits:0})+" MiB";
   const nodes=[n("seq","输入序列",tokens.toLocaleString()+" tokens",115,280,"blue","file"),n("prefill","Prefill","计算 K / V",340,175,"violet","agent"),n("k","K Cache",fmt(bytes/2),650,120,"teal","database"),n("v","V Cache",fmt(bytes/2),650,335,"teal","database")];
-  return {nodes,edges:[e("seq","prefill","blue"),e("prefill","k","teal"),e("prefill","v","teal")],metrics:[m("序列数",batch),m("上下文",tokens.toLocaleString()),m("缓存精度",dtype*8+" bit"),m("理论 KV",fmt(bytes),"teal"),m("每 token / 序列",estimateKVBytes(32,8,128,dtype,1,1)/1024+" KiB")],caption:"不含模型权重、临时激活、运行时缓冲和分配碎片；只估算 K/V 的理论数据量，初始基线为 1,024 tokens。"};
+  return {nodes,edges:[e("seq","prefill","blue"),e("prefill","k","teal"),e("prefill","v","teal")],metrics:[m("序列数",batch),m("上下文",tokens.toLocaleString()),m("缓存精度",dtype*8+" bit"),m("理论 KV",fmt(bytes),"teal"),m("每 token / 序列",estimateKVBytes(32,8,128,dtype,1,1)/1024+" KiB")],caption:"不含模型权重、临时激活、运行时缓冲和分配碎片；只估算 K/V 的理论数据量，每一步都可改变输入长度。"};
  }
 };
 const vlaLab:Lab={
@@ -307,8 +309,11 @@ const feedbackLab:Lab={
   return {nodes:[n("goal","目标位置","x = 10",120,170,"blue","file"),n("ctrl","比例控制器","Kp = "+v.toFixed(1),370,160,"violet","agent"),n("robot","小车状态","x = "+pos.toFixed(2),650,240,Math.abs(error)>3?"amber":"teal","plain"),n("sensor","状态反馈","e = "+error.toFixed(2),370,390,"blue","server")],edges:[e("goal","ctrl","blue"),e("ctrl","robot","teal",step>0),e("robot","sensor","blue",step>0),e("sensor","ctrl","violet",step>0,"下一轮")],metrics:[m("采样轮次",steps),m("当前 x",pos.toFixed(2)),m("剩余误差",error.toFixed(2),Math.abs(error)>3?"amber":"teal"),m("增益 Kp",v.toFixed(1))],caption:"纯比例、理想离散一维系统；非真实 PID 参数或硬件控制指令。"};
  }
 };
-export const labs:Lab[]=[queueLab,eventLab,requestLab,cacheLab,lockLab,indexLab,mvccLab,ragLab,agentLab,prefixLab,attentionLab,kvLab,gdLab,pathLab,feedbackLab,vlaLab];
+export const labs:Lab[]=[queueLab,eventLab,requestLab,cacheLab,lockLab,indexLab,mvccLab,ragLab,agentLab,prefixLab,attentionLab,kvLab,gdLab,pathLab,feedbackLab,vlaLab,...newAiLabs];
+export const roadmapLabs:Lab[]=aiRoadmap.map(item=>item.id==="transformer"?attentionLab:item.id==="kv-cache"?kvLab:newAiLabs.find(l=>l.topics.includes(item.id))!).filter(Boolean);
+export const roadmapLabFor=(topicId:string)=>roadmapLabs.find(l=>l.topics.includes(topicId)&&((topicId==="transformer"&&l.id==="attention")||(topicId==="kv-cache"&&l.id==="kv-memory")||l.id==="ai-"+topicId));
 export function resolveLab(hash:string):{id:string;step:number} {
+  if(hash==="#ai-roadmap")return {id:attentionLab.id,step:0};
   const [key,raw]=hash.replace(/^#/,"").split("/");
   const lab=labs.find(l=>l.id===key);
   if(!lab)return {id:labs[0].id,step:0};

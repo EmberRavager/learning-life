@@ -1,25 +1,27 @@
 import { useEffect, useState } from "react";
-import { labs, resolveLab, type Lab, type Scene } from "../features/visual-lab/models";
+import { labs, roadmapLabs, resolveLab, type Lab, type Scene } from "../features/visual-lab/models";
 import { Stage } from "../features/visual-lab/Stage";
 import {useMotionScene} from "../features/visual-lab/useMotionScene";
 import { topicById,topicTitle } from "../data";
 import { usePreferencesStore } from "../shared/state/preferences";
 
 const types={setup:"基线",problem:"问题",solution:"改进",compare:"对比"};
-const categoryNames=[...new Set(labs.map(lab=>lab.category))];
+const aiCategory="AI 核心 21 站";
+const categoryNames=[aiCategory,...new Set(labs.map(lab=>lab.category).filter(category=>category!==aiCategory))];
+const categoryLabs=(category:string)=>category===aiCategory?roadmapLabs:labs.filter(lab=>lab.category===category);
 const readSeen=():string[]=>{try{const x:unknown=JSON.parse(localStorage.getItem("ember-visual-lab-visited-v1")||"[]");return Array.isArray(x)?x.filter(v=>typeof v==="string"):[];}catch{return[];}};
 export function LabPage(){
  const language=usePreferencesStore(s=>s.language), en=language==="en";
  const [target,setTarget]=useState(()=>resolveLab(window.location.hash));
  const lab=labs.find(l=>l.id===target.id)??labs[0];
- const [value,setValue]=useState(lab.control.defaultValue),[paused,setPaused]=useState(false),[stamp,setStamp]=useState(0),[visited,setVisited]=useState(readSeen),[directory,setDirectory]=useState(false),[expanded,setExpanded]=useState<string[]>(()=>[lab.category]);
+ const [value,setValue]=useState(lab.control.defaultValue),[paused,setPaused]=useState(false),[stamp,setStamp]=useState(0),[visited,setVisited]=useState(readSeen),[directory,setDirectory]=useState(false),[expanded,setExpanded]=useState<string[]>(()=>[roadmapLabs.some(item=>item.id===lab.id)?aiCategory:lab.category]);
  const [speed,setSpeed]=useState(1),[auto,setAuto]=useState(false),[zoom,setZoom]=useState(1),[selected,setSelected]=useState<string|null>(null);
  const step=lab.steps[target.step],scene=lab.scene(target.step,value);
  const previous=target.step>0?lab.scene(target.step-1,value):null;
  const changed=previous?scene.metrics.flatMap(metric=>{const prior=previous.metrics.find(m=>m.label===metric.label);return prior&&prior.value!==metric.value?[{label:metric.label,before:prior.value,after:metric.value}]:[]}):[];
  const choose=(id:string,index:number)=>{
   const dest=labs.find(l=>l.id===id)??labs[0],next=Math.max(0,Math.min(dest.steps.length-1,index));
-  if(id!==target.id){setValue(dest.control.defaultValue);setDirectory(false);setAuto(false);setZoom(1);setSelected(null);}
+  if(id!==target.id){setValue(dest.control.defaultValue);setDirectory(false);setAuto(false);setPaused(false);setZoom(1);setSelected(null);}
   setTarget({id:dest.id,step:next});
   window.location.hash=dest.id+"/"+(next+1);
  };
@@ -27,7 +29,7 @@ export function LabPage(){
   const update=()=>{const resolved=resolveLab(window.location.hash);setTarget(old=>old.id===resolved.id&&old.step===resolved.step?old:resolved);};
   window.addEventListener("hashchange",update);return()=>window.removeEventListener("hashchange",update);
  },[]);
- useEffect(()=>{setValue(lab.control.defaultValue);setZoom(1);setSelected(null);setAuto(false);setExpanded(old=>old.includes(lab.category)?old:[...old,lab.category]);},[lab.id]);
+ useEffect(()=>{setValue(lab.control.defaultValue);setZoom(1);setSelected(null);setAuto(false);setPaused(false);setExpanded(old=>{const category=roadmapLabs.some(item=>item.id===lab.id)?aiCategory:lab.category;return old.includes(category)?old:[...old,category]});},[lab.id]);
  useEffect(()=>{
   const key=target.id+"/"+target.step;
   setVisited(old=>old.includes(key)?old:[...old,key]);
@@ -58,9 +60,9 @@ export function LabPage(){
    <div className="lab-directory">
     <p>{en?"A visual field guide":"从原理，到真实的问题。"}<br/><span>{labs.length} {en?"labs":"个交互实验"} · {total} {en?"steps":"个步骤"}</span></p>
     {categoryNames.map((category,i)=><div key={category} className="lab-category"><button className="lab-category-title" aria-expanded={expanded.includes(category)} onClick={()=>setExpanded(old=>old.includes(category)?old.filter(item=>item!==category):[...old,category])}><span className={"category-dot cat-"+i}/><small>{String(i+1).padStart(2,"0")}</small><span>{category}</span><span className="category-chevron">{expanded.includes(category)?"−":"+"}</span></button>
-     {expanded.includes(category)&&labs.filter(l=>l.category===category).map(l=><a key={l.id} href={"#"+l.id+"/1"} className={l.id===lab.id?"is-selected":""} aria-current={l.id===lab.id?"page":undefined} onClick={event=>{event.preventDefault();choose(l.id,0);}}><span className="lab-tree-icon">{visited.filter(k=>k.startsWith(l.id+"/")).length===l.steps.length?"✓":"◇"}</span><span>{en?l.english:l.title}</span><small>{visited.filter(k=>k.startsWith(l.id+"/")).length}/{l.steps.length}</small></a>)}
+     {expanded.includes(category)&&categoryLabs(category).map((l,stationIndex)=><a key={l.id} data-ai-station={category===aiCategory?stationIndex+1:undefined} href={"#"+l.id+"/1"} className={l.id===lab.id?"is-selected":""} aria-current={l.id===lab.id?"page":undefined} onClick={event=>{event.preventDefault();choose(l.id,0);}}><span className="lab-tree-icon">{visited.filter(k=>k.startsWith(l.id+"/")).length===l.steps.length?"✓":category===aiCategory?String(stationIndex+1).padStart(2,"0"):"◇"}</span><span>{en?l.english:l.title}</span><small>{visited.filter(k=>k.startsWith(l.id+"/")).length}/{l.steps.length}</small></a>)}
     </div>)}
-    <div className="lab-side-links"><a href="physical-ai.html">完整知识图谱 ↗</a><a href="cs107.html#course-map">原有课程与笔记 ↗</a></div>
+    <div className="lab-side-links"><a href="#ai-roadmap" onClick={evt=>{evt.preventDefault();choose(roadmapLabs[0].id,0);setExpanded(old=>old.includes(aiCategory)?old:[...old,aiCategory]);}}>AI 核心 21 站 ↗</a><a href="physical-ai.html">完整知识图谱 ↗</a><a href="cs107.html#course-map">原有课程与笔记 ↗</a></div>
    </div>
    <div className="lab-progress"><div><span>{en?"Steps explored":"已探索步骤（不等于掌握）"}</span><b>{count}/{total}</b></div><div className="lab-progress-bar"><span style={{width:(count/total*100)+"%"}}/></div></div>
   </aside>
@@ -97,13 +99,13 @@ type WorkspaceProps={
  setStamp:React.Dispatch<React.SetStateAction<number>>;
 };
 function PlaybackWorkspace({scene,previous,paused,stamp,speed,en,stepIndex,lab,auto,zoom,selected,value,choose,setValue,setZoom,setSelected,setSpeed,setAuto,setPaused,setStamp}:WorkspaceProps){
- const playback=useMotionScene(scene,paused,stamp,speed,previous??undefined);
+ const playback=useMotionScene(scene,paused,stamp,speed,previous??undefined,stamp>0||auto);
  const step=lab.steps[stepIndex];
  const selectedNode=playback.frame.nodes.find(node=>node.id===selected&&node.alpha>.35);
  return <>
     <div className="lab-canvas">
       <div className="lab-hud">{playback.frame.metrics.map(metric=><div className={"lab-metric tone-"+(metric.tone??"muted")} key={metric.label}><span>{metric.label}</span><strong data-metric={metric.label}>{metric.value}</strong></div>)}</div>
-      <div className="lab-stage-top"><div><span className="live-pulse"/> <b>{paused?"PAUSED":"LIVE MODEL"}</b><small> · 教学模拟 / 非生产测量</small></div><div className="lab-stage-buttons"><select data-testid="lab-speed" aria-label="动画速度" value={speed} onChange={e=>setSpeed(Number(e.target.value))}><option value={.5}>0.5×</option><option value={1}>1×</option><option value={2}>2×</option></select><button aria-pressed={auto} data-testid="lab-auto" onClick={()=>{setAuto(x=>!x);setPaused(false);}}>{auto?"停止连播":"连播"}</button><button data-testid="lab-replay" onClick={()=>{setStamp(x=>x+1);setPaused(false);}} title="R">↻ {en?"Replay":"重播"}</button><button data-testid="lab-pause" aria-pressed={paused} onClick={()=>setPaused(x=>!x)} title="Space">{paused?"▶":"Ⅱ"} {paused?(en?"Resume":"继续"):(en?"Pause":"暂停")}</button></div></div>
+      <div className="lab-stage-top"><div><span className="live-pulse"/> <b>{paused?"PAUSED":"LIVE MODEL"}</b><small> · 教学模拟 / 非生产测量</small></div><div className="lab-stage-buttons"><select data-testid="lab-speed" aria-label="动画速度" value={speed} onChange={e=>setSpeed(Number(e.target.value))}><option value={.5}>0.5×</option><option value={1}>1×</option><option value={2}>2×</option></select><button aria-pressed={auto} data-testid="lab-auto" onClick={()=>{if(auto){setAuto(false);return;} if(stepIndex===lab.steps.length-1)choose(lab.id,0);setStamp(x=>x+1);setAuto(true);setPaused(false);}}>{auto?"■ 停止":"▶ 播放全部"}</button><button data-testid="lab-replay" onClick={()=>{setStamp(x=>x+1);setPaused(false);}} title="R">↻ {en?"Replay":"重播本步"}</button><button data-testid="lab-pause" aria-pressed={paused} onClick={()=>setPaused(x=>!x)} title="Space">{paused?"▶":"Ⅱ"} {paused?(en?"Resume":"继续"):(en?"Pause":"暂停")}</button></div></div>
       <div className="lab-scene-frame">
        <Stage scene={scene} playback={playback} zoom={zoom} selected={selected??undefined} onNodeSelect={id=>setSelected(old=>old===id?null:id)} label={lab.title+"："+step.title}/>
        <div className="scene-zoom"><button data-testid="lab-zoom-out" aria-label="缩小" disabled={zoom<=1} onClick={()=>setZoom(z=>Math.max(1,Math.round((z-.2)*10)/10))}>−</button><span data-testid="lab-zoom-value">{Math.round(zoom*100)}%</span><button data-testid="lab-zoom-in" aria-label="放大" disabled={zoom>=1.6} onClick={()=>setZoom(z=>Math.min(1.6,Math.round((z+.2)*10)/10))}>+</button></div>
@@ -115,6 +117,9 @@ function PlaybackWorkspace({scene,previous,paused,stamp,speed,en,stepIndex,lab,a
        <div><label htmlFor="lab-var">{lab.control.label}</label><strong>{value.toFixed(lab.control.step<1?2:0)} <small>{lab.control.unit}</small></strong></div>
        <input id="lab-var" type="range" min={lab.control.min} max={lab.control.max} step={lab.control.step} value={value} onChange={e=>setValue(Number(e.target.value))} aria-label={lab.control.label}/>
        <button onClick={()=>setValue(lab.control.defaultValue)}>{en?"Reset":"恢复默认"}</button>
+      </div>
+      <div className="lab-experiment-actions" aria-label="动手实验">
+       <span>试一试：改变输入，不用等下一步</span><button data-testid="lab-low" onClick={()=>{setValue(lab.control.min);setPaused(false);setStamp(x=>x+1)}}>最小值</button><button data-testid="lab-high" onClick={()=>{setValue(lab.control.max);setPaused(false);setStamp(x=>x+1)}}>最大值</button><span className="lab-play-status">{paused?"已暂停":auto?"正在连续播放":"可调参数 / 实时结果"}</span>
       </div>
       <p className="lab-caption">{scene.caption}</p>
     </div>

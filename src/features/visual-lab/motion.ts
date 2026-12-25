@@ -33,7 +33,7 @@ export function metricAt(from:string,to:string,t:number):string {
 export function settledFrame(scene:Scene):MotionScene {
  return {...scene,nodes:scene.nodes.map(n=>({...n,alpha:1,scale:1,toneFrom:n.tone,toneMix:1})),
  edges:scene.edges.map(e=>({...e,alpha:1,volume:e.active===false?0:e.volume??2})),
- camera:scene.chart||scene.grid?[0,0,840,510]:cameraFor(scene.nodes)};
+ camera:scene.chart||scene.grid||scene.bars||scene.vector?[0,0,840,510]:cameraFor(scene.nodes)};
 }
 function blendNode(a:MotionNode,b:MotionNode,t:number):MotionNode {
  return {...b,x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),alpha:mix(a.alpha,b.alpha,t),scale:mix(a.scale,b.scale,t),
@@ -68,7 +68,9 @@ export function sceneAt(from:MotionScene,to:Scene,t:number):MotionScene {
  for(const e of from.edges)if(!keys.has(edgeKey(e)))edges.push({...e,alpha:e.alpha*(1-p),volume:e.volume*(1-p)});
  const metrics:Metric[]=to.metrics.map(m=>({...m,value:metricAt(from.metrics.find(o=>o.label===m.label)?.value??m.value,m.value,p)}));
  const camera=final.camera.map((v,i)=>mix(from.camera[i],v,p)) as Camera;
- return {...to,nodes,edges,metrics,camera};
+ const bars=to.bars?.map(bar=>{const initial=from.bars?.find(b=>b.label===bar.label)?.value??0;return {...bar,value:mix(initial,bar.value,p),display:p<.999?undefined:bar.display};});
+ const vector=to.vector?{...to.vector,angles:to.vector.angles.map((angle,i)=>mix(from.vector?.angles[i]??0,angle,p))}:undefined;
+ return {...to,nodes,edges,metrics,camera,bars,vector};
 }
 export type Quadratic={x1:number;y1:number;mx:number;my:number;x2:number;y2:number};
 export function packetPosition(c:Quadratic,t:number){
