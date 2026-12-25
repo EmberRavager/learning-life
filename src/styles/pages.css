@@ -297,3 +297,7 @@
 .ai-roadmap__entry:focus-within { border-color:var(--mint); }
 .ai-roadmap__entry .ai-roadmap__card { width:100%; border:0; }
 .ai-roadmap__open { display:block; border-top:1px solid var(--line); padding:7px 10px 8px 48px; color:var(--mint); font-size:11px; text-decoration:underline; text-underline-offset:3px; }
+
+.ai-roadmap__actions{display:flex;gap:0;border-top:1px solid var(--line)}
+.ai-roadmap__actions .ai-roadmap__open{flex:1;border:0;padding:8px 7px;text-align:center;white-space:nowrap}
+.ai-roadmap__actions .ai-roadmap__open+.ai-roadmap__open{border-left:1px solid var(--line)}

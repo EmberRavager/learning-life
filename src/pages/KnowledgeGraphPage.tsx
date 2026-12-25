@@ -4,6 +4,7 @@ import { PageHeading } from "../components/PageHeading";
 import { aiRoadmap, allTopics, branches, parents, prerequisites, topicById } from "../data";
 import { DomainTabs } from "../features/knowledge-graph/DomainTabs";
 import { TopicGrid } from "../features/knowledge-graph/TopicGrid";
+import { roadmapLabFor } from "../features/visual-lab/models";
 import { TopicInspector } from "../features/knowledge-graph/TopicInspector";
 import { usePreferencesStore } from "../shared/state/preferences";
 import { useProgressStore } from "../shared/state/progress";
@@ -71,7 +72,7 @@ export function KnowledgeGraphPage() {
                     <span><strong>{language === "zh" ? item.title : item.english}</strong><small>{item.group}</small></span>
                     <span className="ai-roadmap__state">{graph.statuses?.[item.id] === "mastered" ? "✓" : "↗"}</span>
                   </button>
-                  <a className="ai-roadmap__open" href={"cs107.html#note:" + item.id}>{language === "zh" ? "打开学习手记" : "Read the lesson"} ↗</a>
+                  <div className="ai-roadmap__actions"><a className="ai-roadmap__open" href={"cs107.html#note:" + item.id}>{language === "zh" ? "学习手记" : "Read"} ↗</a><a className="ai-roadmap__open" href={"lab.html#"+roadmapLabFor(item.id)?.id+"/1"}>{language === "zh" ? "互动实验" : "Experiment"} ▶</a></div>
                   </div>
                 ))}
               </div>

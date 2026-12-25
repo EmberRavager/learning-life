@@ -23,7 +23,7 @@ export function HomePage() {
           <p>{language === "zh" ? "动手改变一个参数，看见系统如何反应。把抽象概念拆成可以探索、复现和记住的实验。这里也是我的个人知识档案。" : "Change a parameter, watch the system react. Explore ideas as experiments you can replay and understand."}</p>
           <div className="studio-hero__actions">
             <a className="button button--primary" href="lab.html">{language === "zh" ? "进入互动实验室" : "Open interactive lab"} <span>→</span></a>
-            <a className="button button--ghost" href="physical-ai.html#ai-roadmap">{language === "zh" ? "AI 学习路线 · 21 站" : "AI roadmap · 21 stations"} ↗</a>
+            <a className="button button--ghost" href="lab.html#ai-roadmap">{language === "zh" ? "AI 互动实验 · 21 站" : "AI roadmap · 21 stations"} ↗</a>
             <a className="button button--ghost" href="cs107.html#course-map">{t("openStudy", language)} ↗</a>
           </div>
           <div className="studio-hero__foot"><span className="live-pulse"/> {labs.length} {language === "zh" ? "个可操作教学模型" : "interactive models"} · {labs.reduce((sum,l)=>sum+l.steps.length,0)} {language === "zh" ? "个步骤" : "steps"}</div>

@@ -62,3 +62,24 @@ describe("visual lab state", () => {
     }
   });
 });
+
+describe("AI roadmap experiments",()=>{
+ it("maps every roadmap station to a distinct playable lab and responsive parameter", async()=>{
+   const {aiRoadmap}=await import('../src/data');
+   const models=await import('../src/features/visual-lab/models') as typeof import('../src/features/visual-lab/models') & {roadmapLabs?:Array<typeof labs[number]>};
+   const roadmap=models.roadmapLabs||[];
+   expect(roadmap).toHaveLength(21);
+   expect(new Set(roadmap.map(l=>l.id)).size).toBe(21);
+   for(let i=0;i<roadmap.length;i++){
+     const lab=roadmap[i];expect(lab.topics).toContain(aiRoadmap[i].id);
+     for(let step=0;step<lab.steps.length;step++){
+       const a=lab.scene(step,lab.control.min),b=lab.scene(step,lab.control.max);
+       expect(a.metrics.map(m=>m.value),`${lab.id}/${step+1}`).not.toEqual(b.metrics.map(m=>m.value));
+     }
+   }
+ });
+ it("updates the Attention first-step score when its parameter changes",()=>{
+   const attention=labs.find(l=>l.id==='attention')!;
+   expect(attention.scene(0,2.25).metrics.find(m=>m.label==='Key 2')?.value).toBe('2.25');
+ });
+});

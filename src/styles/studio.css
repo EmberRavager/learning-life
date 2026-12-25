@@ -197,3 +197,5 @@ body{font-family:Inter,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-s
 @media(min-width:1051px){
  .lab-scene-frame .visual-stage{height:clamp(300px,calc(100dvh - 505px),650px)}
 }
+
+.lab-experiment-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 13px;background:#f8f6ed;border-top:1px solid var(--line);font-size:11px;color:#43564a}.lab-experiment-actions button{cursor:pointer;border:1px solid #9cae9e;background:#fffdf7;border-radius:5px;padding:7px 12px;color:#245648;font-weight:700}.lab-experiment-actions button:hover{background:#dceadc}.lab-play-status{margin-left:auto;color:#697467}.lab-sidebar a[data-ai-station] .lab-tree-icon{font:700 10px monospace;color:#52745f;min-width:18px}.lab-stage-buttons [data-testid=lab-auto]{background:#276a59;color:#fff;border-color:#225849}.lab-stage-buttons [data-testid=lab-auto][aria-pressed=true]{background:#dceadc;color:#245648}.visual-stage [data-chart] [role=button]{cursor:pointer}.visual-stage [data-chart] [role=button]:focus{outline:2px solid #276a59;outline-offset:2px}
