@@ -36,3 +36,17 @@ describe("learning content integrity", () => {
     expect(branches).toHaveLength(8);
   });
 });
+
+describe("AI 学习路线", () => {
+  it("points all 21 ordered stations to distinct complete topics", async () => {
+    const data = await import("../src/data") as typeof import("../src/data") & { aiRoadmap?: Array<{id:string;title:string;url:string}> };
+    const route = data.aiRoadmap || [];
+    expect(route.map(n=>n.id)).toEqual(["transformer","gpt2","backprop-adam","kv-cache","scaling-laws","llama","rope","gqa","flashattention","paged","switch-transformer","deepseek-moe","mla","deepseek-v3","rlhf","dpo","grpo","deepseek-r1","react","mcp","deepseek-v4"]);
+    for (const item of route) {
+      expect(allTopics.some(t=>t.id===item.id),item.id).toBe(true);
+      expect(shortNotes[item.id]?.walk.length,item.id).toBeGreaterThan(0);
+      expect(checks[item.id]?.length,item.id).toBeGreaterThan(0);
+      expect(item.url,item.id).toMatch(/^https:\/\//);
+    }
+  });
+});

@@ -47,6 +47,7 @@ export function buildSearchIndex(language: Language): SearchEntry[] {
     ...topicEntries,
     ...lessonEntries,
     ...postEntries,
+    { kind: "路线", title: "AI 大模型学习路线 · 21 站", detail: "Transformer · DeepSeek · Agent", href: "physical-ai.html#ai-roadmap" },
     { kind: "图谱", title: "知识图谱", detail: "八大知识领域", href: "physical-ai.html" },
     { kind: "实验", title: "RAG 检索评估", detail: "Precision · Recall · MRR", href: "rag.html" }
   ];

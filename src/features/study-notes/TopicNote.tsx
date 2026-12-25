@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import { labs } from "../visual-lab/models";
-import { guide, classes, parents, shortNotes, workedExamples, checks, practiceHints, allTopics, topicTitle } from "../../data";
+import { guide, classes, parents, shortNotes, workedExamples, checks, practiceHints, allTopics, topicTitle, aiRoadmap, roadmapById } from "../../data";
 import { useProgressStore } from "../../shared/state/progress";
 import { usePreferencesStore } from "../../shared/state/preferences";
 import { t } from "../../shared/utils/i18n";
@@ -19,6 +19,8 @@ export function TopicNote({ topic }: { topic: Topic }) {
   const items = checks[topic.id] || [];
   const completed = items.filter((_, index) => Boolean(graph.practice?.[topic.id]?.[index])).length;
   const reading = guide[topic.id];
+  const station = roadmapById.get(topic.id);
+  const stationIndex = station ? aiRoadmap.indexOf(station) : -1;
   const courseInfo = reading ? classes[reading.code] : undefined;
   const isMastered = graph.statuses?.[topic.id] === "mastered";
   const previous = parents[topic.id] || [];
@@ -41,6 +43,16 @@ export function TopicNote({ topic }: { topic: Topic }) {
         {topic.learningLevel && <small>本轮学习评估：{topic.learningLevel}</small>}
       </section>
 
+      {station && (
+        <section className="roadmap-reading">
+          <small>LLM ROADMAP / {stationIndex + 1} OF {aiRoadmap.length}</small>
+          <div className="roadmap-reading__links">
+            <a href="physical-ai.html#ai-roadmap">← 21 站路线</a>
+            <a href={station.url} target="_blank" rel="noreferrer">原始论文 / 官方资料 ↗</a>
+            <a href="https://namiai.tech/map/" target="_blank" rel="noreferrer">推荐路线来源：纳米AI ↗</a>
+          </div>
+        </section>
+      )}
       {courseInfo && (
         <a className="course-reference" href={courseInfo[2]} target="_blank" rel="noreferrer">
           <span>{reading.code} / {language === "en" ? reading.english : reading.zh}</span><b>打开课程资料 ↗</b>
@@ -91,6 +103,12 @@ export function TopicNote({ topic }: { topic: Topic }) {
         <details><summary>{t("explanation", language)}</summary><p>{note.answer}</p></details>
       </details>
 
+      {station && (
+        <nav className="roadmap-reading roadmap-reading__links" aria-label="学习路线导航">
+          {stationIndex > 0 && <a href={"#note:" + aiRoadmap[stationIndex-1].id}>← {aiRoadmap[stationIndex-1].title}</a>}
+          {stationIndex < aiRoadmap.length - 1 && <a href={"#note:" + aiRoadmap[stationIndex+1].id}>{aiRoadmap[stationIndex+1].title} →</a>}
+        </nav>
+      )}
       <section className="personal-note">
         <div className="section-heading"><div><small>PERSONAL LOG</small><h2>{t("notes", language)}</h2></div></div>
         <textarea
