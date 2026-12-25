@@ -6,16 +6,30 @@ async function load(name) {
   return JSON.parse(await readFile(resolve("src/data", name), "utf8"));
 }
 
-const [curriculum, practice, path, courses, notes, posts] = await Promise.all([
+const [curriculum, practice, path, courses, notes, posts, roadmap] = await Promise.all([
   load("curriculum.json"), load("practice.json"), load("learning-path.json"),
-  load("courses.json"), load("notes.json"), load("posts.json")
+  load("courses.json"), load("notes.json"), load("posts.json"), load("ai-roadmap.json")
 ]);
 
 const topics = curriculum.branches.flatMap((branch) =>
   branch.groups.flatMap((group) => group.nodes.map((topic) => ({ ...topic, domain: branch.id })))
 );
+const roadmapErrors = [];
+if (roadmap.length !== 21 || new Set(roadmap.map(station => station.id)).size !== 21) roadmapErrors.push("Invalid AI roadmap station count or duplicate ID");
+for (const station of roadmap) {
+  if (!station.title || !station.english || !station.url?.startsWith("https://")) roadmapErrors.push("Invalid roadmap fields: " + station.id);
+  if (station.note) {
+    if (topics.some(topic => topic.id === station.id)) roadmapErrors.push("Roadmap addition conflicts with stable ID: " + station.id);
+    if (!station.note.walk?.length || !station.practice?.length || !Array.isArray(station.parents)) roadmapErrors.push("Incomplete roadmap lesson: " + station.id);
+    topics.push({id: station.id, domain: "agent"});
+    notes.shortNotes[station.id] = station.note;
+    practice.checks[station.id] = station.practice;
+    path.parents[station.id] = station.parents;
+    courses.guide[station.id] = {links: [["primary", "primary", station.url]]};
+  } else if (!topics.some(topic => topic.id === station.id)) roadmapErrors.push("Missing reused roadmap topic: " + station.id);
+}
 const ids = new Set(topics.map((topic) => topic.id));
-const errors = [];
+const errors = [...roadmapErrors];
 
 if (ids.size !== topics.length) errors.push("Duplicate topic IDs detected.");
 for (const topic of topics) {

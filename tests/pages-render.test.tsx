@@ -67,3 +67,23 @@ describe("page smoke tests", () => {
     expect(mount.textContent).toContain("Recall");
   });
 });
+
+describe("AI roadmap", () => {
+  it("opens the 21-station route from a direct link and selects a station", () => {
+    window.location.hash = "#ai-roadmap";
+    const mount = renderPage("map");
+    const cards = mount.querySelectorAll<HTMLButtonElement>("[data-roadmap-station]");
+    expect(cards).toHaveLength(21);
+    expect(cards[0].textContent).toContain("Transformer");
+    expect(cards[20].textContent).toContain("DeepSeek-V4");
+    act(() => cards[20].click());
+    expect(mount.querySelector(".topic-inspector a.button")?.getAttribute("href")).toBe("cs107.html#note:deepseek-v4");
+  });
+  it("renders original explanation, practice and primary reading for a station", () => {
+    window.location.hash = "#note:deepseek-v4";
+    const mount = renderPage("course");
+    expect(mount.querySelector(".note-article h1")?.textContent).toContain("DeepSeek-V4");
+    expect(mount.querySelector(".practice-panel")?.textContent).toContain("压缩");
+    expect(mount.querySelector(".note-article a[href*='deepseek.com']")).not.toBeNull();
+  });
+});

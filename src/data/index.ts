@@ -1,4 +1,5 @@
 
+import roadmapJson from "./ai-roadmap.json";
 import curriculumJson from "./curriculum.json";
 import practiceJson from "./practice.json";
 import pathJson from "./learning-path.json";
@@ -47,18 +48,32 @@ const languageData = i18nJson as {
   summariesEN: string[];
 };
 
+interface RoadmapStation {
+  id: string; title: string; english: string; url: string; group: string;
+  desc?: string; terms?: string[]; parents?: string[]; note?: StudyNote; practice?: string[];
+}
+export const aiRoadmap = roadmapJson as RoadmapStation[];
+export const roadmapById = new Map(aiRoadmap.map(station => [station.id, station]));
+const additions = aiRoadmap.filter(station => station.note);
+const originalTopics = curriculum.branches.flatMap(branch => branch.groups.flatMap(group => group.nodes));
+const newTopics: Topic[] = additions.map(station => ({ id: station.id, title: station.title, desc: station.desc!, terms: station.terms, status: "todo" }));
 export const course = curriculum.course;
-export const branches = curriculum.branches;
+export const branches = curriculum.branches.map(branch => branch.id === "agent" ? {
+  ...branch, groups: [...branch.groups, { title: "大模型核心知识", en: "Core LLM knowledge", nodes: newTopics }]
+} : branch);
 export const milestones = curriculum.milestones;
 export const infra = curriculum.infra;
-export const checks = practice.checks;
+export const checks = { ...practice.checks, ...Object.fromEntries(additions.map(station => [station.id, station.practice!])) };
 export const practiceHints = practice.practiceHints;
-export const parents = learningPath.parents;
-export const prerequisites = learningPath.prerequisites;
+export const parents = { ...learningPath.parents, ...Object.fromEntries(additions.map(station => [station.id, station.parents!])) };
+export const prerequisites = [...learningPath.prerequisites, ...additions.flatMap(station => station.parents!.map(parent => [parent, station.id]))];
 export const chapters = learningPath.chapters;
 export const classes = courseReferences.classes;
-export const guide = courseReferences.guide;
-export const shortNotes = noteData.shortNotes;
+export const guide = { ...courseReferences.guide, ...Object.fromEntries(additions.map(station => [station.id, {
+  code: "LLM", unit: String(aiRoadmap.indexOf(station) + 1), zh: station.title, english: station.english,
+  related: false, links: [["原始资料", "Primary source", station.url] as [string, string, string]]
+}])) };
+export const shortNotes = { ...noteData.shortNotes, ...Object.fromEntries(additions.map(station => [station.id, station.note!])) };
 export const workedExamples = noteData.workedExamples;
 export const posts = postsData;
 export const i18nData = languageData;
@@ -79,13 +94,15 @@ export const labById = new Map<string, CourseLab>(
 
 export function topicTitle(topic: Topic, language: "zh" | "en"): string {
   if (language === "zh") return topic.title;
-  const index = allTopics.findIndex((item) => item.id === topic.id);
+  const station = roadmapById.get(topic.id);
+  if (station?.note) return station.english;
+  const index = originalTopics.findIndex((item) => item.id === topic.id);
   return i18nData.titlesEN[index] || topic.title;
 }
 
 export function topicDescription(topic: Topic, language: "zh" | "en"): string {
   if (language === "zh") return topic.desc;
-  const index = allTopics.findIndex((item) => item.id === topic.id);
+  const index = originalTopics.findIndex((item) => item.id === topic.id);
   return i18nData.summariesEN[index] || topic.desc;
 }
 
