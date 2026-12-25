@@ -76,6 +76,7 @@ describe("AI roadmap", () => {
     expect(cards).toHaveLength(21);
     expect(cards[0].textContent).toContain("Transformer");
     expect(cards[20].textContent).toContain("DeepSeek-V4");
+    expect(mount.querySelectorAll('.ai-roadmap__entry a[href^="cs107.html#note:"]')).toHaveLength(21);
     act(() => cards[20].click());
     expect(mount.querySelector(".topic-inspector a.button")?.getAttribute("href")).toBe("cs107.html#note:deepseek-v4");
   });

@@ -26,6 +26,8 @@ export function KnowledgeGraphPage() {
     })
   })).filter((group) => group.nodes.length), [branch, query]);
 
+  const roadmapMatches = aiRoadmap.map((item, index) => ({ item, index })).filter(({item}) => [item.title, item.english, topicById.get(item.id)?.desc, ...(topicById.get(item.id)?.terms || [])].join(" ").toLowerCase().includes(query.toLowerCase()));
+  const ordinaryGroups = visibleGroups.filter(group => group.title !== "大模型核心知识");
   const mastered = allTopics.filter((topic) => graph.statuses?.[topic.id] === "mastered").length;
   const prerequisiteTopics = selected ? (parents[selected.id] || []).map((id) => allTopics.find((topic) => topic.id === id)).filter((topic) => topic !== undefined) : [];
   const dependentTopics = selected ? prerequisites.filter((pair) => pair[0] === selected.id).map((pair) => allTopics.find((topic) => topic.id === pair[1])).filter((topic) => topic !== undefined) : [];
@@ -62,24 +64,27 @@ export function KnowledgeGraphPage() {
                 <span>{aiRoadmap.filter(item => graph.statuses?.[item.id] === "mastered").length}/{aiRoadmap.length} {t("mastered", language)}</span>
               </div>
               <div className="ai-roadmap__grid">
-                {aiRoadmap.map((item, index) => ({ item, index })).filter(({item}) => [item.title, item.english, topicById.get(item.id)?.desc, ...(topicById.get(item.id)?.terms || [])].join(" ").toLowerCase().includes(query.toLowerCase())).map(({item,index}) => (
-                  <button type="button" key={item.id} data-roadmap-station={index+1} aria-pressed={selectedId === item.id} className={"ai-roadmap__card" + (selectedId === item.id ? " is-active" : "")} onClick={() => setSelectedId(item.id)}>
+                {roadmapMatches.map(({item,index}) => (
+                  <div key={item.id} className="ai-roadmap__entry">
+                  <button type="button" data-roadmap-station={index+1} aria-pressed={selectedId === item.id} className={"ai-roadmap__card" + (selectedId === item.id ? " is-active" : "")} onClick={() => setSelectedId(item.id)}>
                     <span className="ai-roadmap__number">{String(index+1).padStart(2,"0")}</span>
                     <span><strong>{language === "zh" ? item.title : item.english}</strong><small>{item.group}</small></span>
                     <span className="ai-roadmap__state">{graph.statuses?.[item.id] === "mastered" ? "✓" : "↗"}</span>
                   </button>
+                  <a className="ai-roadmap__open" href={"cs107.html#note:" + item.id}>{language === "zh" ? "打开学习手记" : "Read the lesson"} ↗</a>
+                  </div>
                 ))}
               </div>
               <small className="ai-roadmap__source">学习顺序参考：<a href="https://namiai.tech/map/" target="_blank" rel="noreferrer">纳米AI · 大模型学习路线图 ↗</a>；本站手记为独立整理。</small>
             </section>
           )}
-          <TopicGrid
-            groups={visibleGroups.filter(group => group.title !== "大模型核心知识")}
+          {(branch.id !== "agent" || ordinaryGroups.length > 0 || roadmapMatches.length === 0) && <TopicGrid
+            groups={ordinaryGroups}
             selectedId={selectedId}
             language={language}
             progress={graph}
             onSelect={setSelectedId}
-          />
+          />}
         </section>
         <TopicInspector
           topic={selected}

@@ -292,3 +292,8 @@
 .roadmap-reading { margin:20px 0; padding:14px 16px; border:1px solid var(--line); }
 .roadmap-reading__links { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; font-size:13px; margin-top:8px; }
 @media(max-width:600px) { .ai-roadmap{padding:14px;} .ai-roadmap__grid{grid-template-columns:1fr;} .ai-roadmap__header{flex-wrap:wrap;} }
+
+.ai-roadmap__entry { border:1px solid var(--line); min-width:0; }
+.ai-roadmap__entry:focus-within { border-color:var(--mint); }
+.ai-roadmap__entry .ai-roadmap__card { width:100%; border:0; }
+.ai-roadmap__open { display:block; border-top:1px solid var(--line); padding:7px 10px 8px 48px; color:var(--mint); font-size:11px; text-decoration:underline; text-underline-offset:3px; }
