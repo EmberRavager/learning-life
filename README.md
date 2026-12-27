@@ -1,17 +1,21 @@
 # Learn Life
 
-**拖动一个参数，看看系统会发生什么。** 这里有 35 个交互实验，从请求排队、数据库事务，到大模型推理和机器人控制。
+**听懂了一个概念，能猜对下一步会发生什么吗？**
+
+Learn Life 是一本可以动手做实验的计算机与 AI 学习笔记。选一个问题，先猜结果，再拖动参数，看哪一步跟你想的不一样。35 个实验都能直接在浏览器里试。
 
 [打开网站](https://emberravager.github.io/learning-life/) · [AI 学习路线 · 21 站](https://emberravager.github.io/learning-life/lab.html#ai-roadmap) · [知识图谱](https://emberravager.github.io/learning-life/physical-ai.html) · [学习手记](https://emberravager.github.io/learning-life/cs107.html) · [博客](https://emberravager.github.io/learning-life/blog.html)
 
-## 第一个实验，找回消失的 4 个任务
+## 先做一个实验，看看排队的任务去哪了
 
-打开 [并发排队实验的第 4 步](https://emberravager.github.io/learning-life/lab.html#worker-queue/4)。把「峰值输入」设为 16。现在有 4 个 Worker，每个一轮最多处理 3 个任务。
+打开[并发排队实验的第 4 步](https://emberravager.github.io/learning-life/lab.html#worker-queue/4)，把「峰值输入」设为 16。现在有 4 个 Worker，每个一轮最多处理 3 个任务。算一下，这一轮能完成 12 个，队列里还积压 4 个。
 
-这一轮能完成 12 个，队列里还有 4 个。**点下一步，积压变成了 0。系统变快了吗？**
+点到第 5 步，队列清空了。**如果你是等着拿结果的人，能更早拿到结果吗？**
+
+先看自己的预测，再对照「完成」和「上游等待」这两个数字。
 
 <details>
-<summary>对照「完成」和「上游等待」两个读数</summary>
+<summary>展开看消失的 4 个任务</summary>
 
 | 步骤 | 容量 | 完成 | 队列积压 | 上游等待 |
 | --- | ---: | ---: | ---: | ---: |
@@ -20,24 +24,28 @@
 | [横向扩容](https://emberravager.github.io/learning-life/lab.html#worker-queue/4) | 12 | 12 | 4 | 0 |
 | [背压](https://emberravager.github.io/learning-life/lab.html#worker-queue/5) | 12 | 12 | 0 | 4 |
 
-最后两步的吞吐量相同。背压限制了进入队列的任务数，剩下 4 个在上游等待。只看内部队列长度，会漏掉这部分等待时间。
+两步都只完成了 12 个任务。第 5 步限制了能进入队列的数量，另外 4 个任务在上游等着。这就是这个实验里的**背压**。内部队列空了，用户还在等。
 
-把输入从 16 调到 20，再预测这两个读数。计算过程见 [`buildQueue` 和排队场景](src/features/visual-lab/models.ts)。
+计算过程见 [`buildQueue` 和排队场景](src/features/visual-lab/models.ts)。
 
 </details>
 
-## 选一个想弄明白的问题
+再回到第 4 步，把输入调到 20。先预测下一步的「完成」「积压」「上游等待」，再用实验核对。能解释这三个数字的去向，比记住「背压」一词更有用。
 
-| 我想知道 | 从这里动手 |
+## 换一个你一直没想通的问题
+
+不必从第一章开始。每个实验只改一个条件，试完用一句话说出原因。
+
+| 先猜一猜 | 打开实验后试什么 |
 | --- | --- |
-| 两个线程各加一次，为什么可能只加了一次？ | [共享计数器与互斥锁](https://emberravager.github.io/learning-life/lab.html#shared-counter/1) |
-| 请求超时了，服务端到底有没有执行？ | [HTTP 超时与幂等重试](https://emberravager.github.io/learning-life/lab.html#http-retry/1) |
-| 一条工具输出如何影响 Agent 的下一步？ | [跟踪一次 Agent Loop](https://emberravager.github.io/learning-life/lab.html#agent-loop/3) |
-| 多取几条检索结果，精确率和召回率会怎么变？ | [RAG 检索实验](https://emberravager.github.io/learning-life/lab.html#retrieval/1) · [指标练习](https://emberravager.github.io/learning-life/rag.html) |
-| 上下文越长，KV Cache 会多占多少显存？ | [调整上下文长度](https://emberravager.github.io/learning-life/lab.html#kv-memory/1) |
-| 目标位置不变，前面多一堵墙会怎样？ | [A* 路径规划](https://emberravager.github.io/learning-life/lab.html#pathfinding/1) |
+| 两个线程各做一次加法，为什么可能只加了一次？ | [让它们同时读同一个数](https://emberravager.github.io/learning-life/lab.html#shared-counter/2)，对比加锁前后的写入顺序。 |
+| 请求超时了，服务端有没有可能已经办完了？ | [让回执丢失](https://emberravager.github.io/learning-life/lab.html#http-retry/3)，再比较两种重试方式。 |
+| Agent 选好工具后，下一轮多知道了什么？ | [跟踪一次工具调用](https://emberravager.github.io/learning-life/lab.html#agent-loop/3)，增大工具返回的内容，观察上下文如何变化。 |
+| 检索多拿几份材料，答案依据会更好吗？ | [调整 Top-K](https://emberravager.github.io/learning-life/lab.html#retrieval/2)，对照精确率和召回率。再做一次[指标练习](https://emberravager.github.io/learning-life/rag.html)。 |
+| 上下文长度翻倍，KV Cache 会多占多少显存？ | [把长度从 4096 调到 8192](https://emberravager.github.io/learning-life/lab.html#kv-memory/2)，再看并发时的结果。 |
+| 终点没变，机器人为什么要绕路？ | [给地图增加障碍](https://emberravager.github.io/learning-life/lab.html#pathfinding/2)，观察 A* 重新规划的路径。 |
 
-键盘焦点在控件外时，按 `←` / `→` 切换步骤，按 `R` 重播，空格暂停或继续。复制地址栏链接就能分享当前实验和步骤。需要对方看到相同的参数时，请把参数值也带上。
+键盘焦点在控件外时，按 `←` / `→` 切换步骤，按 `R` 重播，空格暂停或继续。链接会记住实验和步骤，分享时记得另外告诉对方你设置的参数。
 
 ## 想系统地学
 
