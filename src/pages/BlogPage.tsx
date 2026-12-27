@@ -14,11 +14,11 @@ export function BlogPage() {
 
   return (
     <div className="wrap page-wrap blog-page">
-      <PageHeading eyebrow="EMBER / JOURNAL" title="个人博客" description="记录研究、工程实践和学习过程中的想法。" />
+      <PageHeading eyebrow="sleep / JOURNAL" title="个人博客" description="记录研究、工程实践和学习过程中的想法。" />
       {selected ? (
         <article className="blog-article">
           <a className="text-link" href="blog.html">← 返回文章列表</a>
-          <div className="blog-article__meta">{selected.date} / EMBER JOURNAL</div>
+          <div className="blog-article__meta">{selected.date} / sleep JOURNAL</div>
           <h1>{selected.title}</h1>
           {selected.article
             ? <div className="essay-content" dangerouslySetInnerHTML={{ __html: selected.article }} />

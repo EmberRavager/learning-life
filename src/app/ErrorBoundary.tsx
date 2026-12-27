@@ -21,7 +21,7 @@ export class ErrorBoundary extends React.Component<{ children: ReactNode }, Erro
     if (this.state.hasError) {
       return (
         <section className="fatal-state" role="alert">
-          <small>EMBER / APPLICATION ERROR</small>
+          <small>sleep / APPLICATION ERROR</small>
           <h1>页面没有正常加载</h1>
           <p>这次错误已被捕获，不会只留下空白页面。</p>
           <pre>{this.state.message}</pre>

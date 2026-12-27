@@ -37,9 +37,9 @@ export function Header({ activePage }: HeaderProps) {
     <>
       <header className="site-header">
         <div className="site-header__inner">
-          <a className="brand" href="./" aria-label="Ember home">
+          <a className="brand" href="./" aria-label={language === "zh" ? "sleep 首页" : "sleep home"}>
             <span className="brand-mark"><i /><i /><i /></span>
-            <span>EMBER</span>
+            <span>sleep</span>
           </a>
           <nav className="main-nav" aria-label="Main navigation">
             {links.map(([href, label, key]) => (

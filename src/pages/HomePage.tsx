@@ -18,7 +18,7 @@ export function HomePage() {
     <>
       <section className="studio-hero wrap">
         <div className="studio-hero__copy">
-          <div className="eyebrow"><span className="eyebrow-line" /> EMBER / LEARN LIFE</div>
+          <div className="eyebrow"><span className="eyebrow-line" /> sleep / LEARN LIFE</div>
           <h1>{language === "zh" ? <>让知识<br/> <em>动起来。</em></> : <>Learn by<br/><em>seeing.</em></>}</h1>
           <p>{language === "zh" ? "动手改变一个参数，看见系统如何反应。把抽象概念拆成可以探索、复现和记住的实验。这里也是我的个人知识档案。" : "Change a parameter, watch the system react. Explore ideas as experiments you can replay and understand."}</p>
           <div className="studio-hero__actions">
@@ -95,7 +95,7 @@ export function HomePage() {
 
       <section className="about-section" id="about">
         <div className="wrap about-section__inner">
-          <div><small>PROFILE / EMBER</small><h2>{t("about", language)}</h2></div>
+          <div><small>PROFILE / sleep</small><h2>{t("about", language)}</h2></div>
           <p>{language === "zh" ? "一个持续构建、学习和复盘的个人空间。这里沉淀计算机系统、AI Agent、机器人和工程实践中的知识。" : "A personal space for building, learning and reviewing systems, agents, robotics and engineering."}</p>
         </div>
       </section>

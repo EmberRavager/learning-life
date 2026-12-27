@@ -1,9 +1,9 @@
 
-# Ember · Learn Life
+# sleep · Learn Life
 
-A personal learning and knowledge platform, rebuilt with React, TypeScript and Vite.
+用交互实验、知识图谱和学习笔记，探索计算机系统与 AI Agent。
 
-[Home](https://emberravager.github.io/learning-life/) · [Interactive lab](https://emberravager.github.io/learning-life/lab.html) · [Knowledge graph](https://emberravager.github.io/learning-life/physical-ai.html) · [Study notes](https://emberravager.github.io/learning-life/cs107.html) · [Blog](https://emberravager.github.io/learning-life/blog.html)
+[首页](https://emberravager.github.io/learning-life/) · [互动实验](https://emberravager.github.io/learning-life/lab.html) · [知识图谱](https://emberravager.github.io/learning-life/physical-ai.html) · [学习手记](https://emberravager.github.io/learning-life/cs107.html) · [个人博客](https://emberravager.github.io/learning-life/blog.html)
 
 ## Stack
 

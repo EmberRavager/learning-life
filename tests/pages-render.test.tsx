@@ -37,7 +37,9 @@ afterEach(() => {
 describe("page smoke tests", () => {
   it("renders the home page", () => {
     const mount = renderPage("home");
-    expect(mount.textContent).toContain("EMBER");
+    expect(mount.querySelector("header .brand")?.textContent).toBe("sleep");
+    expect(mount.querySelector("footer")?.textContent).toContain("sleep");
+    expect(mount.textContent).not.toMatch(/\bember\b/i);
     expect(mount.textContent).toContain("知识图谱");
   });
 
