@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { labs, roadmapLabs, resolveLab, type Lab, type Scene } from "../features/visual-lab/models";
+import { labs, roadmapLabs, resolveLab, labHash, type LabRoute, type Lab, type Scene } from "../features/visual-lab/models";
 import { Stage } from "../features/visual-lab/Stage";
 import {useMotionScene} from "../features/visual-lab/useMotionScene";
 import { topicById,topicTitle } from "../data";
@@ -14,22 +14,24 @@ export function LabPage(){
  const language=usePreferencesStore(s=>s.language), en=language==="en";
  const [target,setTarget]=useState(()=>resolveLab(window.location.hash));
  const lab=labs.find(l=>l.id===target.id)??labs[0];
- const [value,setValue]=useState(lab.control.defaultValue),[paused,setPaused]=useState(false),[stamp,setStamp]=useState(0),[visited,setVisited]=useState(readSeen),[directory,setDirectory]=useState(false),[expanded,setExpanded]=useState<string[]>(()=>[roadmapLabs.some(item=>item.id===lab.id)?aiCategory:lab.category]);
+ const activeCategory=target.route==="ai-roadmap"?aiCategory:lab.category;
+ const [value,setValue]=useState(lab.control.defaultValue),[paused,setPaused]=useState(false),[stamp,setStamp]=useState(0),[visited,setVisited]=useState(readSeen),[directory,setDirectory]=useState(false),[expanded,setExpanded]=useState<string[]>(()=>[activeCategory]);
  const [speed,setSpeed]=useState(1),[auto,setAuto]=useState(false),[zoom,setZoom]=useState(1),[selected,setSelected]=useState<string|null>(null);
  const step=lab.steps[target.step],scene=lab.scene(target.step,value);
  const previous=target.step>0?lab.scene(target.step-1,value):null;
  const changed=previous?scene.metrics.flatMap(metric=>{const prior=previous.metrics.find(m=>m.label===metric.label);return prior&&prior.value!==metric.value?[{label:metric.label,before:prior.value,after:metric.value}]:[]}):[];
- const choose=(id:string,index:number)=>{
-  const dest=labs.find(l=>l.id===id)??labs[0],next=Math.max(0,Math.min(dest.steps.length-1,index));
-  if(id!==target.id){setValue(dest.control.defaultValue);setDirectory(false);setAuto(false);setPaused(false);setZoom(1);setSelected(null);}
-  setTarget({id:dest.id,step:next});
-  window.location.hash=dest.id+"/"+(next+1);
+ const choose=(id:string,index:number,route:LabRoute=target.route)=>{
+  const next=resolveLab(labHash(id,index,route)),dest=labs.find(l=>l.id===next.id)!;
+  if(next.id!==target.id){setValue(dest.control.defaultValue);setDirectory(false);setAuto(false);setPaused(false);setZoom(1);setSelected(null);}
+  setTarget(next);
+  window.location.hash=labHash(next.id,next.step,next.route);
  };
  useEffect(()=>{
-  const update=()=>{const resolved=resolveLab(window.location.hash);setTarget(old=>old.id===resolved.id&&old.step===resolved.step?old:resolved);};
+  const update=()=>{const resolved=resolveLab(window.location.hash);setTarget(old=>old.id===resolved.id&&old.step===resolved.step&&old.route===resolved.route?old:resolved);};
   window.addEventListener("hashchange",update);return()=>window.removeEventListener("hashchange",update);
  },[]);
- useEffect(()=>{setValue(lab.control.defaultValue);setZoom(1);setSelected(null);setAuto(false);setPaused(false);setExpanded(old=>{const category=roadmapLabs.some(item=>item.id===lab.id)?aiCategory:lab.category;return old.includes(category)?old:[...old,category]});},[lab.id]);
+ useEffect(()=>{setValue(lab.control.defaultValue);setZoom(1);setSelected(null);setAuto(false);setPaused(false);},[lab.id]);
+ useEffect(()=>{setExpanded(old=>old.includes(activeCategory)?old:[...old,activeCategory]);},[activeCategory]);
  useEffect(()=>{
   const key=target.id+"/"+target.step;
   setVisited(old=>old.includes(key)?old:[...old,key]);
@@ -45,29 +47,30 @@ export function LabPage(){
    else if(event.key.toLowerCase()==="r"){setStamp(x=>x+1);setPaused(false);}
   };
   window.addEventListener("keydown",keydown);return()=>window.removeEventListener("keydown",keydown);
- },[lab.id,target.step]);
+ },[lab.id,target.step,target.route]);
  useEffect(()=>{
    if(!auto||paused)return;
    if(target.step>=lab.steps.length-1){setAuto(false);return;}
    const timeout=window.setTimeout(()=>choose(lab.id,target.step+1),4200/speed);
    return()=>window.clearTimeout(timeout);
- },[auto,paused,speed,lab.id,target.step]);
+ },[auto,paused,speed,lab.id,target.step,target.route]);
  const total=labs.reduce((a,l)=>a+l.steps.length,0),count=visited.filter(key=>labs.some(l=>l.steps.some((_,i)=>key===l.id+"/"+i))).length;
- const nextLab=labs[labs.indexOf(lab)+1];
+ const sequence=target.route==="ai-roadmap"?roadmapLabs:labs;
+ const nextLab=sequence[sequence.indexOf(lab)+1];
  return <div className="lab-shell">
   <aside className={"lab-sidebar"+(directory?" is-open":"")}>
    <div className="lab-sidebar-header"><div className="lab-mark"><span className="lab-eyebrow">FIELD MANUAL  ·  01</span><strong>{en?"Learning Lab":"知识实验室"}</strong></div><button className="lab-mobile-open" onClick={()=>setDirectory(x=>!x)} aria-expanded={directory}>{directory?"收起":"课程"}</button></div>
    <div className="lab-directory">
     <p>{en?"A visual field guide":"从原理，到真实的问题。"}<br/><span>{labs.length} {en?"labs":"个交互实验"} · {total} {en?"steps":"个步骤"}</span></p>
     {categoryNames.map((category,i)=><div key={category} className="lab-category"><button className="lab-category-title" aria-expanded={expanded.includes(category)} onClick={()=>setExpanded(old=>old.includes(category)?old.filter(item=>item!==category):[...old,category])}><span className={"category-dot cat-"+i}/><small>{String(i+1).padStart(2,"0")}</small><span>{category}</span><span className="category-chevron">{expanded.includes(category)?"−":"+"}</span></button>
-     {expanded.includes(category)&&categoryLabs(category).map((l,stationIndex)=><a key={l.id} data-ai-station={category===aiCategory?stationIndex+1:undefined} href={"#"+l.id+"/1"} className={l.id===lab.id?"is-selected":""} aria-current={l.id===lab.id?"page":undefined} onClick={event=>{event.preventDefault();choose(l.id,0);}}><span className="lab-tree-icon">{visited.filter(k=>k.startsWith(l.id+"/")).length===l.steps.length?"✓":category===aiCategory?String(stationIndex+1).padStart(2,"0"):"◇"}</span><span>{en?l.english:l.title}</span><small>{visited.filter(k=>k.startsWith(l.id+"/")).length}/{l.steps.length}</small></a>)}
+     {expanded.includes(category)&&categoryLabs(category).map((l,stationIndex)=><a key={l.id} data-ai-station={category===aiCategory?stationIndex+1:undefined} href={labHash(l.id,0,category===aiCategory?"ai-roadmap":"all")} className={l.id===lab.id&&category===activeCategory?"is-selected":""} aria-current={l.id===lab.id&&category===activeCategory?"page":undefined} onClick={event=>{event.preventDefault();choose(l.id,0,category===aiCategory?"ai-roadmap":"all");}}><span className="lab-tree-icon">{visited.filter(k=>k.startsWith(l.id+"/")).length===l.steps.length?"✓":category===aiCategory?String(stationIndex+1).padStart(2,"0"):"◇"}</span><span>{en?l.english:l.title}</span><small>{visited.filter(k=>k.startsWith(l.id+"/")).length}/{l.steps.length}</small></a>)}
     </div>)}
-    <div className="lab-side-links"><a href="#ai-roadmap" onClick={evt=>{evt.preventDefault();choose(roadmapLabs[0].id,0);setExpanded(old=>old.includes(aiCategory)?old:[...old,aiCategory]);}}>AI 核心 21 站 ↗</a><a href="physical-ai.html">完整知识图谱 ↗</a><a href="cs107.html#course-map">原有课程与笔记 ↗</a></div>
+    <div className="lab-side-links"><a href="#ai-roadmap" onClick={evt=>{evt.preventDefault();choose(roadmapLabs[0].id,0,"ai-roadmap");setExpanded(old=>old.includes(aiCategory)?old:[...old,aiCategory]);}}>AI 核心 21 站 ↗</a><a href="physical-ai.html">完整知识图谱 ↗</a><a href="cs107.html#course-map">原有课程与笔记 ↗</a></div>
    </div>
    <div className="lab-progress"><div><span>{en?"Steps explored":"已探索步骤（不等于掌握）"}</span><b>{count}/{total}</b></div><div className="lab-progress-bar"><span style={{width:(count/total*100)+"%"}}/></div></div>
   </aside>
   <section className="lab-workspace" aria-label="Learning experiment">
-    <div className="lab-heading"><div><div className="lab-eyebrow">{lab.category} <span> / </span> {String(labs.indexOf(lab)+1).padStart(2,"0")}</div><h1>{en?lab.english:lab.title}</h1><p>{lab.description}</p></div><div className="lab-tags"><span>◎ {lab.steps.length} 步</span><span>◇ 可调参数</span><span>实时动效</span></div></div>
+    <div className="lab-heading"><div><div className="lab-eyebrow">{activeCategory} <span> / </span> {String(sequence.indexOf(lab)+1).padStart(2,"0")}{target.route==="ai-roadmap"?" / "+sequence.length:""}</div><h1>{en?lab.english:lab.title}</h1><p>{lab.description}</p></div><div className="lab-tags"><span>◎ {lab.steps.length} 步</span><span>◇ 可调参数</span><span>实时动效</span></div></div>
     <PlaybackWorkspace scene={scene} previous={previous} paused={paused} stamp={stamp} speed={speed}
      en={en} stepIndex={target.step} lab={lab} auto={auto} zoom={zoom} selected={selected} value={value}
      choose={choose} setValue={setValue} setZoom={setZoom} setSelected={setSelected} setSpeed={setSpeed}
@@ -78,7 +81,7 @@ export function LabPage(){
       <div className="lab-guide-top"><span>STEP {String(target.step+1).padStart(2,"0")} / {String(lab.steps.length).padStart(2,"0")}</span><span className={"lab-step-type "+step.type}>{types[step.type]}</span></div>
       <div key={lab.id+target.step} className="lab-guide-copy"><h2>{step.title}</h2><p>{step.body}</p><div className={"lab-insight "+step.type}><span>◇ {step.type==="problem"?"注意":"核心原理"}</span><p>{step.insight}</p></div></div>
       {changed.length>0&&<div className="lab-step-changes"><div className="lab-eyebrow">这一阶段发生了什么 / WHAT CHANGED</div>{changed.slice(0,4).map(change=><div key={change.label}><span>{change.label}</span><b><del>{change.before}</del> → {change.after}</b></div>)}</div>}
-      <div className="lab-guide-actions"><button disabled={target.step===0} onClick={()=>choose(lab.id,target.step-1)}>← 上一步</button><button className="lab-next" data-testid="lab-next" disabled={target.step===lab.steps.length-1&&!nextLab} onClick={()=>target.step<lab.steps.length-1?choose(lab.id,target.step+1):nextLab&&choose(nextLab.id,0)}>{target.step<lab.steps.length-1?"下一步："+lab.steps[target.step+1].title:nextLab?"下一实验":"全部完成"} →</button></div>
+      <div className="lab-guide-actions"><button disabled={target.step===0} onClick={()=>choose(lab.id,target.step-1)}>← 上一步</button><button className="lab-next" data-testid="lab-next" disabled={target.step===lab.steps.length-1&&!nextLab} onClick={()=>target.step<lab.steps.length-1?choose(lab.id,target.step+1):nextLab&&choose(nextLab.id,0)}>{target.step<lab.steps.length-1?"下一步："+lab.steps[target.step+1].title:nextLab?(target.route==="ai-roadmap"?"下一站："+(en?nextLab.english:nextLab.title):"下一实验"):target.route==="ai-roadmap"?"路线结束":"全部完成"} →</button></div>
       <div className="lab-shortcuts">← → 步骤　 R 重播　 Space 暂停</div>
     </div>
     <div className="lab-guide-card lab-guide-outline"><div className="lab-eyebrow">你将理解 / OUTCOMES</div><ul>{lab.steps.map((s,i)=><li key={s.title} className={visited.includes(lab.id+"/"+i)?"seen":""}><span>{visited.includes(lab.id+"/"+i)?"✓":"○"}</span>{s.title}</li>)}</ul></div>

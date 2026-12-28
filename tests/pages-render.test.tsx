@@ -79,13 +79,16 @@ describe("AI roadmap", () => {
     expect(cards[0].textContent).toContain("Transformer");
     expect(cards[20].textContent).toContain("DeepSeek-V4");
     expect(mount.querySelectorAll('.ai-roadmap__entry a[href^="cs107.html#note:"]')).toHaveLength(21);
+    expect(mount.querySelectorAll('.ai-roadmap__entry a[href^="lab.html#ai-roadmap/"]')).toHaveLength(21);
     act(() => cards[20].click());
     expect(mount.querySelector(".topic-inspector a.button")?.getAttribute("href")).toBe("cs107.html#note:deepseek-v4");
+    expect(mount.querySelector('.topic-inspector a[href="lab.html#ai-roadmap/ai-deepseek-v4/1"]')).not.toBeNull();
   });
   it("renders original explanation, practice and primary reading for a station", () => {
     window.location.hash = "#note:deepseek-v4";
     const mount = renderPage("course");
     expect(mount.querySelector(".note-article h1")?.textContent).toContain("DeepSeek-V4");
+    expect(mount.querySelector('.note-article a[href="lab.html#ai-roadmap/ai-deepseek-v4/1"]')).not.toBeNull();
     expect(mount.querySelector(".practice-panel")?.textContent).toContain("压缩");
     expect(mount.querySelector(".note-article a[href*='deepseek.com']")).not.toBeNull();
   });

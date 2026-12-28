@@ -312,11 +312,17 @@ const feedbackLab:Lab={
 export const labs:Lab[]=[queueLab,eventLab,requestLab,cacheLab,lockLab,indexLab,mvccLab,ragLab,agentLab,prefixLab,attentionLab,kvLab,gdLab,pathLab,feedbackLab,vlaLab,...newAiLabs];
 export const roadmapLabs:Lab[]=aiRoadmap.map(item=>item.id==="transformer"?attentionLab:item.id==="kv-cache"?kvLab:newAiLabs.find(l=>l.topics.includes(item.id))!).filter(Boolean);
 export const roadmapLabFor=(topicId:string)=>roadmapLabs.find(l=>l.topics.includes(topicId)&&((topicId==="transformer"&&l.id==="attention")||(topicId==="kv-cache"&&l.id==="kv-memory")||l.id==="ai-"+topicId));
-export function resolveLab(hash:string):{id:string;step:number} {
-  if(hash==="#ai-roadmap")return {id:attentionLab.id,step:0};
-  const [key,raw]=hash.replace(/^#/,"").split("/");
-  const lab=labs.find(l=>l.id===key);
-  if(!lab)return {id:labs[0].id,step:0};
+export type LabRoute = "all" | "ai-roadmap";
+export type LabTarget = {id:string;step:number;route:LabRoute};
+export const labHash=(id:string,step:number,route:LabRoute="all")=>"#"+(route==="ai-roadmap"?"ai-roadmap/":"")+id+"/"+(step+1);
+
+export function resolveLab(hash:string):LabTarget {
+  const parts=hash.replace(/^#/,"").split("/");
+  const route:LabRoute=parts[0]==="ai-roadmap"?"ai-roadmap":"all";
+  const [key,raw]=route==="ai-roadmap"?parts.slice(1):parts;
+  const sequence=route==="ai-roadmap"?roadmapLabs:labs;
+  const lab=sequence.find(item=>item.id===key);
+  if(!lab)return {id:sequence[0].id,step:0,route};
   const step=Number(raw);
-  return {id:lab.id,step:Number.isFinite(step)?Math.max(0,Math.min(lab.steps.length-1,Math.trunc(step)-1)):0};
+  return {id:lab.id,step:Number.isFinite(step)?Math.max(0,Math.min(lab.steps.length-1,Math.trunc(step)-1)):0,route};
 }

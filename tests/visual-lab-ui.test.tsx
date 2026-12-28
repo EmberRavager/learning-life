@@ -2,6 +2,7 @@ import React,{act} from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach,beforeEach,describe,expect,it,vi } from "vitest";
 import { App } from "../src/app/App";
+import { roadmapLabs } from "../src/features/visual-lab/models";
 let mount:HTMLDivElement; let root:ReturnType<typeof createRoot>;
 beforeEach(()=>{(globalThis as typeof globalThis & {IS_REACT_ACT_ENVIRONMENT?:boolean}).IS_REACT_ACT_ENVIRONMENT=true;document.body.dataset.page="lab";window.location.hash="#worker-queue/2";localStorage.clear();mount=document.createElement("div");document.body.append(mount);root=createRoot(mount);});
 afterEach(()=>{act(()=>root.unmount());vi.unstubAllGlobals();mount.remove();window.location.hash="";});
@@ -107,5 +108,65 @@ describe('AI live controls',()=>{
   act(()=>mount.querySelector<HTMLButtonElement>('[data-testid="lab-replay"]')!.click());tick();tick();
   expect(Number(mount.querySelector('.visual-stage')?.getAttribute('data-scene-clock'))).toBeGreaterThan(0);
   expect(Number(mount.querySelector('.visual-stage')?.getAttribute('data-motion-progress'))).toBeLessThan(1);
+ });
+});
+
+describe("AI route navigation",()=>{
+ const next=()=>mount.querySelector<HTMLButtonElement>('[data-testid="lab-next"]')!;
+ const heading=()=>mount.querySelector("h1")?.textContent;
+ const navigate=(hash:string)=>act(()=>{window.location.hash=hash;window.dispatchEvent(new HashChangeEvent("hashchange"));});
+
+ it("continues Transformer to GPT-2 when started from the AI roadmap",()=>{
+   window.location.hash="#ai-roadmap";
+   act(()=>root.render(<App/>));
+   for(let step=0;step<roadmapLabs[0].steps.length;step++)act(()=>next().click());
+   expect(heading()).toBe(roadmapLabs[1].title);
+   expect(window.location.hash).toBe("#ai-roadmap/"+roadmapLabs[1].id+"/1");
+ });
+
+ it("uses curriculum order between all 21 stations, and stops at the final station",()=>{
+   window.location.hash="#ai-roadmap";
+   act(()=>root.render(<App/>));
+   for(let i=0;i<roadmapLabs.length;i++){
+     const station=roadmapLabs[i];
+     navigate("#ai-roadmap/"+station.id+"/"+station.steps.length);
+     expect(heading(),station.id).toBe(station.title);
+     if(i===roadmapLabs.length-1){
+       expect(next().disabled).toBe(true);
+     }else{
+       act(()=>next().click());
+       expect(heading(),station.id).toBe(roadmapLabs[i+1].title);
+       expect(window.location.hash).toBe("#ai-roadmap/"+roadmapLabs[i+1].id+"/1");
+     }
+   }
+   expect(JSON.parse(localStorage.getItem("ember-visual-lab-visited-v1")||"[]")).toContain("attention/3");
+ });
+
+ it("keeps the AI route when its station is clicked, refreshed or navigated through hash history",()=>{
+   window.location.hash="#attention/4";
+   act(()=>root.render(<App/>));
+   expect(heading()).toBe(roadmapLabs[0].title);
+   const aiGroup=[...mount.querySelectorAll<HTMLButtonElement>(".lab-category-title")].find(b=>b.textContent?.includes("AI 核心 21 站"))!;
+   if(aiGroup.getAttribute("aria-expanded")==="false")act(()=>aiGroup.click());
+   const second=mount.querySelector<HTMLAnchorElement>('[data-ai-station="2"]')!;
+   expect(second.getAttribute("href")).toBe("#ai-roadmap/"+roadmapLabs[1].id+"/1");
+   act(()=>second.click());
+   expect(window.location.hash).toBe("#ai-roadmap/"+roadmapLabs[1].id+"/1");
+   navigate("#ai-roadmap/attention/4");
+   act(()=>root.unmount());root=createRoot(mount);
+   act(()=>root.render(<App/>));
+   act(()=>next().click());
+   expect(heading()).toBe(roadmapLabs[1].title);
+ });
+
+ it("preserves the existing direct-link navigation order outside the roadmap",()=>{
+   window.location.hash="#attention/4";
+   act(()=>root.render(<App/>));
+   act(()=>next().click());
+   expect(window.location.hash).toBe("#kv-memory/1");
+   expect(heading()).toContain("KV Cache");
+   navigate("#worker-queue/999");
+   act(()=>next().click());
+   expect(window.location.hash).toBe("#event-loop/1");
  });
 });
