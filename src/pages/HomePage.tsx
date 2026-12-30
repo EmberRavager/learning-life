@@ -1,6 +1,6 @@
 import NumberFlow from "@number-flow/react";
 import { motion } from "motion/react";
-import { InfraMap, routes } from "./InfraMap";
+import { InfraMap, routes, Crest, routeTo, nicknames } from "./InfraMap";
 import { useEffect, useState } from "react";
 import { areas, modules, research, researchFocus, topics, chapterId } from "../data/infra";
 import { useProgressStore } from "../shared/state/progress";
@@ -30,11 +30,17 @@ function selected() {
 }
 
 export function HomePage() {
+  const [reward, setReward] = useState("");
   const [m, setModule] = useState(selected);
   const [hash, setHash] = useState(location.hash);
   const [expand, setExpand] = useState(false);
   const [overview, setOverview] = useState(!location.hash.startsWith("#module-"));
   const listMode = overview && ["#overview", "#research", "#about"].includes(hash);
+  useEffect(() => {
+    if (!reward) return;
+    const timer = setTimeout(() => setReward(""), 1900);
+    return () => clearTimeout(timer);
+  }, [reward]);
   const path = hash.split("/")[1] || "";
   const current = Math.max(
     0,
@@ -102,7 +108,8 @@ export function HomePage() {
     if (!overview && path.split(".").length < 3) {
       const panel = document.querySelector(".infra-detail");
       if (panel) panel.scrollTop = 0;
-      if (path && window.innerWidth <= 850) panel?.scrollIntoView({ block: "start" });
+      if (window.innerWidth <= 920 && hash.startsWith("#module-"))
+        panel?.scrollIntoView({ block: "start" });
     }
   }, [hash]);
   const points = m.chapters.flatMap((_, i) => topics[chapterId(m.id, i)]);
@@ -113,13 +120,47 @@ export function HomePage() {
         <input
           type="checkbox"
           checked={checked(key)}
-          onChange={(e) => toggle("infra/" + key, e.target.checked)}
+          onChange={(e) => {
+            const on = e.target.checked;
+            toggle("infra/" + key, on);
+            setReward(
+              !on
+                ? ""
+                : key.startsWith("point/")
+                  ? (zh ? "点亮 · " : "Learned · ") + label
+                  : key.endsWith("/project")
+                    ? (zh ? "获得徽章 · " : "Badge · ") + m.name[lang]
+                    : "",
+            );
+          }}
         />
         {label}
       </label>
     );
   }
 
+  const remaining = m.chapters.flatMap((_, i) => {
+    const section = chapterId(m.id, i);
+    return topics[section].map((t, j) => ({
+      name: t[lang] ?? t[0],
+      href: route(m.id) + "/" + section + "." + (j + 1),
+      done: checked("point/" + t[0]),
+    }));
+  });
+  const nextPoint = remaining.find(
+    (t) => !t.done && t.href.startsWith(route(m.id) + "/" + chapterId(m.id, current) + "."),
+  ) ??
+    remaining.find((t) => !t.done) ?? { name: m.deliverable[lang], href: route(m.id) + "/project" };
+  const successors = routes.filter(([a]) => a === index + 1).map(([, b]) => modules[b - 1]);
+  const awarded = passed(m.id);
+  const destination =
+    awarded && successors.length
+      ? { name: successors[0].name[lang], href: route(successors[0].id) }
+      : nextPoint;
+  useEffect(() => {
+    if (path === "project") document.getElementById("project")?.scrollIntoView({ block: "nearest" });
+    if (hash === "#map") window.scrollTo(0, 0);
+  }, [hash]);
   const learned = doneCount(Object.values(topics).flat());
   const related = routes
     .filter(([a, b]) => a === index + 1 || b === index + 1)
@@ -140,26 +181,19 @@ export function HomePage() {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ type: "spring", stiffness: 340, damping: 31 }}
-      key={overview ? (listMode ? "list" : "map") : m.id}
+      key={listMode ? "list" : "tree"}
       className={"infra " + (listMode ? "library" : "space")}
     >
       <div className="map-head">
         <div>
           <h1>
-            {overview ? (
-              "Agent Infra"
-            ) : (
-              <>
-                <a href="#map">Agent Infra</a> <span>/</span> {m.name[lang]}
-              </>
-            )}
+            Agent Infra{" "}
+            <span>{listMode ? (zh ? "目录" : "Outline") : zh ? "技能树" : "Skill tree"}</span>
           </h1>
           <p>
-            {overview
-              ? zh
-                ? "5 个领域　/　15 个模块　/　57 个章节"
-                : "5 domains　/　15 modules　/　57 chapters"
-              : m.goal[lang]}
+            {zh
+              ? "从底部 01 起步，勾选知识点点亮技能环，通过项目验收获得徽章。"
+              : "Start at the bottom. Select a skill to trace its path."}
           </p>
         </div>
         <div className="map-stats">
@@ -170,29 +204,15 @@ export function HomePage() {
           <progress aria-label={zh ? "知识点进度" : "Topic progress"} value={learned} max="501" />
         </div>
         <nav className="map-modes">
-          <a href="#map" aria-current={overview && !listMode ? "page" : undefined}>
-            {zh ? "知识图谱" : "Graph"}
+          <a href="#map" aria-current={!listMode ? "page" : undefined}>
+            {zh ? "技能树" : "Tree"}
           </a>
           <a href="#overview" aria-current={listMode ? "page" : undefined}>
             {zh ? "全部目录" : "Outline"}
           </a>
         </nav>
       </div>
-      {overview && !listMode ? (
-        <>
-          <InfraMap lang={lang} checked={checked} />
-          <div className="map-foot">
-            <span>
-              {zh
-                ? "选择星球查看章节，连线表示建议联学的模块。"
-                : "Choose a planet to explore chapters. Lines connect related modules."}
-            </span>
-            <a href={route(m.id)}>
-              {zh ? "进入学习" : "Study"}　{m.id} {m.name[lang]}　→
-            </a>
-          </div>
-        </>
-      ) : listMode ? (
+      {listMode ? (
         <>
           <div className="atlas-actions">
             <strong>
@@ -273,53 +293,72 @@ export function HomePage() {
         </>
       ) : (
         <>
-          <div className="module-space">
-            <div className="module-graph">
-              <div className="module-controls">
-                <a className="atlas-back" href="#map">
-                  ← {zh ? "全图" : "Map"}
-                </a>
-                <select
-                  className="infra-picker"
-                  aria-label={zh ? "切换模块" : "Switch module"}
-                  value={m.id}
-                  onChange={(e) => (location.hash = route(e.target.value))}
-                >
-                  {areas.map((a, i) => (
-                    <optgroup label={a[lang]} key={i}>
-                      {modules
-                        .filter((v) => v.area === i)
-                        .map((v) => (
-                          <option value={v.id} key={v.id}>
-                            {v.id}　{v.name[lang]} {passed(v.id) ? "✓" : ""}
-                          </option>
-                        ))}
-                    </optgroup>
-                  ))}
-                </select>
+          <div className="campaign">
+            <InfraMap lang={lang} checked={checked} moduleIndex={index} />
+            <article key={m.id} className="infra-detail">
+              <a href="#map" className="back-skills">
+                ↑ {zh ? "返回技能树" : "Back to tree"}
+              </a>
+              <div className="quest-head">
+                <Crest index={index} />
+                <div>
+                  <small>
+                    {areas[m.area][lang]}　/　{m.id}
+                  </small>
+                  <h2>{m.name[lang]}</h2>
+                </div>
               </div>
-              <InfraMap
-                key={m.id}
-                lang={lang}
-                checked={checked}
-                moduleIndex={index}
-                chapter={current}
-                onChoose={jump}
-              />
-              <div className="neighbors">
-                <span>{zh ? "关联模块" : "Related"}</span>
-                {related.map((v) => (
-                  <a key={v.id} href={route(v.id)}>
-                    {v.id} {v.name[lang]} ↗
+              <p className="objective">{m.goal[lang]}</p>
+              <div className="quest-route">
+                <small>{zh ? "建议路线" : "Suggested path"}</small>
+                {routeTo(index + 1).map((n) => (
+                  <a key={n} href={route(modules[n - 1].id)} title={modules[n - 1].name[lang]}>
+                    {nicknames[n - 1][lang]}
                   </a>
                 ))}
               </div>
-            </div>
-            <article key={m.id} className="infra-detail">
-              <small>
-                MODULE {m.id}　/　{areas[m.area][lang]}
-              </small>
-              <h2>{m.name[lang]}</h2>
+              <div className="quest-level">
+                <span>
+                  {zh ? "技能进度" : "Progress"}　<Counter value={doneCount(points)} /> / {points.length}
+                </span>
+                <span>
+                  {awarded
+                    ? zh
+                      ? "◆ 验收通过"
+                      : "◆ Passed"
+                    : doneCount(points) === points.length
+                      ? zh
+                        ? "待验收"
+                        : "Ready"
+                      : zh
+                        ? "项目未验收"
+                        : "Not tested"}
+                </span>
+              </div>
+              <div className="quest-bars">
+                {m.chapters.map((c, i) => {
+                  const list = topics[chapterId(m.id, i)];
+                  return (
+                    <button aria-label={c[lang]} title={c[lang]} key={i} onClick={() => jump(i)}>
+                      <i style={{ width: (100 * doneCount(list)) / list.length + "%" }} />
+                    </button>
+                  );
+                })}
+              </div>
+              <a
+                className="quest-start"
+                href={destination.href}
+                onClick={(e) => {
+                  if (destination.href === hash) {
+                    e.preventDefault();
+                    document
+                      .getElementById(path === "project" ? "project" : "point-" + path)
+                      ?.scrollIntoView({ block: "center" });
+                  }
+                }}
+              >
+                {zh ? "下一步" : "Next"}　{destination.name}　→
+              </a>
               <div className="infra-links">
                 {m.resource && <a href={m.resource[0]}>{m.resource[lang + 1]} ↗</a>}
                 <a href={"cs107.html#note:" + m.note}>{zh ? "相关手记" : "Notes"} ↗</a>
@@ -344,8 +383,6 @@ export function HomePage() {
                   </button>
                 </h3>
                 <p className="topic-count">
-                  {zh ? "知识点" : "Topics"} <Counter value={doneCount(points)} /> / {points.length}
-                  　·　
                   {zh ? "章节自评" : "Chapters reviewed"} {complete} / {m.chapters.length}
                 </p>
                 {m.chapters.map((chapter, i) => {
@@ -394,7 +431,7 @@ export function HomePage() {
                   );
                 })}
               </section>
-              <section className="infra-project">
+              <section className="infra-project" id="project">
                 <small>
                   {zh ? "模块验收" : "PROJECT"}　/　{m.deliverable[lang]}
                 </small>
@@ -407,6 +444,14 @@ export function HomePage() {
                   </div>
                 )}
               </section>
+              <div className="neighbors">
+                <b>{zh ? "关联技能" : "Related skills"}</b>
+                {related.map((v) => (
+                  <a key={v.id} href={route(v.id)}>
+                    {v.id} {v.name[lang]} ↗
+                  </a>
+                ))}
+              </div>
               <div className="infra-step">
                 {index > 0 ? (
                   <a href={route(modules[index - 1].id)}>← {modules[index - 1].name[lang]}</a>
@@ -427,6 +472,17 @@ export function HomePage() {
             </article>
           </div>
         </>
+      )}
+      {reward && (
+        <motion.div
+          key={reward}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="skill-reward"
+          role="status"
+        >
+          ✦　{reward}
+        </motion.div>
       )}
       {listMode && (
         <section id="about">

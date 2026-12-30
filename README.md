@@ -8,7 +8,7 @@ Learn Life 是一本可以动手做实验的计算机与 AI 学习笔记。选�
 
 ## Agent Infra 能力树
 
-[首页](https://emberravager.github.io/learning-life/)按 5 个领域整理 15 个模块，点击星球查看章节，连线表示建议联学的模块。也可切换到[全部目录](https://emberravager.github.io/learning-life/#overview)查看所有章节与选修研究方向，可直接进入 [07 Agent Runtime & Harness](https://emberravager.github.io/learning-life/#module-07) 或其他模块。57 个章节下的 501 条知识点可展开和独立勾选。章节自评、项目验收和创作记录分别保存。勾选知识点会点亮对应星点，项目验收单独计数。前沿研究为选修。
+[首页](https://emberravager.github.io/learning-life/)按 5 个领域整理 15 个模块，点击技能查看章节，金线表示建议学习路线。也可切换到[全部目录](https://emberravager.github.io/learning-life/#overview)查看所有章节与选修研究方向，可直接进入 [07 Agent Runtime & Harness](https://emberravager.github.io/learning-life/#module-07) 或其他模块。57 个章节下的 501 条知识点可展开和独立勾选。章节自评、项目验收和创作记录分别保存。勾选知识点会点亮对应技能环，项目验收单独计数。前沿研究为选修。
 
 知识点清单见 [infraTopics.json](src/data/infraTopics.json)，中文标题用作进度键。目录维护在 [infra.ts](src/data/infra.ts)。链接沿用模块编号，进度使用原图谱 milestones 下的 infra/ 前缀。修改章节英文名时需迁移对应进度键。
 

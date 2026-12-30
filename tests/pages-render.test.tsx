@@ -38,9 +38,9 @@ describe("page smoke tests", () => {
   it("renders the home page", () => {
     const mount = renderPage("home");
     expect(mount.querySelector("header .brand")?.textContent).toBe("sleep");
-    expect(mount.querySelector("footer")?.textContent).toContain("sleep");
+    expect(mount.querySelector("footer.site-footer")?.textContent).toContain("sleep");
     expect(mount.textContent).not.toMatch(/\bember\b/i);
-    expect(mount.textContent).toContain("知识图谱");
+    expect(mount.querySelector('.skill-field[aria-label="知识图谱"]')).not.toBeNull();
   });
 
   it("renders the knowledge graph and first module topics", () => {
@@ -96,15 +96,15 @@ describe("AI roadmap", () => {
 describe("interactive Agent Infra map", () => {
   it("opens fifteen module links and highlights a domain without losing nodes", () => {
     const mount = renderPage("home");
-    expect(mount.querySelectorAll("a.planet")).toHaveLength(15);
-    act(() => mount.querySelector<HTMLButtonElement>(".sky-legend button")!.click());
-    expect(mount.querySelectorAll("a.planet:not(.faded)")).toHaveLength(3);
-    expect(mount.querySelector("a.planet[href='#module-03']")).not.toBeNull();
+    expect(mount.querySelectorAll("a.skill")).toHaveLength(15);
+    act(() => mount.querySelector<HTMLButtonElement>(".schools button")!.click());
+    expect(mount.querySelectorAll("a.skill:not(.faded)")).toHaveLength(3);
+    expect(mount.querySelector("a.skill[href='#module-03']")).not.toBeNull();
   });
   it("links chapter nodes to the original topic checklist", () => {
     window.location.hash = "#module-03/3.3";
     const mount = renderPage("home");
-    expect(mount.querySelectorAll("button.planet")).toHaveLength(4);
+    expect(mount.querySelectorAll(".quest-bars button")).toHaveLength(4);
     expect(mount.querySelector(".topic-list[open]")?.textContent).toContain("Durable Execution");
     const point = mount.querySelector<HTMLInputElement>(".topic-list[open] li input")!;
     act(() => point.click());

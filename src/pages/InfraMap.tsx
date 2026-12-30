@@ -1,362 +1,296 @@
 import { useState, type CSSProperties } from "react";
-import { areas, chapterId, modules, topics } from "../data/infra";
+import { modules, areas, topics, chapterId } from "../data/infra";
 
-type Point = [number, number];
-const colors = ["#54dbff", "#ad94ff", "#52efbf", "#ffaf79", "#ff87bf"];
-// Cluster related modules; the compact map is recomposed for a portrait viewport.
-const wide: Point[] = [
-  [9, 23],
-  [26, 9],
-  [28, 35],
-  [9, 67],
-  [26, 85],
-  [30, 61],
-  [50, 44],
-  [45, 12],
-  [46, 82],
-  [64, 68],
-  [64, 24],
-  [83, 11],
-  [90, 40],
-  [85, 78],
-  [74, 47],
-];
-const narrow: Point[] = [
-  [15, 6],
-  [50, 10],
-  [85, 6],
-  [15, 25],
-  [50, 29],
-  [85, 25],
-  [50, 47],
-  [15, 46],
-  [15, 66],
-  [50, 68],
-  [85, 46],
-  [85, 66],
-  [15, 86],
-  [50, 90],
-  [85, 86],
-];
-// Links represent recommended learning dependencies, not hard requirements.
-export const routes: Point[] = [
+type Pair = [number, number];
+// Suggested routes only. Every skill remains directly accessible.
+export const routes: Pair[] = [
   [1, 2],
-  [1, 3],
-  [2, 3],
   [1, 4],
-  [4, 5],
-  [4, 6],
-  [5, 6],
-  [3, 7],
-  [6, 7],
-  [7, 8],
+  [2, 3],
+  [1, 7],
   [4, 9],
-  [7, 10],
-  [9, 10],
+  [4, 5],
+  [7, 8],
+  [3, 8],
   [7, 11],
-  [8, 11],
-  [10, 11],
+  [9, 10],
+  [5, 6],
   [8, 12],
-  [11, 12],
-  [7, 13],
+  [11, 13],
   [10, 14],
-  [13, 14],
-  [11, 15],
-  [12, 15],
+  [6, 14],
   [13, 15],
+  [12, 15],
   [14, 15],
-  [6, 15],
 ];
-const branches: Point[][] = [
-  [
-    [24, 14],
-    [78, 23],
-    [40, 79],
-  ],
-  [
-    [21, 15],
-    [79, 15],
-    [79, 76],
-    [21, 76],
-  ],
-  [
-    [21, 13],
-    [79, 13],
-    [83, 58],
-    [50, 84],
-    [17, 58],
-  ],
-  [
-    [22, 11],
-    [78, 11],
-    [84, 46],
-    [75, 80],
-    [25, 80],
-    [16, 46],
-  ],
+const coords: Pair[] = [
+  [50, 89],
+  [24, 89],
+  [12, 69],
+  [76, 89],
+  [88, 69],
+  [88, 46],
+  [37, 69],
+  [12, 46],
+  [63, 69],
+  [63, 46],
+  [37, 46],
+  [24, 25],
+  [50, 25],
+  [76, 25],
+  [50, 6],
 ];
-const textColor = (color: string) => ({ "--tint": color }) as CSSProperties;
-function position(p: Point, q: Point, color: string): CSSProperties {
-  return {
-    ...textColor(color),
-    "--x": p[0] + "%",
-    "--y": p[1] + "%",
-    "--mx": q[0] + "%",
-    "--my": q[1] + "%",
-  } as CSSProperties;
-}
-function starfield() {
-  let seed = 49;
-  function random() {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  }
-  return Array.from({ length: 560 }, (_, i) => (
-    <circle
-      key={i}
-      cx={random() * 1440}
-      cy={random() * 900}
-      r={random() ** 4 * 1.25 + 0.28}
-      opacity={0.16 + random() * 0.6}
-    />
-  ));
-}
-const sky = starfield();
-function Orb({
-  labels,
-  checked,
-  large = false,
-}: {
-  labels: string[][];
-  checked: (k: string) => boolean;
-  large?: boolean;
-}) {
-  const n = labels.filter((t) => checked("point/" + t[0])).length;
+const colors = ["#86dcff", "#c8afff", "#76f2c6", "#ffad80", "#ffdc8a"];
+const icons = [
+  "M6 6H26V26H6Z M11 11H21V21H11Z M10 2V6M16 2V6M22 2V6M10 26V30M16 26V30M22 26V30M2 10H6M2 16H6M2 22H6M26 10H30M26 16H30M26 22H30",
+  "M5 8C5 2 27 2 27 8S5 14 5 8V24C5 30 27 30 27 24V8M5 16C5 22 27 22 27 16",
+  "M16 2L22 6V13L16 16L10 13V6ZM3 21L8 18L13 21V27L8 30L3 27ZM19 21L24 18L29 21V27L24 30L19 27ZM16 16V20M13 24H19M10 13L8 18M22 13L24 18",
+  "M3 10L16 3L29 10L16 17ZM3 16L16 23L29 16M3 22L16 29L29 22",
+  "M16 2L29 10V23L16 30L3 23V10ZM3 10L16 17L29 10M16 17V30M9 6L22 13V20L10 26",
+  "M18 2L5 19H14L12 30L27 12H17Z",
+  "M16 2L26 16L16 30L6 16ZM16 9L20 16L16 23L12 16ZM2 7L6 10M26 10L30 7M2 25L6 22M26 22L30 25",
+  "M6 3L12 9L9 12L3 6L3 13L9 17L13 16L25 29L29 25L16 13L17 9L13 3ZM19 9L26 2L30 6L23 13M11 20L3 27L6 30L14 22",
+  "M23 13A10 10 0 1 1 3 13A10 10 0 1 1 23 13ZM20 20L29 29M8 13H18M13 8V18",
+  "M16 2L20 7L27 8L26 15L29 20L23 23L21 29L16 26L11 29L9 23L3 20L6 15L5 8L12 7ZM16 9L22 16L16 23L10 16Z",
+  "M12 4H20V12H12ZM3 21H11V29H3ZM21 21H29V29H21ZM16 12V17M7 21V17H25V21",
+  "M16 2L28 7V15Q27 24 16 30Q5 24 4 15V7ZM10 15L14 20L22 11",
+  "M2 16Q16 -5 30 16Q16 37 2 16ZM21 16A5 5 0 1 1 11 16A5 5 0 1 1 21 16ZM16 2V5M16 27V30",
+  "M16 3V28M11 28H21M4 9H28M8 9L2 21Q8 26 14 21ZM24 9L18 21Q24 26 30 21ZM12 6L16 2L20 6",
+  "M2 8L10 14L16 3L22 14L30 8L26 24H6ZM7 28H25M16 13L19 17L16 21L13 17Z",
+];
+export function Crest({ index }: { index: number }) {
   return (
-    <svg viewBox="-52 -52 104 104" className="orb" aria-hidden="true">
-      <circle r="37" fill="none" stroke="currentColor" strokeWidth=".6" opacity=".42" />
-      <circle r="29" fill="none" stroke="currentColor" strokeWidth="1.6" opacity=".2" />
-      <circle
-        r="29"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        pathLength="100"
-        strokeDasharray={(100 * n) / labels.length + " 100"}
-        transform="rotate(-90)"
-      />
-      {labels.map((t, i) => {
-        const a = i * 2.39996,
-          r = large ? 33 + ((i * 11) % 17) : 37 + ((i * 11) % 13);
-        const done = checked("point/" + t[0]);
-        return (
-          <circle
-            key={i}
-            cx={r * Math.cos(a)}
-            cy={r * Math.sin(a)}
-            r={done ? 2.6 : 1.25 + (i % 3) * 0.37}
-            fill={done ? "#fff" : "currentColor"}
-            opacity={done ? 1 : 0.42 + (i % 4) * 0.14}
-          />
-        );
-      })}
-      <circle className="globe" r="20" fill="currentColor" />
-      <circle r="20" fill="url(#sphere)" stroke="currentColor" strokeWidth=".65" />
-      <ellipse
-        rx="32"
-        ry="8"
-        transform="rotate(-28)"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth=".8"
-        opacity=".8"
-        strokeDasharray="78 67"
-        strokeDashoffset="5"
-      />
+    <svg
+      className="crest"
+      viewBox="0 0 32 32"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.85"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={icons[index]} />
     </svg>
   );
 }
-type Props = {
-  lang: number;
-  checked: (key: string) => boolean;
-  moduleIndex?: number;
-  chapter?: number;
-  onChoose?: (index: number) => void;
-};
-export function InfraMap({ lang, checked, moduleIndex, chapter = 0, onChoose }: Props) {
-  const [hot, setHot] = useState(-1);
-  const [filter, setFilter] = useState(-1);
-  const local = moduleIndex !== undefined;
-  const m = modules[moduleIndex ?? 0];
-  const center: Point = [50, 45];
-  const positions = local ? [center, ...branches[m.chapters.length - 3]] : wide;
-  const mobile = local ? positions : narrow;
-  const edges: Point[] = local
-    ? m.chapters.map((_, i) => [0, i + 1] as Point)
-    : routes.map(([a, b]) => [a - 1, b - 1]);
-  const focus = hot >= 0 ? hot : local ? chapter + 1 : -1;
-  const lit = (i: number) =>
-    focus >= 0
-      ? focus === i || edges.some(([a, b]) => (a === focus && b === i) || (a === i && b === focus))
-      : filter < 0 || modules[i].area === filter;
-  const nodes = local ? [m, ...m.chapters.map(() => m)] : modules;
-  const zh = lang === 0;
-  function lines(points: Point[], compact: boolean) {
-    return (
-      <svg
-        className={compact ? "wires portrait" : "wires landscape"}
-        viewBox="0 0 1000 1000"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        {edges.map(([a, b], i) => {
-          const [x, y] = points[a],
-            [u, v] = points[b];
-          const strong = focus >= 0 ? a === focus || b === focus : filter >= 0 && (lit(a) || lit(b));
-          const bend = (i % 2 ? 1 : -1) * 0.11;
-          return (
-            <path
-              key={i}
-              vectorEffect="non-scaling-stroke"
-              className={strong ? "bright" : ""}
-              d={`M${x * 10} ${y * 10} Q${5 * (x + u) + (v - y) * 10 * bend} ${5 * (y + v) - (u - x) * 10 * bend} ${u * 10} ${v * 10}`}
-              stroke={colors[nodes[a].area]}
-              opacity={
-                strong
-                  ? 0.95
-                  : focus >= 0 || filter >= 0
-                    ? local
-                      ? 0.48
-                      : 0.14
-                    : nodes[a].area === nodes[b].area
-                      ? 0.59
-                      : 0.33
-              }
-              strokeDasharray={nodes[a].area !== nodes[b].area && !strong ? "4 5" : undefined}
-            />
-          );
-        })}
-      </svg>
-    );
-  }
+export const nicknames = [
+  ["系统编程", "Systems"],
+  ["网络与存储", "Networks"],
+  ["分布式系统", "Distributed"],
+  ["大模型原理", "LLMs"],
+  ["训练与架构", "Training"],
+  ["推理设施", "Inference"],
+  ["运行时", "Runtime"],
+  ["工具与协议", "Tools"],
+  ["信息检索", "Retrieval"],
+  ["上下文", "Context"],
+  ["多智能体", "Multi-agent"],
+  ["安全与沙箱", "Sandbox"],
+  ["可观测性", "Tracing"],
+  ["Agent 评估", "Evals"],
+  ["平台架构", "Platform"],
+];
+const landscape = Array.from({ length: 4 }, (_, k) => {
+  const pts = Array.from({ length: 241 }, (_, i) => {
+    const x = i / 240;
+    const d = Math.abs(0.5 - x) * 2;
+    const y =
+      610 +
+      k * 42 -
+      d ** 2 * (270 - 18 * k) +
+      (Math.sin(i * 0.12 + k) +
+        Math.cos(i * 0.31 + 4 * k) * 0.44 +
+        Math.sin(i * 3.14 * 0.75) * 0.23 +
+        Math.sin(i * 1.8) * 0.2) *
+        33;
+    return (x * 1000).toFixed(1) + "," + y.toFixed(1);
+  }).join(" ");
   return (
-    <section
-      className={"universe" + (local ? " closeup" : "")}
-      style={textColor(colors[m.area])}
-      aria-label={zh ? "知识图谱" : "Knowledge graph"}
-    >
-      <svg
-        className="starfield"
-        viewBox="0 0 1440 900"
-        preserveAspectRatio="xMidYMid slice"
-        aria-hidden="true"
-      >
-        <defs>
-          <radialGradient id="sphere" cx=".32" cy=".22" r=".85">
-            <stop stopColor="white" stopOpacity=".98" />
-            <stop offset=".42" stopColor="white" stopOpacity=".08" />
-            <stop offset=".78" stopColor="#080f25" stopOpacity=".36" />
-            <stop offset="1" stopColor="#080c21" stopOpacity=".94" />
-          </radialGradient>
-        </defs>
-        <g fill="#bddefc">{sky}</g>
-      </svg>
-      <div className="skyplot">
-        {lines(positions, false)}
-        {lines(mobile, true)}
-        {nodes.map((item, i) => {
-          const root = local && i === 0;
-          const sub = local && !root;
-          const id = sub ? chapterId(item.id, i - 1) : item.id;
-          const list = sub ? topics[id] : item.chapters.flatMap((_, j) => topics[chapterId(item.id, j)]);
-          const progress = list.filter((t) => checked("point/" + t[0])).length;
-          const shortNames = [
-            "Programming & OS",
-            "Networks & storage",
-            "Distributed systems",
-            "LLM foundations",
-            "Training & models",
-            "Inference",
-            "Agent runtime",
-            "Tools & protocols",
-            "Retrieval & RAG",
-            "Context & memory",
-            "Multi-agent",
-            "Security",
-            "Observability",
-            "Evaluation",
-            "Agent platform",
-          ];
-          const title = sub
-            ? item.chapters[i - 1][lang]
-            : zh
-              ? item.name[0]
-              : shortNames[Number(item.id) - 1];
-          const body = (
-            <>
-              <Orb labels={list} checked={checked} large={root} />
-              <span className="planet-label">
-                <span className="planet-name">
-                  <em>{id}</em>
-                  {title}
-                </span>
-                <span className="planet-score">
-                  {progress} / {list.length}
-                </span>
-              </span>
-            </>
-          );
-          const attrs = {
-            className:
-              "planet" +
-              (root || (!local && i === 6) ? " major" : "") +
-              (lit(i) ? "" : " faded") +
-              (i === focus ? " active" : ""),
-            style: position(positions[i], mobile[i], colors[item.area]),
-            onMouseEnter: () => setHot(i),
-            onMouseLeave: () => setHot(-1),
-            onFocus: () => setHot(i),
-            onBlur: () => setHot(-1),
-          };
-          if (root)
-            return (
-              <div key={id} {...attrs}>
-                {body}
-              </div>
-            );
-          if (sub)
-            return (
-              <button
-                type="button"
-                key={id}
-                {...attrs}
-                aria-pressed={chapter === i - 1}
-                onClick={() => onChoose?.(i - 1)}
-              >
-                {body}
-              </button>
-            );
-          return (
-            <a key={id} href={"#module-" + id} {...attrs}>
-              {body}
-            </a>
-          );
-        })}
-      </div>
-      {!local && (
-        <div className="sky-legend">
-          {areas.map((a, i) => (
-            <button
+    <polygon
+      key={k}
+      points={"0,700 " + pts + " 1000,700"}
+      fill={["#395655", "#263e40", "#192e31", "#0c1b1e"][k]}
+      stroke="#9c986b"
+      strokeWidth=".6"
+    />
+  );
+});
+export function routeTo(id: number): number[] {
+  const parent = routes.find(([, end]) => end === id);
+  return parent ? [...routeTo(parent[0]), id] : [id];
+}
+export function InfraMap({
+  lang,
+  checked,
+  moduleIndex,
+}: {
+  lang: number;
+  checked: (s: string) => boolean;
+  moduleIndex: number;
+}) {
+  const [hover, setHover] = useState(-1);
+  const [group, setGroup] = useState(-1);
+  const focus = hover < 0 ? moduleIndex : hover;
+  const path = routeTo(focus + 1);
+  const zh = lang === 0;
+  return (
+    <section className="skill-field" aria-label={zh ? "知识图谱" : "Skill tree"}>
+      <div className="skill-board">
+        <svg
+          className="fresco"
+          viewBox="0 0 1000 700"
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+        >
+          <g opacity=".45">{landscape}</g>
+          <g fill="none" stroke="#d8b876" opacity=".21">
+            {[180, 190, 290, 296, 426, 441].map((r) => (
+              <circle key={r} cx="500" cy="350" r={r} />
+            ))}
+            {Array.from({ length: 120 }, (_, i) => (
+              <path key={i} d={`M500 54v${i % 10 ? 5 : 18}`} transform={`rotate(${i * 3} 500 350)`} />
+            ))}
+            <path d="M80 350L500 0L920 350L500 700Z M500 0V700 M0 350H1000" />
+          </g>
+          {Array.from({ length: 180 }, (_, i) => (
+            <circle
               key={i}
-              style={textColor(colors[i])}
-              aria-pressed={filter === i}
-              onClick={() => setFilter(filter === i ? -1 : i)}
-            >
-              {a[lang]}
-            </button>
+              cx={(i * 293.33) % 1000}
+              cy={(i * i * 35.713) % 700}
+              r={(i % 4) * 0.42 + 0.3}
+              fill="#fce6ad"
+              opacity={0.13 + (i % 5) * 0.11}
+            />
           ))}
+        </svg>
+        <div className="ornaments" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
         </div>
-      )}
+        <div className="skill-plot">
+          <svg className="paths" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+            {routes.map(([a, b]) => {
+              const [x, y] = coords[a - 1],
+                [u, v] = coords[b - 1],
+                k = 5 * (y + v);
+              const active = path.includes(a) && path.includes(b);
+              const d =
+                y === v
+                  ? `M${10 * x} ${10 * y}H${10 * u}`
+                  : `M${10 * x} ${10 * y}C${10 * x} ${k} ${10 * u} ${k} ${10 * u} ${10 * v}`;
+              return (
+                <g key={a + "-" + b} className={active ? "traced" : ""}>
+                  <path d={d} />
+                  <path d={d} />
+                  <path d={`M${(x + u) * 5} ${k - 7}l5 7-5 7-5-7Z`} />
+                </g>
+              );
+            })}
+          </svg>
+          {modules.map((m, i) => {
+            const list = m.chapters.flatMap((_, j) => topics[chapterId(m.id, j)]);
+            const n = list.filter((t) => checked("point/" + t[0])).length;
+            const passed = checked(m.id + "/project");
+            const selected = moduleIndex === i;
+            return (
+              <a
+                key={m.id}
+                className={
+                  "skill" +
+                  (group !== -1 && group !== m.area ? " faded" : "") +
+                  (path.includes(i + 1) ? " traced" : "") +
+                  (passed ? " passed" : "")
+                }
+                style={
+                  {
+                    left: coords[i][0] + "%",
+                    top: coords[i][1] + "%",
+                    "--hue": colors[m.area],
+                  } as CSSProperties
+                }
+                href={"#module-" + m.id}
+                title={m.name[lang] + " · " + n + " / " + list.length}
+                onClick={(event) => {
+                  if (selected && location.hash === "#module-" + m.id && innerWidth <= 920) {
+                    event.preventDefault();
+                    document.querySelector(".infra-detail")?.scrollIntoView();
+                  }
+                }}
+                aria-current={selected ? "step" : undefined}
+                aria-label={m.id + " " + m.name[lang] + " " + n + " / " + list.length}
+                onFocus={() => setHover(i)}
+                onBlur={() => setHover(-1)}
+                onMouseEnter={() => setHover(i)}
+                onMouseLeave={() => setHover(-1)}
+              >
+                <span className="medal" data-number={m.id} data-started={n > 0}>
+                  <svg className="bezel" viewBox="0 0 100 100" aria-hidden="true">
+                    <g stroke="currentColor" strokeWidth="1" fill="none">
+                      <path
+                        d="M50 0L66 20L80 34L100 50L80 66L66 80L50 100L34 80L20 66L0 50L20 34L34 20Z"
+                        fill="#0a1719"
+                      />
+                      {Array.from({ length: 4 }, (_, r) => (
+                        <path
+                          key={r}
+                          transform={`rotate(${90 * r} 50 50)`}
+                          d="M36 10L50 2L64 10M46 10L50 5L54 10L50 14Z"
+                          fill="#ad8548"
+                        />
+                      ))}
+                      <circle cx="50" cy="50" r="39" strokeDasharray="1 3" />
+                    </g>
+                  </svg>
+                  <Crest index={i} />
+                  <svg className="gauge" viewBox="0 0 60 60" aria-hidden="true">
+                    <circle
+                      cx="30"
+                      cy="30"
+                      r="28"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="3"
+                      pathLength="100"
+                      strokeDasharray={(n / list.length) * 100 + " 100"}
+                    />
+                  </svg>
+                </span>
+                <span className="skill-title">
+                  <b>{passed ? "✓" : m.id}</b>
+                  <span className="long-name">
+                    {zh && i === 6 ? "Agent 运行时" : zh ? m.name[0] : nicknames[i][1]}
+                  </span>
+                  <span className="compact-name">{nicknames[i][lang]}</span>
+                </span>
+                {passed ? (
+                  <span className="earned badge">{zh ? "★ 已验收" : "★ Passed"}</span>
+                ) : (
+                  n > 0 && (
+                    <span className="earned">
+                      {n}/{list.length}
+                    </span>
+                  )
+                )}
+              </a>
+            );
+          })}
+        </div>
+      </div>
+      <div className="schools">
+        {areas.map((a, i) => (
+          <button
+            key={i}
+            aria-pressed={group === i}
+            onClick={() => setGroup(group === i ? -1 : i)}
+            style={{ "--hue": colors[i] } as CSSProperties}
+          >
+            {a[lang]}
+          </button>
+        ))}
+      </div>
     </section>
   );
 }

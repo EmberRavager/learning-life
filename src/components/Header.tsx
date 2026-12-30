@@ -32,7 +32,7 @@ export function Header({ activePage }: HeaderProps) {
   }, []);
 
   const links = [
-    ["./#map", language === "zh" ? "知识图谱" : "Graph", "home"],
+    ["./#map", language === "zh" ? "技能树" : "Skill tree", "home"],
     ["lab.html", language === "zh" ? "互动实验" : "Lab", "lab"],
 
     ["./#research", language === "zh" ? "前沿研究" : "Research", "research"],

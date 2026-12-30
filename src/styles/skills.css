@@ -1,0 +1,587 @@
+body:has(.space),
+body:has(.space) .site-header {
+  background: #0c1114;
+}
+.space {
+  --mint: #edcf90;
+  --muted: #a9b1b1;
+  --line: #dac4962b;
+  color: #f4f0df;
+  width: min(96%, 1860px);
+}
+.space h1,
+.space h2,
+.skill-title {
+  font-family: Georgia, "Noto Serif CJK SC", "Songti SC", serif;
+}
+.space h1 span {
+  color: #e3c386;
+  font-size: 0.8em;
+  margin-left: 5px;
+}
+.campaign {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(355px, 28vw, 465px);
+  gap: 15px;
+}
+.skill-field {
+  position: relative;
+  min-width: 0;
+  border: 1px solid #6c5d42;
+  background:
+    radial-gradient(ellipse at 50% 0%, #49442e70, transparent 40%),
+    radial-gradient(ellipse at 40% 78%, #21454666, transparent 55%), #101a1e;
+}
+.skill-board {
+  position: relative;
+  height: clamp(650px, calc(100svh - 244px), 1080px);
+  overflow: hidden;
+}
+.skill-plot,
+.fresco,
+.paths {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.skill-plot {
+  top: 2%;
+  height: 96%;
+}
+.paths path {
+  fill: none;
+  stroke: #263031;
+  stroke-width: 7;
+  vector-effect: non-scaling-stroke;
+}
+.paths path:nth-child(2) {
+  stroke: #978668;
+  stroke-width: 1.5;
+}
+.paths path:last-child {
+  stroke: #a89772;
+  fill: #101a1e;
+  stroke-width: 1;
+}
+.paths .traced path:nth-child(2) {
+  stroke: #ffdf94;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 5px #eebb53);
+}
+.skill {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  place-content: center;
+  transform: translate(-50%, -50%);
+  height: 58px;
+  width: 58px;
+  transition: opacity 0.22s;
+  color: var(--hue);
+}
+.skill.faded {
+  opacity: 0.3;
+}
+.skill:hover,
+.skill:focus-visible {
+  opacity: 1;
+  z-index: 3;
+  color: var(--hue);
+}
+.medal {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 54px;
+  height: 54px;
+  background: radial-gradient(color-mix(in srgb, var(--hue) 22%, #0a1014), #091117 73%);
+  box-shadow:
+    0 0 0 3px #101819,
+    0 0 0 4px #a09270,
+    0 6px 10px #0008,
+    inset 0 0 0 3px #16201d;
+  border: 1px solid #847451;
+  position: relative;
+  transition:
+    transform 0.3s,
+    box-shadow 0.3s;
+}
+.medal:before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  transform: rotate(45deg);
+  border: 1px solid #bc9c63;
+  z-index: -1;
+  background: #2b2923;
+}
+.skill:is(:hover, :focus-visible, .traced) .medal {
+  box-shadow:
+    0 0 0 3px #3b301c,
+    0 0 0 5px #fed883,
+    0 0 24px #ffc45f78;
+}
+.skill[aria-current] .medal,
+.skill:hover .medal {
+  transform: scale(1.13);
+}
+.crest {
+  width: 30px;
+  height: 30px;
+  filter: drop-shadow(0 0 5px currentColor);
+}
+.gauge {
+  position: absolute;
+  inset: -5px;
+  width: calc(100% + 10px);
+  transform: rotate(-90deg);
+}
+.skill-title {
+  position: absolute;
+  top: calc(100% + 8px);
+  color: #eeeada;
+  width: max-content;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.4;
+  padding: 2px 9px;
+  background: #101a1ee8;
+  max-width: 190px;
+  font-weight: 600;
+  text-shadow: 0 1px 3px black;
+}
+.skill-title b {
+  font: 12px monospace;
+  color: var(--hue);
+  margin-right: 7px;
+}
+.skill[aria-current] .skill-title {
+  color: #ffdd92;
+  border-bottom: 1px solid #c6984b;
+}
+.schools {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.schools button {
+  border: none;
+  background: none;
+  color: #b9c1ba;
+  font-size: 13px;
+}
+.schools button:before {
+  content: "◆";
+  font-size: 10px;
+  color: var(--hue);
+  padding-right: 7px;
+}
+.schools button[aria-pressed="true"],
+.schools button:hover {
+  color: var(--hue);
+}
+.space .infra-detail {
+  background: linear-gradient(155deg, #262926, #151c20 30%);
+  border-color: #63583f;
+  border-radius: 0;
+  max-height: max(696px, calc(100svh - 198px));
+  scrollbar-color: #685c42 transparent;
+}
+.quest-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.quest-head .crest {
+  color: #efd190;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+.quest-head h2 {
+  margin: 4px 0;
+}
+.objective {
+  font-size: 14px;
+  margin: 14px 0;
+  color: #cad0ca;
+}
+.quest-route {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.quest-route a {
+  font: 13px monospace;
+}
+.quest-route a + a:before {
+  content: "→";
+  margin-right: 10px;
+  color: #bda377;
+}
+.quest-start {
+  background: linear-gradient(105deg, #f9df9f, #d6b375);
+  display: block;
+  text-align: center;
+  padding: 12px;
+  color: #2b2112;
+  font-weight: 700;
+  font-size: 14px;
+  border: 1px solid #f8dfb2;
+  box-shadow: inset 0 0 0 3px #ad8d5644;
+  margin-bottom: 14px;
+}
+.quest-start:hover {
+  color: #261807;
+  filter: brightness(1.1);
+}
+.space .infra-links a,
+.space .infra-project,
+.space .map-modes a[aria-current] {
+  background: #ffffff0d;
+  color: #e6dcc1;
+}
+.space .infra-check,
+.space .infra-project p {
+  color: #cbd3d3;
+}
+.space .infra-check input {
+  background: #181c1e;
+  border-color: #776b53;
+}
+.space .infra-check input:checked {
+  background: #efcf89;
+  border-color: #efcf89;
+}
+.space .infra-check:has(:checked) {
+  color: #f4d088;
+}
+.space .topic-list li:hover,
+.space .point-focus {
+  background: #5d4a2459;
+}
+@media (max-width: 1100px) {
+  .skill-title {
+    font-size: 13px;
+    max-width: 132px;
+  }
+  .campaign {
+    grid-template-columns: minmax(0, 1fr) 330px;
+  }
+}
+@media (max-width: 920px) {
+  .campaign {
+    display: block;
+  }
+  .space .infra-detail {
+    max-height: none;
+    margin: 14px 0;
+  }
+}
+@media (max-width: 650px) {
+  .skill-board {
+    height: 745px;
+  }
+  .medal {
+    width: 40px;
+    height: 40px;
+  }
+  .crest {
+    width: 24px;
+    height: 24px;
+  }
+  .skill-title {
+    font-size: 12px;
+    max-width: 22vw;
+    top: 57px;
+    padding: 2px;
+  }
+  .skill-title b {
+    display: block;
+    font-size: 10px;
+    margin: 0;
+  }
+  .schools {
+    gap: 2px;
+  }
+  .schools button {
+    font-size: 11px;
+  }
+}
+.skill-title {
+  background: linear-gradient(90deg, transparent, #0c1619ed 10%, #0c1619ed 90%, transparent);
+  padding: 2px 14px;
+  max-width: 215px;
+}
+.skill-board {
+  background:
+    radial-gradient(ellipse at 50% 115%, #568b7436, transparent 66%),
+    radial-gradient(ellipse at 50% 0%, #977e3942, transparent 39%);
+}
+.fresco {
+  opacity: 0.95;
+}
+.ornaments {
+  position: absolute;
+  inset: 7px;
+  pointer-events: none;
+  border: 1px solid #ffffff0d;
+}
+.ornaments i {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  border-top: 1px solid #b8995c;
+  border-left: 1px solid #b8995c;
+}
+.ornaments i:after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 13px;
+  height: 13px;
+  border: 1px solid #9c8252;
+  transform: rotate(45deg);
+}
+.ornaments i:nth-child(2) {
+  right: 0;
+  transform: rotate(90deg);
+}
+.ornaments i:nth-child(3) {
+  bottom: 0;
+  right: 0;
+  transform: rotate(180deg);
+}
+.ornaments i:nth-child(4) {
+  bottom: 0;
+  transform: rotate(270deg);
+}
+.medal:before {
+  display: none;
+}
+.bezel {
+  color: #aa8e5a;
+  position: absolute;
+  width: 148%;
+  height: 148%;
+  z-index: -1;
+}
+.medal {
+  z-index: 0;
+}
+.medal .crest {
+  z-index: 2;
+}
+.skill[aria-current] .bezel,
+.skill.passed .bezel,
+.skill:hover .bezel {
+  color: #ffdd82;
+  filter: drop-shadow(0 0 7px #ffe19080);
+}
+.skill[aria-current] .medal {
+  background: #3d3119;
+}
+.skill[aria-current] .medal:after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border: 2px solid #f6ca73;
+  box-shadow: 0 0 9px #fcbd50b0;
+  border-radius: 50%;
+  opacity: 0.85;
+}
+.gauge {
+  transition: stroke-dasharray 0.45s;
+  z-index: 1;
+}
+.gauge circle {
+  transition: stroke-dasharray 0.45s;
+}
+.earned {
+  position: absolute;
+  bottom: 91%;
+  color: #fce1a3;
+  background: #1a2526;
+  padding: 1px 5px;
+  font: 11px monospace;
+  border: 1px solid #866d46;
+}
+.medal[data-started="true"] .crest {
+  filter: drop-shadow(0 0 9px currentColor);
+}
+.compact-name,
+.back-skills {
+  display: none;
+}
+.quest-level {
+  display: flex;
+  justify-content: space-between;
+  color: #b9c2bc;
+  font-size: 12px;
+}
+.quest-bars {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+.quest-bars button {
+  flex: 1;
+  height: 24px;
+  border: 0;
+  position: relative;
+  background: none;
+  padding: 0;
+}
+.quest-bars button:before,
+.quest-bars i {
+  display: block;
+  content: "";
+  height: 4px;
+  position: absolute;
+  top: 10px;
+  left: 0;
+  right: 0;
+  background: #414641;
+}
+.quest-bars button:hover:before {
+  background: #8f825d;
+}
+.quest-bars i {
+  background: #f6d387;
+  transition: width 0.5s;
+}
+.quest-route a {
+  font-size: 13px;
+}
+.quest-route a:last-child {
+  color: #ffda8c;
+}
+.quest-route {
+  gap: 4px 7px;
+}
+.skill-reward {
+  position: fixed;
+  z-index: 20;
+  bottom: 20px;
+  left: 50%;
+  translate: -50% 0;
+  background: #152722f5;
+  border: 1px solid #d1b579;
+  color: #ffdfa4;
+  box-shadow: 0 8px 28px #0008;
+  max-width: 90%;
+  width: max-content;
+  font-size: 14px;
+  padding: 12px 22px;
+  pointer-events: none;
+}
+.space .neighbors {
+  padding: 12px 0;
+}
+.space .neighbors b {
+  width: 100%;
+}
+body:has(.space) .main-nav a.is-active {
+  color: #ffdf9e;
+  background: #29291f;
+}
+body:has(.space) .map-stats progress::-webkit-progress-value {
+  background: #ecc57c;
+}
+@media (max-width: 1180px) {
+  .skill-title {
+    max-width: 132px;
+    padding: 2px 4px;
+  }
+  .compact-name {
+    display: inline;
+  }
+  .long-name {
+    display: none;
+  }
+}
+@media (max-width: 920px) {
+  .back-skills {
+    position: sticky;
+    top: 6px;
+    display: block;
+    width: max-content;
+    z-index: 4;
+    margin: 0 0 14px auto;
+    padding: 7px 13px;
+    color: #f3cf87;
+    border: 1px solid #ad96666b;
+    background: #1b201f;
+    font-size: 13px;
+  }
+}
+@media (max-width: 650px) {
+  .skill-title {
+    max-width: 22vw;
+  }
+  .skill-title b {
+    display: none;
+  }
+  .earned {
+    bottom: 86%;
+    font-size: 9px;
+  }
+}
+.skill:not(.passed, .traced, :hover, [aria-current]) .medal[data-started="false"] {
+  box-shadow:
+    0 0 0 3px #121c20,
+    0 0 0 4px #546267,
+    0 6px 10px #0008;
+  border-color: #657475;
+}
+.skill:not(.passed, .traced, :hover, [aria-current]) .medal[data-started="false"] .bezel {
+  filter: grayscale(1);
+  opacity: 0.66;
+}
+.skill.passed .medal {
+  box-shadow:
+    0 0 0 3px #093832,
+    0 0 0 5px #6bf3c1,
+    0 0 30px #56ffbd75;
+}
+.skill.passed .bezel {
+  color: #66efbb;
+}
+.skill .earned {
+  z-index: 4;
+  white-space: nowrap;
+  bottom: 83%;
+}
+.skill .badge {
+  color: #092a25;
+  background: #83efc8;
+  border-color: #a3ffcf;
+  font-weight: 700;
+}
+.skill:last-child .earned {
+  bottom: 72%;
+}
+@media (max-width: 650px) {
+  .skill-title b {
+    display: block;
+    margin: 0;
+    line-height: 1.2;
+  }
+  .skill-title {
+    max-width: 22.5vw;
+    padding: 1px;
+    top: 54px;
+    font-size: clamp(11px, 3.3vw, 13px);
+  }
+  .skill .earned {
+    bottom: 90%;
+  }
+}
