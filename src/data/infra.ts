@@ -11,6 +11,8 @@ interface Module {
   id: string;
   area: number;
   name: Label;
+  deliverable: Label;
+  depth: "core" | "foundation";
   goal: Label;
   chapters: Label[];
   project: Label;
@@ -22,7 +24,9 @@ export const modules: Module[] = [
   {
     id: "01",
     area: 0,
-    name: ["编程与操作系统", "Programming & OS"],
+    name: ["编程与操作系统", "Programming & Operating Systems"],
+    deliverable: ["Mini Async Runtime", "Mini Async Runtime"],
+    depth: "core",
     goal: [
       "看懂一次异步任务如何占用资源、等待和退出。",
       "Trace how asynchronous tasks use resources, wait and exit.",
@@ -42,7 +46,9 @@ export const modules: Module[] = [
   {
     id: "02",
     area: 0,
-    name: ["网络与存储", "Networking & storage"],
+    name: ["网络与存储", "Networking & Storage"],
+    deliverable: ["断线续传服务", "Resumable streaming"],
+    depth: "core",
     goal: [
       "沿着一次请求，从网络连接追到数据落盘。",
       "Follow a request from connection to durable storage.",
@@ -62,7 +68,9 @@ export const modules: Module[] = [
   {
     id: "03",
     area: 0,
-    name: ["分布式系统", "Distributed systems"],
+    name: ["分布式系统", "Distributed Systems"],
+    deliverable: ["Mini Temporal", "Mini Temporal"],
+    depth: "core",
     goal: [
       "解释部分失败如何影响任务状态和外部操作。",
       "Reason about task state and side effects during partial failure.",
@@ -83,7 +91,9 @@ export const modules: Module[] = [
   {
     id: "04",
     area: 1,
-    name: ["大模型原理", "LLM fundamentals"],
+    name: ["大模型原理", "LLM Fundamentals"],
+    deliverable: ["手写 GPT-2", "GPT-2 from scratch"],
+    depth: "foundation",
     goal: [
       "从文本输入出发，解释模型如何算出下一个词元的概率。",
       "Trace input text to next-token probabilities.",
@@ -103,7 +113,9 @@ export const modules: Module[] = [
   {
     id: "05",
     area: 1,
-    name: ["模型训练与架构", "Training & architectures"],
+    name: ["模型训练与架构", "Model Training & Architecture"],
+    deliverable: ["小型 LLaMA 与注意力对比", "LLaMA attention comparison"],
+    depth: "foundation",
     goal: [
       "比较训练方法和架构选择对模型能力与资源消耗的影响。",
       "Compare how training and architecture affect capabilities and resource use.",
@@ -112,12 +124,12 @@ export const modules: Module[] = [
       ["模型训练", "Training"],
       ["后训练与推理能力", "Post-training & reasoning"],
       ["现代模型架构", "Modern architectures"],
-      ["混合专家", "Mixture of experts"],
+      ["混合专家 MoE", "Mixture of experts"],
       ["模型演进与论文案例", "Model evolution & papers"],
       ["分布式训练基础 · 拓展", "Distributed training · optional"],
     ],
     project: [
-      "实现小型 LLaMA，对比不同注意力结构的显存开销。",
+      "实现小型 LLaMA，对比 MHA、GQA、MLA 的结构和资源消耗。",
       "Build a small LLaMA and compare memory across attention designs.",
     ],
     note: "training-stages",
@@ -126,7 +138,9 @@ export const modules: Module[] = [
   {
     id: "06",
     area: 1,
-    name: ["推理基础设施", "Inference infrastructure"],
+    name: ["推理基础设施", "Inference Infrastructure"],
+    deliverable: ["Mini Inference Server", "Mini Inference Server"],
+    depth: "core",
     goal: [
       "定位模型服务在并发增长时的速度与显存瓶颈。",
       "Identify latency and memory bottlenecks as concurrency grows.",
@@ -147,7 +161,9 @@ export const modules: Module[] = [
   {
     id: "07",
     area: 2,
-    name: ["Agent 运行时", "Agent Runtime"],
+    name: ["Agent 运行时与 Harness", "Agent Runtime & Harness"],
+    deliverable: ["Mini Harness → Agent Runtime", "Mini Harness → Agent Runtime"],
+    depth: "core",
     goal: [
       "跟踪一条指令如何触发工具调用，再看执行结果如何改变下一步。",
       "Follow a request through a tool call and see how feedback changes the next decision.",
@@ -155,9 +171,9 @@ export const modules: Module[] = [
     chapters: [
       ["Agent 基础机制", "Agent fundamentals"],
       ["Runtime 执行架构", "Runtime architecture"],
-      ["Harness 工程", "Harness engineering"],
+      ["Harness Engineering", "Harness engineering"],
       ["主流 Agent 源码与架构", "Agent code & architecture"],
-      ["DeepSeek Harness 主循环", "DeepSeek Harness loop"],
+      ["DeepSeek Harness 专项拆解", "DeepSeek Harness loop"],
     ],
     project: [
       "把 Mini Harness 扩成可暂停、可恢复的运行时，记录一次完整的工具调用。",
@@ -169,7 +185,9 @@ export const modules: Module[] = [
   {
     id: "08",
     area: 2,
-    name: ["工具工程与协议", "Tools & protocols"],
+    name: ["工具工程与协议", "Tool Engineering & Protocols"],
+    deliverable: ["动态工具管理系统", "Dynamic tool registry"],
+    depth: "core",
     goal: [
       "让 Agent 找到合适的工具，并正确处理执行反馈。",
       "Help an agent discover tools and handle execution feedback.",
@@ -190,7 +208,9 @@ export const modules: Module[] = [
   {
     id: "09",
     area: 2,
-    name: ["信息检索与 RAG", "Retrieval & RAG"],
+    name: ["信息检索与 RAG", "Information Retrieval & RAG"],
+    deliverable: ["统一检索引擎", "Unified retrieval engine"],
+    depth: "core",
     goal: [
       "区分找不到资料、排序出错和答案缺少依据这三类失败。",
       "Distinguish missing candidates, ranking errors and unsupported answers.",
@@ -199,7 +219,7 @@ export const modules: Module[] = [
       ["经典信息检索", "Classical retrieval"],
       ["向量检索", "Vector retrieval"],
       ["检索与排序", "Ranking"],
-      ["检索增强生成", "Retrieval-augmented generation"],
+      ["RAG 检索增强生成", "Retrieval-augmented generation"],
       ["检索指标", "Retrieval metrics"],
     ],
     project: [
@@ -212,7 +232,9 @@ export const modules: Module[] = [
   {
     id: "10",
     area: 2,
-    name: ["上下文与记忆", "Context & memory"],
+    name: ["上下文工程与记忆", "Context Engineering & Memory"],
+    deliverable: ["动态上下文管理系统", "Dynamic context manager"],
+    depth: "core",
     goal: [
       "决定当前回合需要哪些信息，以及哪些信息值得跨会话保留。",
       "Decide what to include now and what to retain across sessions.",
@@ -232,7 +254,9 @@ export const modules: Module[] = [
   {
     id: "11",
     area: 2,
-    name: ["多 Agent 编排", "Multi-agent systems"],
+    name: ["多 Agent 编排", "Multi-Agent Systems"],
+    deliverable: ["Chief 与多 Agent 协作", "Chief & multi-agent team"],
+    depth: "core",
     goal: [
       "判断何时拆分任务，以及怎样把多个执行结果交回主控。",
       "Decide when to delegate and how to return results to the coordinator.",
@@ -252,7 +276,9 @@ export const modules: Module[] = [
   {
     id: "12",
     area: 3,
-    name: ["安全与沙箱", "Security & sandboxing"],
+    name: ["安全与沙箱", "Agent Security & Sandbox"],
+    deliverable: ["安全执行环境", "Secure runtime"],
+    depth: "core",
     goal: [
       "划定 Agent 能读取的数据和能执行的操作。",
       "Define which data and actions an agent can access.",
@@ -260,7 +286,7 @@ export const modules: Module[] = [
     chapters: [
       ["Agent 安全", "Agent security"],
       ["身份与权限", "Identity & access"],
-      ["沙箱隔离", "Sandbox isolation"],
+      ["Sandbox 沙箱隔离", "Sandbox isolation"],
     ],
     project: [
       "搭建隔离执行环境，验证越权操作被拒绝且有审计记录。",
@@ -272,7 +298,9 @@ export const modules: Module[] = [
   {
     id: "13",
     area: 3,
-    name: ["可观测性与调试", "Observability & debugging"],
+    name: ["可观测性与调试", "Observability & Debugging"],
+    deliverable: ["Trace 故障还原", "Trace reconstruction"],
+    depth: "core",
     goal: [
       "从一次失败请求还原模型、工具与系统之间的调用链。",
       "Reconstruct the model and tool calls behind a failed request.",
@@ -291,7 +319,9 @@ export const modules: Module[] = [
   {
     id: "14",
     area: 3,
-    name: ["Agent 评估", "Agent evaluation"],
+    name: ["Agent 评估", "Agent Evaluation"],
+    deliverable: ["Agent Eval 平台", "Agent Eval platform"],
+    depth: "core",
     goal: [
       "用可复现的对照实验，判断一次改动是否真正有效。",
       "Use repeatable comparisons to assess a change.",
@@ -300,7 +330,7 @@ export const modules: Module[] = [
       ["评估基础", "Evaluation foundations"],
       ["Agent 专项评估", "Agent metrics"],
       ["评估方法", "Grading methods"],
-      ["基准测试研读", "Benchmark studies"],
+      ["Benchmark 研读", "Benchmark studies"],
     ],
     project: [
       "建立自动回归测试，识别一次行为退化并保存失败样本。",
@@ -311,7 +341,9 @@ export const modules: Module[] = [
   {
     id: "15",
     area: 4,
-    name: ["Agent 平台架构", "Agent platform"],
+    name: ["Agent 平台架构", "Agent Platform Architecture"],
+    deliverable: ["Production Agent Infrastructure", "Production Agent Infrastructure"],
+    depth: "core",
     goal: [
       "将执行、调度与运维能力整合成可持续运行的平台。",
       "Integrate execution, scheduling and operations in a durable service.",
@@ -339,4 +371,19 @@ export const research: Label[] = [
   ["计算机操作", "Computer use"],
   ["世界模型", "World models"],
   ["具身智能", "Physical AI"],
+];
+
+import topicData from "./infraTopics.json";
+export const topics: Record<string, string[][]> = topicData;
+export function chapterId(id: string, index: number) {
+  return Number(id) + "." + (index + 1);
+}
+export const researchFocus: Label[] = [
+  ["RSI、ADAS、自动化 Harness 优化", "RSI, ADAS, automated harness optimization"],
+  ["Agent RL、环境反馈、轨迹学习", "Agent RL, environment feedback, trajectory learning"],
+  ["CUDA、Triton、算子优化", "CUDA, Triton, kernel optimization"],
+  ["超长任务、持续学习、自主规划", "Extended tasks, continual learning, autonomous planning"],
+  ["Browser Agent、GUI Agent、视觉操作", "Browser agents, GUI agents, visual interaction"],
+  ["世界模型、环境模拟", "World models and simulation"],
+  ["机器人、感知、运动规划、具身智能", "Robotics, perception, planning and embodied AI"],
 ];

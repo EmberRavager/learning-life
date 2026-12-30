@@ -1,18 +1,18 @@
 import { useEffect, useState } from "react";
-import { areas, modules, research } from "../data/infra";
+import { areas, modules, research, researchFocus, topics, chapterId } from "../data/infra";
 import { useProgressStore } from "../shared/state/progress";
 import { usePreferencesStore } from "../shared/state/preferences";
 
 const lastKey = "learn-life-infra-last";
 const route = (id: string) => "#module-" + id;
 function selected() {
-  const linked = modules.find((m) => route(m.id) === location.hash);
+  const linked = modules.find((m) => route(m.id) === location.hash.split("/")[0]);
   if (linked) return linked;
   try {
     const last = localStorage.getItem(lastKey);
-    return modules.find((m) => m.id === last) ?? modules[6];
+    return modules.find((m) => m.id === last) ?? modules[0];
   } catch {
-    return modules[6];
+    return modules[0];
   }
 }
 
@@ -52,8 +52,22 @@ function Tracks({ current }: { current: string }) {
 
 export function HomePage() {
   const [m, setModule] = useState(selected);
+  const [hash, setHash] = useState(location.hash);
+  const [expand, setExpand] = useState(false);
+  const [overview, setOverview] = useState(!location.hash.startsWith("#module-"));
+  const roman = ["Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ"];
+
   const zh = usePreferencesStore((s) => s.language) === "zh";
   const lang = zh ? 0 : 1;
+  const depth = (level: "core" | "foundation" | "optional") => (
+    <span className={"depth " + level}>
+      {
+        { core: ["核心", "Core"], foundation: ["基础", "Foundation"], optional: ["拓展", "Optional"] }[
+          level
+        ][lang]
+      }
+    </span>
+  );
   const marks = useProgressStore((s) => s.graph.milestones);
   const toggle = useProgressStore((s) => s.setMilestone);
   const checked = (key: string) => !!marks?.["infra/" + key];
@@ -64,24 +78,37 @@ export function HomePage() {
   const complete = m.chapters.filter((c) => checked(chapterKey(c[1]))).length;
   useEffect(() => {
     function navigate() {
-      if (location.hash === "#research") {
-        document.querySelector("details#research")?.setAttribute("open", "");
-        return;
-      }
+      setHash(location.hash);
+      setExpand(false);
+      setOverview(!location.hash.startsWith("#module-"));
       setModule(selected());
-      if (location.hash.startsWith("#module-")) window.scrollTo(0, 0);
+      if (!location.hash || location.hash.startsWith("#module-") || location.hash === "#overview")
+        window.scrollTo(0, 0);
     }
     window.addEventListener("hashchange", navigate);
     return () => window.removeEventListener("hashchange", navigate);
   }, []);
   useEffect(() => {
     try {
-      localStorage.setItem(lastKey, m.id);
+      if (!overview) localStorage.setItem(lastKey, m.id);
     } catch {
       /* private browsing */
     }
-    if (location.hash === "#about") document.getElementById("about")?.scrollIntoView();
-  }, [m.id]);
+    if (overview && ["#research", "#about"].includes(location.hash))
+      document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }, [m.id, overview]);
+  useEffect(() => {
+    if (!overview && hash.includes("/")) {
+      const target = document.getElementById("point-" + hash.split("/")[1]);
+      if (target) {
+        const parent = target.closest("details");
+        if (parent) parent.open = true;
+        target.scrollIntoView({ block: "center" });
+      }
+    }
+  }, [hash, overview]);
+  const points = m.chapters.flatMap((_, i) => topics[chapterId(m.id, i)]);
+  const doneCount = (list: string[][]) => list.filter((t) => checked("point/" + t[0])).length;
   function mark(key: string, label: string) {
     return (
       <label className="infra-check">
@@ -116,120 +143,235 @@ export function HomePage() {
           </div>
         </div>
       </div>
-      <div className="infra-grid">
-        <nav className="infra-nav" aria-label={zh ? "模块目录" : "Modules"}>
-          {areas.map((area, i) => (
-            <section key={area[1]}>
-              <h2>{area[lang]}</h2>
-              {modules
-                .filter((item) => item.area === i)
-                .map((item) => (
-                  <a key={item.id} href={route(item.id)} aria-current={item === m ? "page" : undefined}>
-                    <span>{item.id}</span>
-                    {item.name[lang]}
-                    <b>{passed(item.id) ? "✓" : item === m ? "→" : ""}</b>
-                  </a>
-                ))}
-            </section>
-          ))}
-        </nav>
-        <select
-          className="infra-picker"
-          aria-label={zh ? "选择模块" : "Select module"}
-          value={m.id}
-          onChange={(e) => (location.hash = route(e.target.value))}
-        >
-          {areas.map((a, i) => (
-            <optgroup key={i} label={a[lang]}>
-              {modules
-                .filter((item) => item.area === i)
-                .map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.id}　{item.name[lang]} {passed(item.id) ? "✓" : ""}
-                  </option>
-                ))}
-            </optgroup>
-          ))}
-        </select>
-        <article key={m.id} className="infra-detail">
-          <section className="infra-banner" aria-live="polite">
-            <Tracks current={m.id} />
-            <div>
-              <small>
-                MODULE {m.id}　/　{areas[m.area][lang]}
-              </small>
-              <h2>{m.name[lang]}</h2>
-              <p>{m.goal[lang]}</p>
-            </div>
-          </section>
-          <div className="infra-links">
-            {m.resource && <a href={m.resource[0]}>{m.resource[lang + 1]} ↗</a>}
-            <a href={"cs107.html#note:" + m.note}>{zh ? "相关手记" : "Notes"} ↗</a>
-            {m.area === 1 && (
-              <a href="https://namiai.tech/map/">{zh ? "纳米 AI 路线图" : "Nami roadmap"} ↗</a>
-            )}
-            {m.id === "07" && (
-              <a href="https://namiai.tech/agent/">{zh ? "手写 Agent" : "Build an agent"} ↗</a>
-            )}
+      {overview ? (
+        <>
+          <div className="atlas-actions">
+            <strong>
+              {zh
+                ? "5 大领域 · 15 个模块 · 57 章 · 501 项"
+                : "5 domains · 15 modules · 57 chapters · 501 topics"}
+            </strong>
+            <a href="#research">{zh ? "前沿研究" : "Research"} ↓</a>
+            <a className="atlas-continue" href={route(m.id)}>
+              {zh ? "进入模块" : "Open module"} {m.id}　{m.name[lang]} →
+            </a>
           </div>
-          <section className="infra-chapters">
-            <h3>
-              {zh ? "章节目录" : "Chapters"}{" "}
-              <small>
-                {complete} / {m.chapters.length}
-              </small>
-            </h3>
-            {m.chapters.map((chapter, i) => (
-              <div key={chapter[1]}>
-                <span>
-                  {m.id}.{i + 1}
-                </span>
-                {mark(chapterKey(chapter[1]), chapter[lang])}
-              </div>
+          <div className="atlas-legend">
+            <span>
+              {depth("core")}
+              {zh ? "独立实现、排障与优化" : "Build, debug and optimize"}
+            </span>
+            <span>
+              {depth("foundation")}
+              {zh ? "理解原理并实践" : "Understand and apply"}
+            </span>
+            <span>
+              {depth("optional")}
+              {zh ? "按需深入" : "Explore as needed"}
+            </span>
+          </div>
+          <div className="infra-overview">
+            {areas.map((area, i) => (
+              <section key={area[1]} className="atlas-branch">
+                <h2>
+                  <small>
+                    {roman[i]}　/　{area[1]}
+                  </small>
+                  {area[lang]}
+                </h2>
+                <div>
+                  {modules
+                    .filter((item) => item.area === i)
+                    .map((item) => (
+                      <a className="atlas-module" key={item.id} href={route(item.id)}>
+                        <strong>{item.id}</strong>
+                        <div>
+                          <h3>
+                            {item.name[lang]} {depth(item.depth)}
+                          </h3>
+                          {zh && <small>{item.name[1]}</small>}
+                          <p>{item.chapters.map((c) => c[lang]).join("　·　")}</p>
+                          <div className="atlas-result">
+                            {zh ? "验收" : "Project"}　{item.deliverable[lang]}
+                          </div>
+                        </div>
+                        <b>{passed(item.id) ? "✓" : "↗"}</b>
+                      </a>
+                    ))}
+                </div>
+              </section>
             ))}
-          </section>
-          <section className="infra-project">
-            <small>
-              {zh ? "模块验收" : "PROJECT"}　/　{m.id}
-            </small>
-            <p>{m.project[lang]}</p>
-            {mark(m.id + "/project", zh ? "已通过验收" : "Project passed")}
-            {passed(m.id) && (
-              <div>
-                {mark(m.id + "/video", zh ? "讲解视频" : "Video")}
-                {mark(m.id + "/post", zh ? "图文总结" : "Article")}
+            <section className="atlas-branch" id="research">
+              <h2>
+                <small>Ⅵ　/　Research</small>
+                {zh ? "前沿研究" : "Research"}
+              </h2>
+              <div className="atlas-research">
+                {depth("optional")}
+                {research.map((r, i) => (
+                  <p key={r[1]}>
+                    <strong>
+                      {r[lang]} · {r[1]}
+                    </strong>
+                    <br />
+                    {researchFocus[i][lang]}
+                  </p>
+                ))}
               </div>
-            )}
-          </section>
-          <div className="infra-step">
-            {index > 0 ? (
-              <a href={route(modules[index - 1].id)}>← {modules[index - 1].name[lang]}</a>
-            ) : (
-              <span />
-            )}
-            {index < modules.length - 1 ? (
-              <a href={route(modules[index + 1].id)}>{modules[index + 1].name[lang]} →</a>
-            ) : (
-              <a href="#research">{zh ? "前沿研究" : "Research"} ↓</a>
-            )}
+            </section>
           </div>
-          <p className="infra-tip">
-            {zh
-              ? "进度保存在当前浏览器。章节和项目分别记录，只有通过验收才计入总进度。"
-              : "Saved in this browser. Only passed projects count toward the total."}
-          </p>
-        </article>
-      </div>
-      <details
-        open={location.hash === "#research" || undefined}
-        id="research"
-        onToggle={(e) => {
-          if (e.currentTarget.open) e.currentTarget.scrollIntoView({ block: "nearest" });
-        }}
-      >
-        <summary>{zh ? "前沿研究 · 选修" : "Research · optional"}</summary>
-        <p>{research.map((label) => label[lang]).join("　/　")}</p>
-      </details>
+        </>
+      ) : (
+        <>
+          <a className="atlas-back" href="#overview">
+            ← {zh ? "全部领域与章节" : "Full curriculum"}
+          </a>
+          <div className="infra-grid">
+            <nav className="infra-nav" aria-label={zh ? "模块目录" : "Modules"}>
+              {areas.map((area, i) => (
+                <section key={area[1]}>
+                  <h2>{area[lang]}</h2>
+                  {modules
+                    .filter((item) => item.area === i)
+                    .map((item) => (
+                      <a
+                        key={item.id}
+                        href={route(item.id)}
+                        aria-current={item === m ? "page" : undefined}
+                      >
+                        <span>{item.id}</span>
+                        {item.name[lang]}
+                        <b>{passed(item.id) ? "✓" : item === m ? "→" : ""}</b>
+                      </a>
+                    ))}
+                </section>
+              ))}
+            </nav>
+            <select
+              className="infra-picker"
+              aria-label={zh ? "选择模块" : "Select module"}
+              value={m.id}
+              onChange={(e) => (location.hash = route(e.target.value))}
+            >
+              {areas.map((a, i) => (
+                <optgroup key={i} label={a[lang]}>
+                  {modules
+                    .filter((item) => item.area === i)
+                    .map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.id}　{item.name[lang]} {passed(item.id) ? "✓" : ""}
+                      </option>
+                    ))}
+                </optgroup>
+              ))}
+            </select>
+            <article key={m.id} className="infra-detail">
+              <section className="infra-banner" aria-live="polite">
+                <Tracks current={m.id} />
+                <div>
+                  <small>
+                    MODULE {m.id}　/　{areas[m.area][lang]}
+                  </small>
+                  <h2>{m.name[lang]}</h2>
+                  {zh && <small>{m.name[1]}</small>}
+                  <p>{m.goal[lang]}</p>
+                </div>
+              </section>
+              <div className="infra-links">
+                {m.resource && <a href={m.resource[0]}>{m.resource[lang + 1]} ↗</a>}
+                <a href={"cs107.html#note:" + m.note}>{zh ? "相关手记" : "Notes"} ↗</a>
+                {m.area === 1 && (
+                  <a href="https://namiai.tech/map/">{zh ? "纳米 AI 路线图" : "Nami roadmap"} ↗</a>
+                )}
+                {m.id === "07" && (
+                  <a href="https://namiai.tech/agent/">{zh ? "手写 Agent" : "Build an agent"} ↗</a>
+                )}
+              </div>
+              <section className="infra-chapters">
+                <h3>
+                  {zh ? "章节目录" : "Chapters"}　{depth(m.depth)}
+                  <button className="expand-all" onClick={() => setExpand(!expand)}>
+                    {expand
+                      ? zh
+                        ? "仅展开当前章"
+                        : "Show current only"
+                      : zh
+                        ? "展开全部"
+                        : "Expand all"}
+                  </button>
+                </h3>
+                <p className="topic-count">
+                  {zh ? "知识点" : "Topics"} {doneCount(points)} / {points.length}　·　
+                  {zh ? "章节自评" : "Chapters reviewed"} {complete} / {m.chapters.length}
+                </p>
+                {m.chapters.map((chapter, i) => {
+                  const id = chapterId(m.id, i);
+                  const list = topics[id];
+                  const focus = hash.split("/")[1];
+                  return (
+                    <details
+                      className="topic-list"
+                      key={id + "-" + hash + "-" + expand}
+                      open={expand || (focus ? focus.startsWith(id + ".") : i === 0)}
+                    >
+                      <summary>
+                        <b>{id}</b>
+                        {chapter[lang]}{" "}
+                        <small>
+                          {doneCount(list)} / {list.length}
+                        </small>
+                      </summary>
+                      <ol>
+                        {list.map((t, j) => {
+                          const n = id + "." + (j + 1);
+                          return (
+                            <li id={"point-" + n} className={focus === n ? "point-focus" : ""} key={t[0]}>
+                              {mark("point/" + t[0], t[lang] ?? t[0])}
+                            </li>
+                          );
+                        })}
+                      </ol>
+                      <footer>
+                        {mark(chapterKey(chapter[1]), zh ? "本章已完成自评" : "Chapter reviewed")}
+                      </footer>
+                    </details>
+                  );
+                })}
+              </section>
+              <section className="infra-project">
+                <small>
+                  {zh ? "模块验收" : "PROJECT"}　/　{m.deliverable[lang]}
+                </small>
+                <p>{m.project[lang]}</p>
+                {mark(m.id + "/project", zh ? "已通过验收" : "Project passed")}
+                {passed(m.id) && (
+                  <div>
+                    {mark(m.id + "/video", zh ? "讲解视频" : "Video")}
+                    {mark(m.id + "/post", zh ? "图文总结" : "Article")}
+                  </div>
+                )}
+              </section>
+              <div className="infra-step">
+                {index > 0 ? (
+                  <a href={route(modules[index - 1].id)}>← {modules[index - 1].name[lang]}</a>
+                ) : (
+                  <span />
+                )}
+                {index < modules.length - 1 ? (
+                  <a href={route(modules[index + 1].id)}>{modules[index + 1].name[lang]} →</a>
+                ) : (
+                  <a href="#research">{zh ? "前沿研究" : "Research"} ↓</a>
+                )}
+              </div>
+              <p className="infra-tip">
+                {zh
+                  ? "进度保存在当前浏览器。知识点、章节自评和项目分别记录，只有通过验收才计入总进度。"
+                  : "Saved in this browser. Only passed projects count toward the total."}
+              </p>
+            </article>
+          </div>
+        </>
+      )}
       <section id="about">
         <small>ABOUT　/　SLEEP</small>
         <p>

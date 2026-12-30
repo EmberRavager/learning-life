@@ -1,4 +1,4 @@
-import { modules } from "../../data/infra";
+import { modules, topics, chapterId } from "../../data/infra";
 
 import { allTopics, course, posts, topicTitle } from "../../data";
 import { labs } from "../../features/visual-lab/models";
@@ -55,6 +55,18 @@ export function buildSearchIndex(language: Language): SearchEntry[] {
       detail: m.name[language === "zh" ? 1 : 0] + " · " + m.chapters.map((c) => c.join(" ")).join(" · "),
       href: "./#module-" + m.id,
     })),
+    ...modules.flatMap((m) =>
+      m.chapters.flatMap((c, i) => {
+        const id = chapterId(m.id, i);
+        const lang = language === "zh" ? 0 : 1;
+        return topics[id].map((t, j) => ({
+          kind: language === "zh" ? "知识点" : "Topic",
+          title: t[lang] ?? t[0],
+          detail: id + " " + c[lang] + " · " + (t[1 - lang] ?? m.name[lang]),
+          href: "./#module-" + m.id + "/" + id + "." + (j + 1),
+        }));
+      }),
+    ),
     ...labEntries,
     ...topicEntries,
     ...lessonEntries,
@@ -76,6 +88,10 @@ export function searchEntries(query: string, entries: SearchEntry[]): SearchEntr
   return entries
     .filter((entry) =>
       (entry.kind + " " + entry.title + " " + entry.detail).toLocaleLowerCase().includes(normalized),
+    )
+    .sort(
+      (a, b) =>
+        Number(b.title.toLowerCase() === normalized) - Number(a.title.toLowerCase() === normalized),
     )
     .slice(0, 12);
 }

@@ -28,7 +28,7 @@ export function Header({ activePage }: HeaderProps) {
   const links = [
     ["./", language === "zh" ? "能力树" : "Curriculum", "home"],
     ["lab.html", language === "zh" ? "互动实验" : "Lab", "lab"],
-    ["physical-ai.html", language === "zh" ? "知识图谱" : "Graph", "map"],
+    ["./#research", language === "zh" ? "前沿研究" : "Research", "research"],
     ["cs107.html", t("study", language), "course"],
     ["blog.html", t("blog", language), "blog"]
   ];
