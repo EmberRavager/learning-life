@@ -6,6 +6,12 @@ Learn Life 是一本可以动手做实验的计算机与 AI 学习笔记。选�
 
 [打开网站](https://emberravager.github.io/learning-life/) · [AI 学习路线 · 21 站](https://emberravager.github.io/learning-life/lab.html#ai-roadmap) · [知识图谱](https://emberravager.github.io/learning-life/physical-ai.html) · [学习手记](https://emberravager.github.io/learning-life/cs107.html) · [博客](https://emberravager.github.io/learning-life/blog.html)
 
+## Agent Infra 能力树
+
+[首页](https://emberravager.github.io/learning-life/)按 5 个领域整理 15 个模块，默认从 [07 Agent 运行时](https://emberravager.github.io/learning-life/#module-07) 开始。章节勾选、项目验收和创作记录分别保存。只有勾选验收才计入总进度。前沿研究为选修。
+
+目录维护在 [infra.ts](src/data/infra.ts)。链接沿用模块编号，进度使用原图谱 milestones 下的 infra/ 前缀。修改章节英文名时需迁移对应进度键。
+
 ## 先做一个实验，看看排队的任务去哪了
 
 打开[并发排队实验的第 4 步](https://emberravager.github.io/learning-life/lab.html#worker-queue/4)，把「峰值输入」设为 16。现在有 4 个 Worker，每个一轮最多处理 3 个任务。算一下，这一轮能完成 12 个，队列里还积压 4 个。
