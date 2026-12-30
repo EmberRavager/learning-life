@@ -69,8 +69,8 @@ export const routes: Point[] = [
 ];
 const branches: Point[][] = [
   [
-    [25, 20],
-    [78, 32],
+    [24, 14],
+    [78, 23],
     [40, 79],
   ],
   [
