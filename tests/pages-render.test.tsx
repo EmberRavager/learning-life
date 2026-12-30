@@ -1,4 +1,3 @@
-
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -26,7 +25,8 @@ beforeEach(() => {
   document.body.innerHTML = "";
   useProgressStore.setState({ graph: {}, course: { completed: [], notes: {}, labDone: [] } });
   usePreferencesStore.setState({ language: "zh", soundEnabled: false });
-  (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
+    true;
 });
 
 afterEach(() => {
@@ -80,7 +80,9 @@ describe("AI roadmap", () => {
     expect(cards[20].textContent).toContain("DeepSeek-V4");
     expect(mount.querySelectorAll('.ai-roadmap__entry a[href^="cs107.html#note:"]')).toHaveLength(21);
     act(() => cards[20].click());
-    expect(mount.querySelector(".topic-inspector a.button")?.getAttribute("href")).toBe("cs107.html#note:deepseek-v4");
+    expect(mount.querySelector(".topic-inspector a.button")?.getAttribute("href")).toBe(
+      "cs107.html#note:deepseek-v4",
+    );
   });
   it("renders original explanation, practice and primary reading for a station", () => {
     window.location.hash = "#note:deepseek-v4";
@@ -88,5 +90,25 @@ describe("AI roadmap", () => {
     expect(mount.querySelector(".note-article h1")?.textContent).toContain("DeepSeek-V4");
     expect(mount.querySelector(".practice-panel")?.textContent).toContain("压缩");
     expect(mount.querySelector(".note-article a[href*='deepseek.com']")).not.toBeNull();
+  });
+});
+
+describe("interactive Agent Infra map", () => {
+  it("opens fifteen module links and highlights a domain without losing nodes", () => {
+    const mount = renderPage("home");
+    expect(mount.querySelectorAll("a.planet")).toHaveLength(15);
+    act(() => mount.querySelector<HTMLButtonElement>(".sky-legend button")!.click());
+    expect(mount.querySelectorAll("a.planet:not(.faded)")).toHaveLength(3);
+    expect(mount.querySelector("a.planet[href='#module-03']")).not.toBeNull();
+  });
+  it("links chapter nodes to the original topic checklist", () => {
+    window.location.hash = "#module-03/3.3";
+    const mount = renderPage("home");
+    expect(mount.querySelectorAll("button.planet")).toHaveLength(4);
+    expect(mount.querySelector(".topic-list[open]")?.textContent).toContain("Durable Execution");
+    const point = mount.querySelector<HTMLInputElement>(".topic-list[open] li input")!;
+    act(() => point.click());
+    expect(mount.querySelector("progress")?.value).toBe(1);
+    expect(useProgressStore.getState().graph.milestones?.["infra/point/Durable Execution"]).toBe(true);
   });
 });

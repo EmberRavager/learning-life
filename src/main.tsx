@@ -1,3 +1,4 @@
+import { MotionConfig } from "motion/react";
 
 import React from "react";
 import { createRoot } from "react-dom/client";
@@ -11,6 +12,8 @@ if (!container) {
 
 createRoot(container).render(
   <React.StrictMode>
-    <App />
-  </React.StrictMode>
+    <MotionConfig reducedMotion="user">
+      <App />
+    </MotionConfig>
+  </React.StrictMode>,
 );

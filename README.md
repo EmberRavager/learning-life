@@ -4,11 +4,11 @@
 
 Learn Life 是一本可以动手做实验的计算机与 AI 学习笔记。选一个问题，先猜结果，再拖动参数，看哪一步跟你想的不一样。35 个实验都能直接在浏览器里试。
 
-[打开网站](https://emberravager.github.io/learning-life/) · [AI 学习路线 · 21 站](https://emberravager.github.io/learning-life/lab.html#ai-roadmap) · [知识图谱](https://emberravager.github.io/learning-life/physical-ai.html) · [学习手记](https://emberravager.github.io/learning-life/cs107.html) · [博客](https://emberravager.github.io/learning-life/blog.html)
+[打开网站](https://emberravager.github.io/learning-life/) · [AI 学习路线 · 21 站](https://emberravager.github.io/learning-life/lab.html#ai-roadmap) · [知识档案](https://emberravager.github.io/learning-life/physical-ai.html) · [学习手记](https://emberravager.github.io/learning-life/cs107.html) · [博客](https://emberravager.github.io/learning-life/blog.html)
 
 ## Agent Infra 能力树
 
-[首页](https://emberravager.github.io/learning-life/)按 5 个领域整理 15 个模块，首页展示所有章节与选修研究方向，可直接进入 [07 Agent Runtime & Harness](https://emberravager.github.io/learning-life/#module-07) 或其他模块。57 个章节下的 501 条知识点可展开和独立勾选。章节自评、项目验收和创作记录分别保存。只有勾选验收才计入总进度。前沿研究为选修。
+[首页](https://emberravager.github.io/learning-life/)按 5 个领域整理 15 个模块，点击星球查看章节，连线表示建议联学的模块。也可切换到[全部目录](https://emberravager.github.io/learning-life/#overview)查看所有章节与选修研究方向，可直接进入 [07 Agent Runtime & Harness](https://emberravager.github.io/learning-life/#module-07) 或其他模块。57 个章节下的 501 条知识点可展开和独立勾选。章节自评、项目验收和创作记录分别保存。勾选知识点会点亮对应星点，项目验收单独计数。前沿研究为选修。
 
 知识点清单见 [infraTopics.json](src/data/infraTopics.json)，中文标题用作进度键。目录维护在 [infra.ts](src/data/infra.ts)。链接沿用模块编号，进度使用原图谱 milestones 下的 infra/ 前缀。修改章节英文名时需迁移对应进度键。
 
@@ -56,7 +56,7 @@ Learn Life 是一本可以动手做实验的计算机与 AI 学习笔记。选�
 ## 想系统地学
 
 - [AI 路线](https://emberravager.github.io/learning-life/lab.html#ai-roadmap) 把 21 个知识点串成一条实验路径。先猜数值会如何变化，再调整参数，最后找一个让原判断失效的条件。
-- [CS107 学习手记](https://emberravager.github.io/learning-life/cs107.html#course-map) 按 8 个模块整理了 27 节课和 7 个实验。可以从一节课进入，也可以回到[知识图谱](https://emberravager.github.io/learning-life/physical-ai.html)查前置知识。
+- [CS107 学习手记](https://emberravager.github.io/learning-life/cs107.html#course-map) 按 8 个模块整理了 27 节课和 7 个实验。可以从一节课进入，也可以回到[知识档案](https://emberravager.github.io/learning-life/physical-ai.html)查前置知识。
 
 > 实验采用简化模型，读数用来观察变量关系，不能直接当作生产性能数据。学习进度保存在当前浏览器，访问过某一步只表示看过。清理网站数据或更换设备后，原进度可能无法读取。
 

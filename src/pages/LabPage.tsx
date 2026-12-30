@@ -37,6 +37,7 @@ export function LabPage(){
  useEffect(()=>{try{localStorage.setItem("ember-visual-lab-visited-v1",JSON.stringify(visited));}catch{}},[visited]);
  useEffect(()=>{
   const keydown=(event:KeyboardEvent)=>{
+   if(document.querySelector('.search-dialog'))return;
    const tag=(event.target as HTMLElement|null)?.tagName||"";
    if(event.metaKey||event.ctrlKey||event.altKey||["INPUT","TEXTAREA","SELECT"].includes(tag))return;
    if(event.key==="ArrowRight"&&target.step<lab.steps.length-1){event.preventDefault();choose(lab.id,target.step+1);}
