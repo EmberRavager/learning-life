@@ -6,6 +6,10 @@ import { areas, modules, research, researchFocus, topics, chapterId } from "../d
 import { useProgressStore } from "../shared/state/progress";
 import { usePreferencesStore } from "../shared/state/preferences";
 
+import lessons from "../data/infraLessons.json";
+const briefs: Record<string,string[]> = lessons;
+const totalPoints = Object.values(topics).flat().length;
+
 function Counter({ value }: { value: number }) {
   if (
     !window.customElements?.get("number-flow-react") ||
@@ -200,8 +204,8 @@ export function HomePage() {
           <b>
             <Counter value={learned} />
           </b>{" "}
-          / 501 {zh ? "知识点" : "topics"}　·　{count} / 15 {zh ? "验收" : "passed"}
-          <progress aria-label={zh ? "知识点进度" : "Topic progress"} value={learned} max="501" />
+          / {totalPoints} {zh ? "知识点" : "topics"}　·　{count} / 15 {zh ? "验收" : "passed"}
+          <progress aria-label={zh ? "知识点进度" : "Topic progress"} value={learned} max={totalPoints} />
         </div>
         <nav className="map-modes">
           <a href="#map" aria-current={!listMode ? "page" : undefined}>
@@ -217,8 +221,8 @@ export function HomePage() {
           <div className="atlas-actions">
             <strong>
               {zh
-                ? "5 大领域 · 15 个模块 · 57 章 · 501 项"
-                : "5 domains · 15 modules · 57 chapters · 501 topics"}
+                ? "5 大领域 · 15 个模块 · 57 章 · 524 项"
+                : "5 domains · 15 modules · 57 chapters · 524 topics"}
             </strong>
             <a href="#research">{zh ? "前沿研究" : "Research"} ↓</a>
             <a className="atlas-continue" href={route(m.id)}>
@@ -419,7 +423,15 @@ export function HomePage() {
                               className={focus === n ? "point-focus" : ""}
                               key={t[0]}
                             >
-                              {mark("point/" + t[0], t[lang] ?? t[0])}
+                              <div style={{width:"100%",minWidth:0}}>
+                                {mark("point/" + t[0], t[lang] ?? t[0])}
+                                {zh && briefs[t[0]] && <details style={{margin:"6px 0 8px 24px",lineHeight:1.8,fontSize:14,whiteSpace:"normal"}}>
+                                  <summary style={{cursor:"pointer",padding:0}}>自测 · {briefs[t[0]][0]}</summary>
+                                  <p>{briefs[t[0]][1]}</p><p>{briefs[t[0]][2]}</p>
+                                  <p><b>动手验证　</b>{briefs[t[0]][3]}</p>
+                                  <details><summary style={{cursor:"pointer",padding:0}}>核对答案</summary>{briefs[t[0]][4]}</details>
+                                </details>}
+                              </div>
                             </li>
                           );
                         })}

@@ -19,7 +19,8 @@
     ["RSS、堆与栈", "RSS, heap and stack"],
     ["GC、引用计数与内存泄漏", "GC, reference counting and memory leaks"],
     ["文件描述符与文件系统", "File descriptors and file systems"],
-    ["进程间通信 IPC", "Inter-process communication (IPC)"]
+    ["进程间通信 IPC", "Inter-process communication (IPC)"],
+    ["文件描述符与泄漏", "File descriptor leaks"]
   ],
   "1.3": [
     ["GIL 与 Free-threaded Python", "GIL and free-threaded Python"],
@@ -31,7 +32,8 @@
     ["竞态条件与死锁", "Race conditions and deadlocks"],
     ["线程池与进程池", "Thread and process pools"],
     ["阻塞与非阻塞 IO", "Blocking and nonblocking I/O"],
-    ["IO 多路复用与 epoll", "I/O multiplexing and epoll"]
+    ["IO 多路复用与 epoll", "I/O multiplexing and epoll"],
+    ["取消传播与资源清理", "Cancellation propagation"]
   ],
   "2.1": [
     ["DNS、TCP、TLS", "DNS, TCP, TLS"],
@@ -53,7 +55,8 @@
     ["WAL、Redo Log、Undo Log", "WAL, redo and undo logs"],
     ["执行计划与慢查询", "Execution plans and slow queries"],
     ["数据库连接池", "Database connection pools"],
-    ["数据复制与读写分离", "Replication and read/write splitting"]
+    ["数据复制与读写分离", "Replication and read/write splitting"],
+    ["write、flush 与 fsync", "Durability boundaries"]
   ],
   "2.3": [
     ["Redis 执行模型与数据结构", "Redis execution model and data structures"],
@@ -80,7 +83,8 @@
     ["幂等性与去重", "Idempotency and deduplication"],
     ["指数退避与随机抖动", "Exponential backoff and jitter"],
     ["死信队列", "Dead-letter queues"],
-    ["Outbox 与 Saga", "Outbox and Saga"]
+    ["Outbox 与 Saga", "Outbox and Saga"],
+    ["响应丢失与结果核对", "Reconciling unknown outcomes"]
   ],
   "3.3": [
     ["Durable Execution"],
@@ -91,7 +95,8 @@
     ["心跳与故障检测", "Heartbeats and failure detection"],
     ["任务接管与恢复", "Task takeover and recovery"],
     ["外部副作用一致性", "Consistency of external side effects"],
-    ["Temporal 架构", "Temporal architecture"]
+    ["Temporal 架构", "Temporal architecture"],
+    ["租约与栅栏令牌", "Leases and fencing tokens"]
   ],
   "3.4": [
     ["背压", "Backpressure"],
@@ -138,7 +143,8 @@
     ["Transformer Block"],
     ["模型堆叠", "Stacking blocks"],
     ["预训练权重加载", "Loading pretrained weights"],
-    ["模型可解释性", "Model interpretability"]
+    ["模型可解释性", "Model interpretability"],
+    ["因果掩码的反事实测试", "Testing causal masking"]
   ],
   "5.1": [
     ["数据清洗与训练数据构建", "Data cleaning and dataset construction"],
@@ -177,7 +183,8 @@
     ["Linear Attention"],
     ["Sparse Attention"],
     ["NSA、DSA", "NSA and DSA"],
-    ["混合注意力架构", "Hybrid attention architectures"]
+    ["混合注意力架构", "Hybrid attention architectures"],
+    ["KV 缓存估算与实测误差", "KV memory accounting"]
   ],
   "5.4": [
     ["Sparse Gated MoE"],
@@ -251,7 +258,8 @@
     ["吞吐量与延迟", "Throughput and latency"],
     ["并发与显存容量", "Concurrency and memory capacity"],
     ["Cache Hit Rate"],
-    ["推理成本模型", "Inference cost models"]
+    ["推理成本模型", "Inference cost models"],
+    ["排队延迟与过载拐点", "Queueing under overload"]
   ],
   "7.1": [
     ["Agent 与 Workflow", "Agents and workflows"],
@@ -273,7 +281,8 @@
     ["Middleware 与 Hooks", "Middleware and hooks"],
     ["Result Validation"],
     ["错误分类与异常传播", "Error taxonomy and exception propagation"],
-    ["执行状态机", "Execution state machine"]
+    ["执行状态机", "Execution state machine"],
+    ["检查点版本迁移", "Checkpoint migration"]
   ],
   "7.3": [
     ["System Instructions"],
@@ -287,7 +296,8 @@
     ["定时任务与主动唤醒", "Scheduled tasks and proactive wake-ups"],
     ["消息渠道接入", "Messaging integrations"],
     ["长时间运行 Agent", "Long-running agents"],
-    ["Coding Agent 工作机制", "Coding agent mechanics"]
+    ["Coding Agent 工作机制", "Coding agent mechanics"],
+    ["审批过期与目标重验", "Revalidating approvals"]
   ],
   "7.4": [
     ["OpenAI Agents SDK"],
@@ -298,7 +308,8 @@
     ["Grok Bot"],
     ["DeepSeek Harness"],
     ["OpenClaw"],
-    ["Hermes"]
+    ["Hermes"],
+    ["独立审查 AI 生成的补丁", "Reviewing generated patches"]
   ],
   "7.5": [
     ["请求入口与初始化", "Request entry and initialization"],
@@ -331,7 +342,8 @@
     ["工具并行与依赖分析", "Parallel calls and dependency analysis"],
     ["工具结果标准化", "Tool result normalization"],
     ["大结果处理", "Large results"],
-    ["工具版本兼容", "Tool version compatibility"]
+    ["工具版本兼容", "Tool version compatibility"],
+    ["工具契约漂移检测", "Tool contract drift"]
   ],
   "8.3": [
     ["MCP Host、Client、Server", "MCP host, client and server"],
@@ -397,7 +409,8 @@
     ["MRR"],
     ["MAP"],
     ["NDCG"],
-    ["Recall@K"]
+    ["Recall@K"],
+    ["召回上限与错误归因", "Retrieval error attribution"]
   ],
   "10.1": [
     ["Context Window"],
@@ -433,7 +446,8 @@
     ["记忆召回策略", "Memory retrieval strategies"],
     ["遗忘与生命周期", "Forgetting and lifecycle"],
     ["用户纠正与删除", "User corrections and deletion"],
-    ["跨会话连续性", "Cross-session continuity"]
+    ["跨会话连续性", "Cross-session continuity"],
+    ["记忆冲突与更正传播", "Propagating corrections"]
   ],
   "11.1": [
     ["单 Agent 与多 Agent 的决策边界", "Choosing one or multiple agents"],
@@ -456,7 +470,8 @@
     ["任务委派与结果回传", "Task delegation and result delivery"],
     ["失败传播与取消", "Failure propagation and cancellation"],
     ["嵌套深度与预算控制", "Nesting depth and budget limits"],
-    ["多 Agent 失控防止", "Preventing runaway agents"]
+    ["多 Agent 失控防止", "Preventing runaway agents"],
+    ["迟到结果与汇合屏障", "Late results at a join"]
   ],
   "11.3": [
     ["Agent-to-Agent Communication"],
@@ -499,7 +514,11 @@
     ["OverlayFS"],
     ["容器与 MicroVM", "Containers and microVMs"],
     ["资源配额", "Resource quotas"],
-    ["沙箱创建、快照、恢复与销毁", "Sandbox creation, snapshots, restore and teardown"]
+    ["沙箱创建、快照、恢复与销毁", "Sandbox creation, snapshots, restore and teardown"],
+    ["容器运行时与 OCI", "Container runtimes and OCI"],
+    ["KVM 与 vCPU", "KVM and vCPUs"],
+    ["MicroVM 冷启动与快照", "MicroVM cold starts"],
+    ["沙箱租约与孤儿回收", "Sandbox reclamation"]
   ],
   "13.1": [
     ["Logs、Metrics、Traces", "Logs, metrics, traces"],
@@ -522,7 +541,8 @@
     ["数据脱敏", "Data redaction"],
     ["Trace Replay"],
     ["Root Cause Analysis"],
-    ["告警与异常检测", "Alerts and anomaly detection"]
+    ["告警与异常检测", "Alerts and anomaly detection"],
+    ["连接池饱和与跨层排障", "Connection pool saturation"]
   ],
   "14.1": [
     ["Benchmark"],
@@ -558,7 +578,9 @@
     ["回归测试", "Regression testing"],
     ["Online / Offline Evaluation"],
     ["A/B Test"],
-    ["持续评估与 CI 集成", "Continuous evaluation and CI"]
+    ["持续评估与 CI 集成", "Continuous evaluation and CI"],
+    ["冻结留出集与重复试验", "Holdouts and repeated trials"],
+    ["Harness 自动改进与回滚", "Harness tuning and rollback"]
   ],
   "14.4": [
     ["SWE-bench"],
@@ -588,7 +610,8 @@
     ["多租户资源隔离", "Tenant resource isolation"],
     ["长短任务混合调度", "Scheduling mixed task durations"],
     ["分布式任务协调", "Distributed task coordination"],
-    ["弹性扩缩容", "Autoscaling"]
+    ["弹性扩缩容", "Autoscaling"],
+    ["准入控制与租户公平性", "Admission and tenant fairness"]
   ],
   "15.3": [
     ["Docker"],
